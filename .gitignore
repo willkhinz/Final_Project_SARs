@@ -1,0 +1,11 @@
+**/dist
+**/tsconfig.tsbuildinfo
+out-tsc
+
+node_modules
+
+# VSCode and JetBrains
+/.vscode/
+/.idea/
+
+
