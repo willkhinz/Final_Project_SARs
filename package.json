@@ -1,15 +1,15 @@
 {
 	"devDependencies": {
-		"@tsconfig/node24": "^24.0.4",
+		"@tsconfig/node24": "^24.0.5",
 		"@tsconfig/recommended": "^1.0.13",
-		"@types/node": "25.5.2",
-		"concurrently": "^9.2.1",
-		"tsc-watch": "^7.2.0"
+		"@types/node": "^26.6.6",
+		"concurrently": "^10.0.7",
+		"tsc-watch": "^7.2.1"
 	},
 	"name": "gb-nisar",
 	"scripts": {
 		"build": "npm run build -w @gb-nisar/web && npm run build -w @gb-nisar/api",
-		"dev": "concurrently -n 'WEB,API' -c 'bgBlue.black,bgMagentaBright.black' 'npm run dev -w @gb-nisar/web' 'npm run dev -w @gb-nisar/api'"
+		"dev": "concurrently -n 'WEB,API' -c 'bgBlue.black,bgGreen.black' 'npm run dev -w @gb-nisar/web' 'npm run dev -w @gb-nisar/api'"
 	},
 	"version": "0.0.1a1",
 	"workspaces": [ "packages/*" ]
