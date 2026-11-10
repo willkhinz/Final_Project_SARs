@@ -4,10 +4,7 @@ import { join } from "path";
 
 const server = Fastify.fastify({
 	logger: {
-		level: process.env.NODE_ENV === "production" ? "warn" : "info",
-		transport: {
-			target: "pino-pretty"
-		}
+		level: "warn"
 	}
 });
 
@@ -28,4 +25,6 @@ server.listen({
 		server.log.error(err);
 		process.exit(1);
 	}
+
+	console.log("[init] server started 0.0.0.0:8365");
 });
