@@ -2,12 +2,47 @@
 <html>
 	<head>
 		<title>GB NISAR Space App</title>
+		<meta charset="utf-8"/>
 		<link rel="stylesheet" href="css/index.css">
+		<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.13.0/dist/maplibre-gl.css" crossorigin="anonymous">
+        <script src="https://unpkg.com/maplibre-gl@5.13.0/dist/maplibre-gl.js" crossorigin="anonymous"></script>
+        <script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	</head>
 	<body>
-		<h1>space app website</h1>
+		<!-- <h1>space app website</h1>
 		<a href="/testpage.html">Test page</a>
-		<p>test api with GET /test_endpoint</p>
+		<p>test api with GET /test_endpoint</p> -->
+		<div id="map"></div>
+
+		<script type="text/javascript">
+			// add the PMTiles plugin to the maplibregl global.
+			const protocol = new pmtiles.Protocol();
+			maplibregl.addProtocol('pmtiles', protocol.tile);
+
+			const map = new maplibregl.Map({
+              container: "map",
+              zoom: 0,
+              center: [0, 0],
+              style: {
+                version: 8,
+                sources: {
+                  example_source: {
+                    type: "raster-dem",
+                    url: "pmtiles://https://download.mapterhorn.com/planet.pmtiles",
+                    encoding: "terrarium",
+                    attribution: "<a href='https://mapterhorn.com/attribution'>© Mapterhorn</a>"
+                  },
+                },
+                layers: [
+                  {
+                    id: "dem",
+                    source: "example_source",
+                    type: "hillshade",
+                  },
+                ],
+              },
+            });
+        </script>
 	</body>
 </html>

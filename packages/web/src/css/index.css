@@ -1,3 +1,6 @@
 h1 {
 	color: #1b00ff;
 }
+
+body { margin: 0; padding: 0; }
+html, body, #map { height: 100%; }
