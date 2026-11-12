@@ -1,11 +1,11 @@
 {
-	"dependencies": {
-		"@fastify/static": "^10.1.10",
-		"fastify": "^5.12.8"
-	},
-	"name": "@gb-nisar/api",
-	"scripts": {
-		"build": "tsc -b",
-		"dev": "tsc-watch --onSuccess 'node ../../dist/server.js'"
-	}
+  "dependencies": {
+    "@fastify/static": "^10.1.10",
+    "fastify": "^5.12.8"
+  },
+  "name": "@gb-nisar/api",
+  "scripts": {
+    "build": "tsc -b",
+    "dev": "tsc-watch --onSuccess 'node ../../dist/server.js'"
+  }
 }
