@@ -59,6 +59,3 @@ jobs:
           deployment_id: ${{ steps.deployment.outputs.deployment_id }}
           env_url: ${{ steps.vercel_deployment.outputs.ENV_URL }}
           env: production
-
-      - name: Promote Build
-        run: npx vercel promote ${{ steps.vercel_deployment.outputs.ENV_URL }} --token=${{ secrets.VERCEL_TOKEN  }} --scope=${{ secrets.VERCEL_ORG_ID }} --yes
