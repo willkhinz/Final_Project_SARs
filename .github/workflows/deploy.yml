@@ -11,6 +11,7 @@ jobs:
     timeout-minutes: 25
 
     permissions:
+      contents: read
       deployments: write
 
     steps:
