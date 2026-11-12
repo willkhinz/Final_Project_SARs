@@ -9,7 +9,8 @@
   "name": "gb-nisar",
   "scripts": {
     "build": "npm run build -w @gb-nisar/web && npm run build -w @gb-nisar/api",
-    "dev": "concurrently -n 'WEB,API' -c 'bgBlue.black,bgGreen.black' 'npm run dev -w @gb-nisar/web' 'npm run dev -w @gb-nisar/api'"
+    "dev": "concurrently -n 'WEB,API' -c 'bgBlue.black,bgGreen.black' 'npm run dev -w @gb-nisar/web' 'npm run dev -w @gb-nisar/api'",
+    "start": "node dist/server.js"
   },
   "version": "0.0.1a1",
   "workspaces": [ "packages/*" ]
