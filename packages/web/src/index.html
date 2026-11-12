@@ -4,45 +4,66 @@
 		<title>GB NISAR Space App</title>
 		<meta charset="utf-8"/>
 		<link rel="stylesheet" href="css/index.css">
-		<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.13.0/dist/maplibre-gl.css" crossorigin="anonymous">
-        <script src="https://unpkg.com/maplibre-gl@5.13.0/dist/maplibre-gl.js" crossorigin="anonymous"></script>
-        <script src="https://unpkg.com/pmtiles@4.5.0/dist/pmtiles.js"></script>
+		<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css" crossorigin="anonymous">
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
-	</head>
 	<body>
 		<!-- <h1>space app website</h1>
 		<a href="/testpage.html">Test page</a>
 		<p>test api with GET /test_endpoint</p> -->
 		<div id="map"></div>
 
-		<script type="text/javascript">
-			// add the PMTiles plugin to the maplibregl global.
-			const protocol = new pmtiles.Protocol();
-			maplibregl.addProtocol('pmtiles', protocol.tile);
+		<script type="module">
+			import * as maplibregl from "https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs";
+
+			const bounds = [
+				// copy from pmtiles.../tiles/nisar.json
+				[128.141239, 46.681692],
+				[133.251003, 50.019211]
+			];
 
 			const map = new maplibregl.Map({
-              container: "map",
-              zoom: 0,
-              center: [0, 0],
-              style: {
-                version: 8,
-                sources: {
-                  example_source: {
-                    type: "raster-dem",
-                    url: "pmtiles://https://download.mapterhorn.com/planet.pmtiles",
-                    encoding: "terrarium",
-                    attribution: "<a href='https://mapterhorn.com/attribution'>© Mapterhorn</a>"
-                  },
-                },
-                layers: [
-                  {
-                    id: "dem",
-                    source: "example_source",
-                    type: "hillshade",
-                  },
-                ],
-              },
-            });
-        </script>
+				container: "map",
+				center: [130.6961213, 48.3504511],
+				bounds,
+				fitBondsOptions: { padding: 20 },
+				maxBounds: bounds,
+				minZoom: 7,
+				maxZoom: 15,
+				zoom: 9,
+				style: {
+					version: 8,
+					sources: {
+						"osm-base": {
+							type: "raster",
+							tiles: ["https://tile.openstreetmap.org/{z}/{x}/{y}.png"],
+							tileSize: 256,
+							attribution: "OSM Contributors"
+						},
+						"nisar": {
+							type: "raster",
+							url: "https://pmtiles.voided.systems/tiles/nisar.json",
+							tileSize: 512,
+						}
+					},
+					layers: [
+						{
+							id: "osm-layer",
+							type: "raster",
+							source: "osm-base"
+						},
+						{
+							id: "nisar-layer",
+							type: "raster",
+							source: "nisar",
+							paint: {
+								"raster-opacity": 0.9
+							}
+						}
+					]
+				}
+			});
+
+			map.addControl(new maplibregl.NavigationControl());
+		</script>
 	</body>
 </html>
