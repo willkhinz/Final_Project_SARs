@@ -7,6 +7,9 @@
     "tsc-watch": "^7.2.1"
   },
   "name": "gb-nisar",
+  "overrides": {
+    "content-disposition": "2.0.1"
+  },
   "scripts": {
     "build": "npm run build -w @gb-nisar/web && npm run build -w @gb-nisar/api",
     "dev": "concurrently -n 'WEB,API' -c 'bgBlue.black,bgGreen.black' 'npm run dev -w @gb-nisar/web' 'npm run dev -w @gb-nisar/api'",
