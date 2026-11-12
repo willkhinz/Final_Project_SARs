@@ -1,12 +1,12 @@
 {
-	"devDependencies": {
-		"@rspack/cli": "^2.3.1",
-		"@rspack/core": "^2.3.1"
-	},
-	"name": "@gb-nisar/web",
-	"scripts": {
-		"build": "rspack build",
-		"dev": "rspack build -w"
-	},
-	"type": "module"
+  "devDependencies": {
+    "@rspack/cli": "^2.3.1",
+    "@rspack/core": "^2.3.1"
+  },
+  "name": "@gb-nisar/web",
+  "scripts": {
+    "build": "rspack build",
+    "dev": "rspack build -w"
+  },
+  "type": "module"
 }

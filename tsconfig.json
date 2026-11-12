@@ -1,6 +1,6 @@
 {
-	"compilerOptions": {
-		"sourceMap": false,
-		"types": ["node"]
-	}
+  "compilerOptions": {
+    "sourceMap": false,
+    "types": ["node"]
+  }
 }
