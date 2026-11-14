@@ -3,682 +3,364 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#000000">
-<title>SAR World · Sanjiang Plain</title>
-<link rel="stylesheet" href="css/index.css">
+<meta name="theme-color" content="#0b0e0e">
+<meta name="description" content="NISAR Explorer: ten NISAR radar scans of the Sanjiang Plain, China, June to October 2026. Learn how the radar sees the land, then fly the map yourself.">
+<title>NISAR Explorer · Sanjiang Region, China</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="NISAR Explorer · Sanjiang Region, China">
+<meta property="og:description" content="Ten NISAR radar scans of the Sanjiang Plain, June to October 2026. Learn how the radar sees the land, then fly the map yourself.">
+<meta property="og:image" content="img/hero.webp">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%230b0e0e'/%3E%3Cpath d='M3 15c2.2 0 2.2-6 4.5-6S9.8 18 12 18s2.2-12 4.5-12S18.8 15 21 15' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css" crossorigin="anonymous">
+<link rel="stylesheet" href="./v3.css?v=1">
 </head>
-<body>
-<div id="map"></div>
+<body data-route="home">
 
-<header id="nav" class="ui">
-  <div class="brand glass">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.2 0 2.2-6 4.5-6S9.8 18 12 18s2.2-12 4.5-12S18.8 15 21 15"/></svg>
-    <b>SAR World</b><span id="sceneName"> · Sanjiang Plain</span>
-  </div>
-  <div id="banner" role="status"><span class="long">Real NISAR L2 GCOV (20 m) · Sanjiang Plain, Heilongjiang</span><span class="short">NISAR data</span></div>
-  <div class="navr">
-    <button class="btn iconbtn glass" id="btnHelp" title="Show or hide controls" aria-label="Controls"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle class="f" cx="12" cy="7.8" r="1.1"/></svg></button>
+<!-- one live map sits behind every page; pages fly its camera instead of loading a new picture -->
+<div id="map" aria-hidden="true"></div>
+<div id="veil" aria-hidden="true"></div>
+
+<!-- first load: shown until the fonts and the map's first picture are in -->
+<div id="boot" role="status" aria-label="Loading">
+  <svg viewBox="0 0 120 48" aria-hidden="true"><path pathLength="1" d="M4 30c11 0 11-18 22.500-18S38 42 49 42s11-36 22.500-36S83 30 94 30s11-9 22-9"/></svg>
+  <b>NISAR Explorer</b>
+  <span>Loading the Sanjiang Plain</span>
+  <i><u></u></i>
+</div>
+
+<header id="nav">
+  <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 9.5h20M6 16h20M6 22.5h20"/></svg></button>
+  <div class="nav-bar">
+    <a class="logo" href="#/" aria-label="NISAR Explorer, home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.2 0 2.2-6 4.5-6S9.8 18 12 18s2.2-12 4.5-12S18.8 15 21 15"/></svg><span>NISAR Explorer</span>
+    </a>
+    <nav class="links" aria-label="Pages">
+      <span class="pill" aria-hidden="true"></span>
+      <a href="#/learn" data-nav="learn">Learn the Map</a>
+      <a href="#/explore" data-nav="explore">Explore</a>
+      <a href="#/team" data-nav="team">Our Team</a>
+    </nav>
   </div>
 </header>
+<div id="progress" aria-hidden="true"><i></i></div>
+<nav class="story-dots" id="storyDots" aria-label="Learn the Map pages"></nav>
 
-<div id="left" class="ui">
-  <div id="caption" class="card" aria-live="polite">
-    <p class="eyebrow">What the radar shows</p>
-    <h2 id="capTitle">Sanjiang Plain, Heilongjiang</h2>
-    <p id="capText"></p>
-    <div id="chg" class="hide" aria-live="polite"></div>
-  </div>
-</div>
-
-<div id="right" class="ui">
-  <div id="mini" class="card"><canvas id="minimap" width="256" height="256" role="img" aria-label="Top-down radar view. Click to jump."></canvas><small>Top-down radar view</small></div>
-  <div id="help" class="card">
-    <h3>Controls</h3>
-    <div class="r"><span>Orbit</span><span class="k"><kbd>Right-drag</kbd></span></div>
-    <div class="r"><span>Pan</span><span class="k"><kbd>Drag</kbd></span></div>
-    <div class="r"><span>Zoom</span><span class="k"><kbd>Scroll</kbd><kbd>+</kbd><kbd>−</kbd></span></div>
-    <div class="r"><span>Zoom to spot</span><span class="k"><kbd>Double-click</kbd></span></div>
-    <div class="r"><span>Overview</span><span class="k"><kbd>O</kbd></span></div>
-    <div class="r"><span>Modes</span><span class="k"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd></span></div>
-    <div class="r"><span>Time</span><span class="k"><kbd>←</kbd><kbd>→</kbd><kbd>Space</kbd></span></div>
-    <div class="r"><span>Tour</span><span class="k"><kbd>T</kbd></span></div>
-    <div class="r"><span>Hide UI</span><span class="k"><kbd>H</kbd></span></div>
-    <span id="qual">MapLibre GL v6 · 3D Terrain (Exag 3.0x)</span>
-  </div>
-</div>
-
-<div id="gattr" class="hide"></div>
-
-<div id="dock" class="ui" role="toolbar" aria-label="Playback and view controls">
-  <div id="legend" class="glass"></div>
-  <div id="row1" class="glass">
-    <button id="play" data-state="paused" aria-label="Play">
-      <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.3 7 3.8 7 4.6z"/></svg>
-      <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg>
-    </button>
-    <input id="time" type="range" min="0" max="9" value="9" step="1" aria-label="Time">
-    <span id="dateLabel" aria-live="off"></span>
-  </div>
-  <div id="row2">
-    <div class="glass seg" id="modes" role="group" aria-label="Display mode">
-      <button data-mode="0">Scene</button>
-      <button data-mode="1" class="on">Radar</button>
-      <button data-mode="2">Change</button>
+<main>
+  <!-- ======================================================= HOME -->
+  <section class="page scroll" id="p-home" data-route="home" aria-label="Home">
+    <div class="hero">
+      <div class="hero-title">
+        <h1 class="split" data-a>NISAR Explorer</h1>
+        <p class="sub" data-a>Sanjiang Region, China</p>
+      </div>
+      <button class="scroll-cue" data-a data-scroll-to="#intro"><span>Scroll</span><svg viewBox="0 0 44 34" aria-hidden="true"><path d="m11 12 11 10 11-10"/></svg></button>
     </div>
-    <div class="glass tools">
-      <button class="btn" id="btnOver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13"/></svg><span class="lbl">Overview</span></button>
-      <button class="btn on" id="btnGoogle" title="Toggle 3D Terrain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5 12 12l9-4.5zM3 12l9 4.5 9-4.5M3 16.5 12 21l9-4.5"/></svg><span class="lbl">3D tiles</span></button>
-      <button class="btn" id="btnTour"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8.2 18h5.3a3.5 3.5 0 0 0 0-7H10.5a3.5 3.5 0 0 1 0-7h5.3"/></svg><span class="lbl">Tour</span></button>
+
+    <div class="block" id="intro">
+      <div class="wrap">
+        <h2 class="h-xl rv">One plain. Ten radar passes.</h2>
+        <p class="lead-xl rv">The Sanjiang Plain in Heilongjiang is one of China’s largest grain bases: rice paddies, soybean and maize fields, and the last of the marsh that once covered it. Between June 23 and October 21, 2026, the NASA-ISRO NISAR satellite imaged the same 100 by 100 kilometres of it ten times. This site lets you read those scans.</p>
+        <ul class="stats rv-group">
+          <li class="rv"><b data-count="10">10</b><span>radar scans, June 23 to October 21, 2026</span></li>
+          <li class="rv"><b><span data-count="100">100</span> × <span data-count="100">100</span><small>km</small></b><span>the scene, streamed as one map</span></li>
+          <li class="rv"><b data-count="20">20<small>m</small></b><span>ground size of one radar pixel</span></li>
+          <li class="rv"><b data-count="24">24<small>cm</small></b><span>L-band wavelength, which passes through cloud</span></li>
+          <li class="rv"><b data-count="12">12<small>days</small></b><span>between passes over the same ground</span></li>
+        </ul>
+      </div>
     </div>
-  </div>
-</div>
 
-<div id="zoom" class="ui glass" role="group" aria-label="Zoom">
-  <button class="btn iconbtn" id="btnZoomIn" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13M12 5.5v13"/></svg></button>
-  <hr>
-  <button class="btn iconbtn" id="btnZoomOut" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h13"/></svg></button>
-</div>
-
-<div id="intro" class="ui" role="dialog" aria-modal="true" aria-labelledby="introTitle">
-  <div class="hero">
-    <p class="eyebrow" style="color:rgba(235, 235, 245, .7);">NISAR · Sanjiang Plain</p>
-    <h1 id="introTitle">SAR World</h1>
-    <p class="sub">Radar, seen from above. A 100 × 100 km L-band scene over China's largest grain base that streams in as you zoom.</p>
-    <button id="start">Explore Map</button>
-    <div id="regionChips" class="hide" role="navigation" aria-label="Other maps"></div>
-    <p class="fine">Real NISAR L2 GCOV (HH + HV, 20 m) · Copernicus 30m DEM · 10 acquisition scans (Jun–Oct 2026)</p>
-  </div>
-</div>
-
-<script type="module">
-  import * as maplibregl from "https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs";
-
-  const $ = (id) => document.getElementById(id);
-  const fill = (t, v = {}) => (t || '').replace(/\{(\w+)\}/g, (m, k) => (v[k] ?? m));
-  const fmtDate = (d) => {
-    if (!d) return '';
-    try {
-      return new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    } catch {
-      return d;
-    }
-  };
-
-  const SANJIANG_CENTER = [133.10, 47.95];
-  const SANJIANG_IMAGE_COORDS = [
-    [132.408488, 48.386279], // top-left
-    [133.758709, 48.408777], // top-right
-    [133.780075, 47.509260], // bottom-right
-    [132.453048, 47.487456]  // bottom-left
-  ];
-
-  let mode = 1; // 0: Scene, 1: Radar, 2: Change
-  let is3D = true;
-  let dateList = [];
-  let dateIdx = 9;
-  let changes = null;
-  let playTimer = null;
-  let tour = { active: false, stopIndex: 0, stops: [] };
-  let mapMarkers = [];
-
-  const CHG = {
-    water_loss:     ['#bf5af2', 'Paddy water → crop', 'HV rose from open-water level: rice or other crops grew over flooded fields'],
-    water_gain:     ['#1a61ff', 'Field → water / bare', 'HV dropped to water level: re-flooded or freshly harvested smooth fields'],
-    canopy_gain:    ['#66ff40', 'Crop growth', 'HV rose: crop canopy building up'],
-    canopy_loss:    ['#ff1f33', 'Harvest / bare', 'HV fell: field harvested or cleared'],
-    flooded_forest: ['#0df2cc', 'Paddy / wetland', 'HH rose: water under standing stems (paddies, marsh)']
-  };
-
-  const LEGENDS = [
-    legendHTML([['#3f6a2a', 'crops'], ['#8a7a54', 'bare / harvested'], ['#1c3a24', 'wetland / forest'], ['#3a2a16', 'river']]),
-    legendHTML([['#5ac040', 'crops (HV strong)'], ['#c8e8a0', 'flooded paddies (HH bright)'], ['#201040', 'bare fields'], ['#000', 'open water']]),
-    legendHTML(Object.values(CHG).map(([c, t]) => [c, t.toLowerCase()]))
-  ];
-
-  function legendHTML(items) {
-    return items.map(([c, t]) => `<span><i style="background:${c}${c === '#000' ? ';outline:1px solid #555' : ''}"></i>${t}</span>`).join('');
-  }
-
-  // Initialize MapLibre
-  const map = new maplibregl.Map({
-    container: 'map',
-    center: SANJIANG_CENTER,
-    zoom: 9.8,
-    pitch: 58,
-    bearing: 30,
-    maxPitch: 85,
-    style: {
-      version: 8,
-      sources: {
-        'satellite': {
-          type: 'raster',
-          tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],
-          tileSize: 256,
-          attribution: 'Esri World Imagery'
-        },
-        'osm-base': {
-          type: 'raster',
-          tiles: ['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],
-          tileSize: 256,
-          attribution: 'OSM Contributors'
-        },
-        'terrain-dem': {
-          type: 'raster-dem',
-          tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'],
-          encoding: 'terrarium',
-          tileSize: 256
-        },
-        'radar-image': {
-          type: 'image',
-          url: '/data/sanjiang/radar_scans/2026-10-21.webp',
-          coordinates: SANJIANG_IMAGE_COORDS
-        },
-        'change-image': {
-          type: 'image',
-          url: '/data/sanjiang/change_masks/2026-10-21.webp',
-          coordinates: SANJIANG_IMAGE_COORDS
-        }
-      },
-      layers: [
-        {
-          id: 'satellite-layer',
-          type: 'raster',
-          source: 'satellite',
-          layout: { visibility: 'visible' }
-        },
-        {
-          id: 'osm-layer',
-          type: 'raster',
-          source: 'osm-base',
-          layout: { visibility: 'none' }
-        },
-        {
-          id: 'hillshade-layer',
-          type: 'hillshade',
-          source: 'terrain-dem',
-          paint: {
-            'hillshade-exaggeration': 0.35,
-            'hillshade-shadow-color': '#000000',
-            'hillshade-highlight-color': '#ffffff'
-          }
-        },
-        {
-          id: 'nisar-pmtiles-layer',
-          type: 'raster',
-          source: 'nisar-pmtiles',
-          layout: { visibility: 'visible' },
-          paint: {
-            'raster-opacity': 0.85,
-            'raster-fade-duration': 150
-          }
-        },
-        {
-          id: 'radar-image-layer',
-          type: 'raster',
-          source: 'radar-image',
-          layout: { visibility: 'visible' },
-          paint: {
-            'raster-opacity': 0.95,
-            'raster-fade-duration': 150
-          }
-        },
-        {
-          id: 'change-image-layer',
-          type: 'raster',
-          source: 'change-image',
-          layout: { visibility: 'none' },
-          paint: {
-            'raster-opacity': 0.98,
-            'raster-fade-duration': 150
-          }
-        }
-      ],
-      sky: {
-        'sky-color': '#080e18',
-        'sky-horizon-blend': 0.4,
-        'horizon-color': '#162235',
-        'horizon-fog-blend': 0.7,
-        'fog-color': '#0e1724',
-        'fog-ground-blend': 0.5
-      }
-    }
-  });
-
-  map.on('load', async () => {
-    // 3D Terrain
-    map.setTerrain({
-      source: 'terrain-dem',
-      exaggeration: 3.0
-    });
-
-    $('capTitle').textContent = 'Sanjiang Plain, Heilongjiang';
-    $('legend').innerHTML = LEGENDS[mode];
-
-    // Load Sanjiang metadata
-    try {
-      const [datesRes, changesRes, eventsRes] = await Promise.allSettled([
-        fetch('data/sanjiang/dates.json'),
-        fetch('data/sanjiang/changes.json'),
-        fetch('data/sanjiang/events.json')
-      ]);
-
-      if (datesRes.status === 'fulfilled' && datesRes.value.ok) {
-        const dJson = await datesRes.value.json();
-        dateList = dJson.dates || [];
-        preloadImages(dateList);
-        const slider = $('time');
-        slider.max = Math.max(0, dateList.length - 1);
-        slider.value = slider.max;
-        dateIdx = +slider.value;
-        setDate(dateIdx);
-        $('row1').classList.remove('hide');
-      }
-
-      if (changesRes.status === 'fulfilled' && changesRes.value.ok) {
-        changes = await changesRes.value.json();
-        updateChangePanel();
-      }
-
-      if (eventsRes.status === 'fulfilled' && eventsRes.value.ok) {
-        const evJson = await eventsRes.value.json();
-        setupSanjiangTourAndHotspots(evJson);
-      }
-    } catch (e) {
-      console.warn('Metadata loading for Sanjiang:', e);
-    }
-
-    paintMinimap();
-  });
-
-  function preloadImages(dates) {
-    dates.forEach((d) => {
-      const rImg = new Image();
-      rImg.src = `/data/sanjiang/radar_scans/${d.date}.webp`;
-      const cImg = new Image();
-      cImg.src = `/data/sanjiang/change_masks/${d.date}.webp`;
-    });
-  }
-
-  function setDate(idx) {
-    dateIdx = idx;
-    const slider = $('time');
-    slider.value = idx;
-    const p = (idx / (slider.max || 1)) * 100;
-    slider.style.setProperty('--p', p + '%');
-
-    const curDate = dateList[idx]?.date || '2026-10-21';
-    const baseline = changes?.baseline || dateList[0]?.date || '2026-06-23';
-    const days = Math.round((new Date(curDate) - new Date(baseline)) / 864e5);
-    $('dateLabel').textContent = `${curDate} (+${days}d)`;
-
-    // UPDATE RADAR SCAN IMAGE FOR THIS DATE
-    const radarSrc = map.getSource('radar-image');
-    if (radarSrc && radarSrc.updateImage) {
-      radarSrc.updateImage({
-        url: `/data/sanjiang/radar_scans/${curDate}.webp`,
-        coordinates: SANJIANG_IMAGE_COORDS
-      });
-    }
-
-    // UPDATE CHANGE MASK FOR THIS DATE
-    const changeSrc = map.getSource('change-image');
-    if (changeSrc && changeSrc.updateImage) {
-      changeSrc.updateImage({
-        url: `/data/sanjiang/change_masks/${curDate}.webp`,
-        coordinates: SANJIANG_IMAGE_COORDS
-      });
-    }
-
-    updateChangePanel();
-    paintMinimap();
-  }
-
-  function updateChangePanel() {
-    const box = $('chg');
-    if (!box) return;
-    const on = mode === 2 && changes;
-    box.classList.toggle('hide', !on);
-    if (tour.active) return;
-
-    const curDate = dateList[dateIdx]?.date || '2026-10-21';
-
-    if (!on) {
-      $('capTitle').textContent = 'Sanjiang Plain, Heilongjiang';
-      $('capText').textContent = `One real NISAR scan, ${curDate}. The grid of fields shows because each crop returns the radar differently: tall leafy crops are bright in HV, bare fields are dark, flooded paddies flash in HH.`;
-      return;
-    }
-
-    const row = changes.dates?.find((d) => d.date === curDate) || {};
-    const first = fmtDate(changes.baseline);
-    $('capTitle').textContent = dateIdx === 0 ? 'Baseline scan' : `Changes since ${first}`;
-    $('capText').textContent = dateIdx === 0
-      ? `This is the reference scan (${first}). Move the slider forward: everything that differs from it lights up.`
-      : `${fmtDate(curDate)} compared with ${first}, ${Math.round((new Date(curDate) - new Date(changes.baseline)) / 864e5)} days apart. Bright colours are radar changes of more than ${changes.threshold_db} dB.`;
-
-    const keys = Object.keys(CHG);
-    const max = Object.fromEntries(keys.map((k) => [k, Math.max(1, ...(changes.dates || []).map((d) => d[k] || 0))]));
-
-    box.innerHTML = keys.map((k) => `
-      <div class="row">
-        <i style="background:${CHG[k][0]}"></i>
-        <span title="${CHG[k][2]}">${CHG[k][1]}</span>
-        <b>${(row[k] || 0).toFixed(0)} km²</b>
-        <div class="bar2">
-          <u style="width:${100 * (row[k] || 0) / max[k]}%;background:${CHG[k][0]}"></u>
+    <!-- the satellite and the four layers: one pinned 3D scene, scrubbed by scroll -->
+    <div class="orbit" id="orbit" aria-label="The NISAR satellite passing over the Sanjiang Plain, then the scene taken apart layer by layer">
+      <div class="orbit-pin">
+        <canvas id="scene3d" aria-hidden="true"></canvas>
+        <div class="orbit-scrim" aria-hidden="true"></div>
+        <div class="beat" data-in="-1" data-out="0.085">
+          <p class="kicker">From orbit</p>
+          <h2 class="h-cap">747 km up.<br>Every 12 days.</h2>
+          <div class="info"><p>NISAR flies the same ground track again and again. Each pass lays down a swath of radar image; behind the beam the plain turns from a cloudy photograph into a clear radar picture.</p></div>
+        </div>
+        <div class="beat" data-in="0.14" data-out="0.31">
+          <p class="kicker">The instrument</p>
+          <h2 class="h-cap">A radar that brings its own light.</h2>
+          <div class="info"><p>A 12-metre mesh reflector sends 24&nbsp;cm microwaves at the ground and times the echo. Cloud, smoke and night are invisible at that wavelength, so every pass returns a picture.</p></div>
+        </div>
+        <div class="beat" data-in="0.415" data-out="0.545">
+          <p class="kicker">Layer 1 of 4 · Colour</p>
+          <h2 class="h-cap">What a camera sees, on a good day.</h2>
+          <div class="info"><p>Sentinel-2 true colour, averaged from 36 cloud-free looks between June and September 2026. It gives the map its familiar face.</p></div>
+        </div>
+        <div class="beat" data-in="0.555" data-out="0.655">
+          <p class="kicker">Layer 2 of 4 · HH</p>
+          <h2 class="h-cap">Flooded paddies and marsh show up bright.</h2>
+          <div class="info"><p>Sent horizontal, received horizontal. The signal bounces off standing water, then off stems and trunks, and comes straight back. Open water sends nothing back and reads black.</p></div>
+        </div>
+        <div class="beat" data-in="0.665" data-out="0.765">
+          <p class="kicker">Layer 3 of 4 · HV</p>
+          <h2 class="h-cap">The canopy, measured by how it scatters.</h2>
+          <div class="info"><p>Sent horizontal, received vertical. Only a tangle of leaves and stems twists the signal that way. Forest and leafy crops are bright; bare or harvested fields go dark.</p></div>
+        </div>
+        <div class="beat" data-in="0.775" data-out="0.885">
+          <p class="kicker">Layer 4 of 4 · Terrain</p>
+          <h2 class="h-cap">About 340 metres of relief across 100 kilometres.</h2>
+          <div class="info"><p>Copernicus elevation. The plain is almost flat and the low hills at its edge are forest, so the relief is exaggerated until the field grid and the river channels show.</p></div>
+        </div>
+        <div class="beat center" data-in="0.925" data-out="2">
+          <h2 class="h-cap">Four layers. One map.</h2>
+          <a class="btn" href="#/explore">Open the map</a>
+        </div>
+        <div class="hud" id="hud" aria-hidden="true"><i></i><span id="hudScan">Scan 1 of 10</span><span id="hudDate">Jun 23, 2026</span><span class="hud-x">Sanjiang Plain, China</span></div>
+        <nav class="rail" id="rail" aria-label="Steps of the satellite scene"></nav>
+        <div class="tags" aria-hidden="true">
+          <span class="tag" data-tag="0">Sentinel-2 colour</span><span class="tag" data-tag="1">NISAR HH</span><span class="tag" data-tag="2">NISAR HV</span><span class="tag" data-tag="3">Copernicus DEM</span>
         </div>
       </div>
-    `).join('') + `<small>Bars are scaled to the largest value over all scans. Drag the slider to watch paddies fill, crops accumulate biomass, and fields harvest.</small>`;
-  }
+    </div>
 
-  function setMode(m) {
-    mode = m;
-    document.querySelectorAll('#modes button').forEach((b) => b.classList.toggle('on', +b.dataset.mode === m));
+    <!-- why radar: the words light up as the paragraph crosses the screen -->
+    <div class="block statement" id="statement" aria-label="Why radar">
+      <div class="wrap"><p class="statement-text" id="statementText">A camera needs a clear sky and daylight. Radar needs neither. Ten passes over the Sanjiang Plain, from June to October 2026, are in this map.</p></div>
+    </div>
 
-    if (m === 0) {
-      // Scene: Optical satellite basemap only
-      map.setLayoutProperty('satellite-layer', 'visibility', 'visible');
-      map.setLayoutProperty('nisar-pmtiles-layer', 'visibility', 'none');
-      map.setLayoutProperty('radar-image-layer', 'visibility', 'none');
-      map.setLayoutProperty('change-image-layer', 'visibility', 'none');
-    } else if (m === 1) {
-      // Radar: NISAR dual-pol false-color radar scan for this date + regional stream
-      map.setLayoutProperty('satellite-layer', 'visibility', 'visible');
-      map.setLayoutProperty('nisar-pmtiles-layer', 'visibility', 'visible');
-      map.setPaintProperty('nisar-pmtiles-layer', 'raster-opacity', 0.85);
-      map.setLayoutProperty('radar-image-layer', 'visibility', 'visible');
-      map.setPaintProperty('radar-image-layer', 'raster-opacity', 0.95);
-      map.setLayoutProperty('change-image-layer', 'visibility', 'none');
-    } else if (m === 2) {
-      // Change: Highlighted change detection mask over dimmed backdrop
-      map.setLayoutProperty('satellite-layer', 'visibility', 'visible');
-      map.setLayoutProperty('nisar-pmtiles-layer', 'visibility', 'visible');
-      map.setPaintProperty('nisar-pmtiles-layer', 'raster-opacity', 0.3);
-      map.setLayoutProperty('radar-image-layer', 'visibility', 'visible');
-      map.setPaintProperty('radar-image-layer', 'raster-opacity', 0.35); // dimmed radar backdrop
-      map.setLayoutProperty('change-image-layer', 'visibility', 'visible');
-      map.setPaintProperty('change-image-layer', 'raster-opacity', 0.98);
-      if (dateIdx === 0 && dateList.length > 1) {
-        setDate(dateList.length - 1); // Jump to latest scan so changes are immediately visible
-      }
-    }
+    <!-- three readings: the section pins and the scroll carries the pictures sideways -->
+    <div class="block gallery" id="views">
+      <div class="gallery-pin">
+        <div class="wrap gallery-head">
+          <div>
+            <h2 class="h-xl rv">One place. Three readings.</h2>
+          </div>
+          <p class="lead-xl rv">Forest, fields and a town between them. The same 22 kilometres of the Sanjiang Plain, drawn three ways from the tiles the map streams.</p>
+        </div>
+        <div class="gallery-track" id="galleryTrack">
+          <figure class="view"><div class="view-media"><img src="../site-b/img/view_color.webp" width="1120" height="700" loading="lazy" decoding="async" alt="True-colour satellite image of the Sanjiang Plain: dark forested hills above a grid of green and tan farm fields" loading="lazy"><span class="chip">Colour</span><span class="view-n">01</span></div><figcaption><b>Colour</b> is a Sentinel-2 composite, averaged from cloud-free looks. It is what a camera sees when the sky cooperates.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="../site-b/img/view_radar.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Radar image of the same area: forest bright green, fields dark purple with pale pink patches, roads and field edges glowing" loading="lazy"><span class="chip">Radar</span><span class="view-n">02</span></div><figcaption><b>Radar</b> turns HH and HV backscatter into colour. Forest is bright green, fields are dark purple, roads and field edges glow. This is June 23, straight from NISAR.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="../site-b/img/view_change.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Change map of the same area: violet, teal and green patches across the fields on a grey base, with the forest unchanged" loading="lazy"><span class="chip">Change</span><span class="view-n">03</span></div><figcaption><b>Change</b> compares October 21 with the first scan, June 23. Violet is paddy water that turned to crop. Teal is wet ground, green is crop growth and red is harvest.</figcaption></figure>
+        </div>
+        <div class="wrap gallery-foot" aria-hidden="true"><div class="gallery-bar"><i id="galleryFill"></i></div><span><b id="galleryN">01</b> / 03</span></div>
+      </div>
+    </div>
 
-    $('legend').innerHTML = LEGENDS[mode];
-    updateChangePanel();
-  }
+    <!-- Learn the Map: the three story pages of the Figma file, full screen. Each one sticks, and the next slides up over it. -->
+    <div class="stories" id="stories" aria-label="Learn the Map">
+      <i class="story-anchor" id="s-plains"></i>
+      <section class="story-page see-through" data-story="plains" aria-label="The Sanjiang Plains">
+      <div class="title-c">
+        <h2 class="h-page split" data-a>The Sanjiang Plains</h2>
+        <p class="sub" data-a><svg class="pin-i" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.6 14-24a14 14 0 1 0-28 0c0 11.400 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg>Hover to learn more</p>
+      </div>
+      <div class="pins" id="pins"></div>
+      <button class="scroll-cue story-cue" data-a data-go="sar" aria-label="Next: Synthetic Aperture Radar"><span>Scroll</span><svg viewBox="0 0 44 34" aria-hidden="true"><path d="m11 12 11 10 11-10"/></svg></button>
+      <div class="info pin-card" id="pinCard" aria-live="polite"><h3></h3><p class="meta"></p><p class="body"></p><svg class="pin-spark" id="pinSpark" viewBox="0 0 300 54" aria-hidden="true"></svg><p class="spark-cap" id="pinSparkCap"></p><p class="hint">Click the pin to fly in and see it by radar.</p></div>
+        <i class="story-shade" aria-hidden="true"></i>
+      </section>
+      <i class="story-gap"></i>
+      <i class="story-anchor" id="s-sar"></i>
+      <section class="story-page" data-story="sar" aria-label="Synthetic Aperture Radar">
+      <div class="cmp" id="cmpSar" style="--x:52%">
+        <img class="cmp-img" src="../site-b/img/stage_color.webp" alt="True-colour satellite image of the Sanjiang Plain" loading="lazy" decoding="async">
+        <img class="cmp-img top" data-clip="x" src="./img/sar_radar.webp" alt="NISAR radar image of the same ground on October 21, 2026" loading="lazy" decoding="async">
+        <div class="bar" data-bar="x" role="slider" tabindex="0" aria-label="Move the divider between the camera view and the radar view" aria-valuemin="5" aria-valuemax="95" aria-valuenow="52"><i></i></div>
+        <span class="cmp-tag l" data-a>Camera · Sentinel-2</span><span class="cmp-tag r" data-a>Radar · NISAR, Oct 21</span>
+      </div>
+      <div class="title-l">
+        <h2 class="h-page split" data-a>Synthetic<br>Aperture<br>Radar</h2>
+        <p class="sub" data-a>Drag to view SAR data</p>
+      </div>
+      <div class="info wide" data-a>
+        <h3>Why SAR?</h3>
+        <p>A camera needs daylight and a clear sky. NISAR’s L-band radar sends its own 24&nbsp;cm microwaves and times the echo, so cloud, smoke and night do not matter.</p>
+        <p>What comes back depends on structure and water. Smooth water sends nothing back and reads black. Leafy crops and forest scatter strongly. Flooded stems bounce the signal straight home.</p>
+      </div>
+        <i class="story-shade" aria-hidden="true"></i>
+      </section>
+      <i class="story-gap"></i>
+      <i class="story-anchor" id="s-polarization"></i>
+      <section class="story-page" data-story="polarization" aria-label="Polarization">
+      <div class="cmp three" id="cmpPol" style="--x:33.333%;--y:66.667%">
+        <img class="cmp-img" src="./img/pol_hh.webp" alt="HH radar channel of the Sanjiang Plain, tinted red" loading="lazy" decoding="async">
+        <img class="cmp-img top" data-clip="x" src="./img/pol_hv.webp" alt="HV radar channel of the same ground, tinted green" loading="lazy" decoding="async">
+        <img class="cmp-img top" data-clip="y" src="./img/pol_both.webp" alt="HH and HV combined into the colours the map uses" loading="lazy" decoding="async">
+        <div class="bar" data-bar="x" role="slider" tabindex="0" aria-label="Move the divider between HH and HV" aria-valuemin="5" aria-valuemax="95" aria-valuenow="33"><i></i></div>
+        <div class="bar" data-bar="y" role="slider" tabindex="0" aria-label="Move the divider between HV and the combined view" aria-valuemin="5" aria-valuemax="95" aria-valuenow="67"><i></i></div>
+      </div>
+      <div class="title-c">
+        <h2 class="h-page split" data-a>Polarization</h2>
+        <p class="sub" data-a>Drag to view polarizations</p>
+      </div>
+      <div class="info-row">
+        <div class="info" data-a><h3>HH polarization</h3><p>Sent horizontal, received horizontal. Brightest where the signal bounces off standing water and then off stems or trunks: flooded paddies and marsh. Open water returns nothing.</p></div>
+        <div class="info" data-a><h3>HV polarization</h3><p>Sent horizontal, received vertical. Only a tangle of leaves and stems twists the signal that way, so HV tracks how much vegetation there is. Bare or harvested fields go dark.</p></div>
+        <div class="info" data-a><h3>HH, HV polarization</h3><p>Together the two channels separate crops, bare soil, wetland and water. This is the colour the map uses: green where HV is strong, purple where bare ground returns mostly HH, black for open water.</p></div>
+      </div>
+      </section>
+      <i class="story-gap"></i>
+    </div>
 
-  document.querySelectorAll('#modes button').forEach((b) => {
-    b.addEventListener('click', () => setMode(+b.dataset.mode));
-  });
+    <div class="block" id="season">
+      <div class="wrap">
+        <h2 class="h-xl rv">Ten passes. A plain of fields, changing one by one.</h2>
+        <p class="lead-xl rv">The fields tell the season. Between June and October the radar shows exactly where: paddies dark with water in June, then each field taking its own brightness as the crop grows and is harvested.</p>
+        <figure class="compare rv" id="compare">
+          <div class="cmp inline" id="cmpFields" style="--x:50%">
+            <img class="cmp-img" src="../site-b/img/cmp_before.webp" alt="Radar image of a block of fields on June 23, 2026: long, almost uniformly dark strips" loading="lazy">
+            <img class="cmp-img top" data-clip="x" id="cmpAfter" src="../site-b/img/cmp_after.webp" alt="Radar image of the same block of fields on October 21, 2026: a patchwork of bright and dark fields" loading="lazy">
+            <div class="bar" data-bar="x" role="slider" tabindex="0" aria-label="Move the divider between the June 23 scan and the October 21 scan" aria-valuemin="4" aria-valuemax="96" aria-valuenow="50"><i></i></div>
+            <span class="cmp-tag l">Jun 23</span><span class="cmp-tag r" id="cmpRight">Oct 21</span>
+          </div>
+          <figcaption>
+            <p><b>One block of fields, 12 km across.</b> Drag to compare the first scan with the last. In June the strips are almost uniformly dark; by October every field has its own brightness. Inside the busiest 6 km of this block, 28.9&nbsp;km² of the 36&nbsp;km² went from water-level radar return to crop-bright.</p>
+            <div class="seg plain" id="cmpSeg" role="group" aria-label="Right-hand image"><button class="on" data-cmp="after" aria-pressed="true">Radar</button><button data-cmp="change" aria-pressed="false">What changed</button></div>
+          </figcaption>
+        </figure>
+        <h3 class="h-md rv">Across the whole scene</h3>
+        <p class="lead-xl rv">Every scan is compared with the first, June 23. A field counts as changed when its radar return shifts by more than <span data-fill="thr">3.5</span>&nbsp;dB. Drag the date to step through the season.</p>
+        <div class="season rv">
+          <div class="season-side">
+            <div class="season-date"><b id="seasonDate">Oct 21, 2026</b><small id="seasonDays"></small></div>
+            <ul class="legend" id="seasonLegend"></ul>
+          </div>
+          <div class="season-chart">
+            <svg id="seasonChart" viewBox="0 0 760 360" role="img" aria-label="Line chart of changed area by class across ten scans"></svg>
+            <input id="seasonRange" type="range" min="0" max="9" value="9" step="1" aria-label="Scan date">
+          </div>
+        </div>
+        <p class="fine rv">The vertical axis is a square-root scale so the smaller classes stay visible. Between 11% and 34% of the scene is left out of these sums, depending on the scan, because those scans disagree with the first over wide areas that are not local change. The first scan is also 1 to 5&nbsp;dB darker than the next, by an amount that varies across the scene, and the cause is unresolved, so treat the absolute areas with caution.</p>
+      </div>
+    </div>
 
-  // Time slider & play/pause
-  $('time').addEventListener('input', (e) => setDate(+e.target.value));
+    <!-- the old site's "Fly it yourself": a way into the live map from the middle of the page -->
+    <div class="block" id="fly">
+      <div class="wrap">
+        <p class="kicker rv">Explore</p>
+        <h2 class="h-xl rv">Fly it yourself.</h2>
+        <p class="lead-xl rv">The whole scene, live in your browser. Drop from an overview of the plain to single fields, switch between Satellite, Radar and Change, and scrub through all ten scans.</p>
+        <a class="frame rv" href="#/explore" aria-label="Open the live map">
+          <img src="../site-b/img/poster.webp" width="1280" height="720" alt="" loading="lazy">
+          <span class="frame-cta"><span class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Open the live map</span><small>Runs on WebGL. Imagery and terrain stream in as you zoom.</small></span>
+        </a>
+        <div class="frame-bar rv">
+          <ul class="keys"><li><kbd>Drag</kbd> pan</li><li><kbd>Right-drag</kbd> orbit</li><li><kbd>Scroll</kbd> zoom</li><li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> views</li><li><kbd>T</kbd> tour</li></ul>
+          <div class="frame-actions"><a class="link" href="#/explore/tour">Start the guided tour</a><a class="link" href="#/learn">Learn the map first</a></div>
+        </div>
+      </div>
+    </div>
 
-  $('play').addEventListener('click', () => {
-    const isPaused = $('play').dataset.state === 'paused';
-    if (isPaused) {
-      $('play').dataset.state = 'playing';
-      playTimer = setInterval(() => {
-        let nxt = dateIdx + 1;
-        if (nxt >= dateList.length) nxt = 0;
-        setDate(nxt);
-      }, 1400);
-    } else {
-      $('play').dataset.state = 'paused';
-      clearInterval(playTimer);
-    }
-  });
+    <div class="block" id="method">
+      <div class="wrap">
+        <p class="kicker rv">Method</p>
+        <h2 class="h-xl rv">From orbit to browser.</h2>
+        <p class="lead-xl rv">Four steps, all scripted. Each one is a Python file in the project, so the map can be rebuilt for any other NISAR scene.</p>
+        <ol class="steps rv-group">
+          <li class="rv"><span class="step-n">1</span><h3>Find the scans</h3><p>Ten NISAR L2 GCOV granules on the same track and frame (139_A_026), from the Alaska Satellite Facility archive. The first one alone is 1.9 GB of HH and HV backscatter.</p><code>pull_series.py</code></li>
+          <li class="rv"><span class="step-n">2</span><h3>Cut the pyramid</h3><p>Every scan becomes six zoom levels of small WebP tiles holding HH and HV in decibels. About 13 MB per date.</p><code>bake_tiles.py</code></li>
+          <li class="rv"><span class="step-n">3</span><h3>Add ground and colour</h3><p>Copernicus elevation gives the scene its shape. A cloud-masked Sentinel-2 mosaic gives it a true-colour face.</p><code>bake_dem.py · bake_s2.py</code></li>
+          <li class="rv"><span class="step-n">4</span><h3>Measure what moved</h3><p>Each scan is compared with the first, after removing swath-edge and calibration offsets. The largest consistent changes become the pins and the stops on the tour.</p><code>change_stats.py · find_events.py</code></li>
+        </ol>
+      </div>
+    </div>
 
-  // 3D Terrain Toggle (#btnGoogle)
-  $('btnGoogle').addEventListener('click', () => {
-    is3D = !is3D;
-    $('btnGoogle').classList.toggle('on', is3D);
-    if (is3D) {
-      map.setTerrain({ source: 'terrain-dem', exaggeration: 3.0 });
-      map.easeTo({ pitch: 58, bearing: 30, duration: 1200 });
-    } else {
-      map.setTerrain(null);
-      map.easeTo({ pitch: 0, bearing: 0, duration: 1000 });
-    }
-  });
+    <div class="block cta" id="cta">
+      <div class="wrap">
+        <h2 class="h-cap rv">See what the radar saw.</h2>
+        <div class="cta-row rv"><a class="btn" href="#/explore">Explore the map</a><a class="btn ghost" href="#/explore/tour">Watch the tour</a><a class="btn ghost" href="#/learn">Learn the map first</a></div>
+      </div>
+      <footer class="foot">
+        <div class="wrap">
+          <div class="foot-top">
+            <a class="logo" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.2 0 2.2-6 4.5-6S9.8 18 12 18s2.2-12 4.5-12S18.8 15 21 15"/></svg><span>NISAR Explorer</span></a>
+            <nav class="foot-links" aria-label="Footer"><a href="#/learn">Learn the Map</a><a href="#/explore">Explore</a><a href="#/explore/tour">Guided tour</a><a href="#/team">Our Team</a></nav>
+          </div>
+          <ol class="notes">
+            <li>The opening animation is an illustration. The NISAR spacecraft model is built to NASA-ISRO mission specifications; its orbit and the cloud cover are not to scale, and the clouds are drawn, not observed. The radar, colour and terrain images are real data.</li>
+            <li>Change areas are sums over the valid swath at a 3.5&nbsp;dB threshold on 3 × 3 smoothed backscatter. Radar shows that a surface changed, not why. A drop in HV fits harvest, tillage or clearing alike.</li>
+          </ol>
+          <div class="foot-credits">
+            <p>NISAR L2 GCOV data courtesy of NASA and ISRO, distributed by the Alaska Satellite Facility DAAC. Contains modified Copernicus Sentinel data 2026. Contains modified Copernicus DEM data © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the EU and ESA; all rights reserved. Basemap imagery: Esri World Imagery. Elevation tiles: Mapzen Terrarium.</p>
+            <p>Built for the NASA International Space Apps Challenge 2026, “Dancing with the SARs”. An independent project, not affiliated with or endorsed by NASA, ISRO or ESA.</p>
+          </div>
+          <div class="foot-row"><span>Sanjiang Plain · Heilongjiang, China</span><span>47.95° N, 133.10° E</span></div>
+        </div>
+      </footer>
+    </div>
+  </section>
 
-  // Overview (#btnOver)
-  $('btnOver').addEventListener('click', () => {
-    stopTour();
-    map.flyTo({ center: SANJIANG_CENTER, zoom: 9.8, pitch: is3D ? 58 : 0, bearing: is3D ? 30 : 0 });
-  });
+  <!-- ======================================================= EXPLORE -->
+  <section class="page" id="p-explore" data-route="explore" aria-label="Explore the map">
+    <div class="info x-card" id="xCard" data-a>
+      <h3 id="xTitle">Paddy water → crop</h3>
+      <p class="meta" id="xMeta"></p>
+      <p class="body" id="xBody"></p>
+      <div class="x-num"><b id="xKm">0</b><small>km² changed by <span id="xDate"></span></small></div>
+      <p class="x-peak" id="xPeak"></p>
+      <svg id="xSpark" viewBox="0 0 300 54" aria-hidden="true"></svg>
+      <div class="x-classes" id="xClasses" role="group" aria-label="Change class"></div>
+      <div class="x-tour" id="xTour" hidden><span id="xTourN"></span><button id="xTourPrev">Back</button><button id="xTourNext" class="go">Next stop</button><button id="xTourEnd">End tour</button></div>
+    </div>
+    <div class="x-dock" data-a>
+      <div class="x-time">
+        <button id="xPlay" data-state="paused" aria-label="Play through the scans">
+          <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.300 7 3.800 7 4.600z"/></svg>
+          <svg class="i-pause" viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="4" width="4.6" height="16" rx="1.4"/><rect x="13.9" y="4" width="4.6" height="16" rx="1.4"/></svg>
+        </button>
+        <input id="xTime" type="range" min="0" max="9" value="9" step="1" aria-label="Scan date">
+        <span id="xDateLbl"></span>
+      </div>
+      <div class="x-row">
+        <div class="seg" id="xModes" role="group" aria-label="What the map shows"><span class="seg-pill" aria-hidden="true"></span><button data-mode="0">Satellite</button><button data-mode="1" class="on">Radar</button><button data-mode="2">Change</button></div>
+        <div class="seg tools"><button id="xTourBtn" aria-pressed="false">Tour</button><button id="x3d" class="on" aria-pressed="true">3D</button><button id="xHome" aria-label="Back to the overview">Overview</button><button id="xOut" aria-label="Zoom out">−</button><button id="xIn" aria-label="Zoom in">+</button><button id="xFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="xHelpBtn" aria-label="Show the controls" aria-expanded="false">?</button></div>
+      </div>
+    </div>
+    <div class="x-legend" id="xLegend" data-a></div>
+    <div class="x-probe" id="xProbe" aria-hidden="true"><i></i><b></b><small></small></div>
+    <div class="x-aim" id="xAim" aria-hidden="true"></div>
+    <p class="sr-only" id="xLive" aria-live="polite"></p>
+    <div class="x-mini" data-a><button class="x-mini-img" id="xMiniImg" aria-label="Top-down radar view of the whole scene. Click a place to fly there."><i id="xMiniDot"></i></button><small>Top-down radar view</small></div>
+    <div class="info x-help" id="xHelp" hidden>
+      <h3>Controls</h3>
+      <dl><dt>Pan</dt><dd><kbd>Drag</kbd></dd><dt>Orbit and tilt</dt><dd><kbd>Right-drag</kbd> or <kbd>Ctrl</kbd> + <kbd>Drag</kbd></dd><dt>Zoom</dt><dd><kbd>Scroll</kbd> <kbd>+</kbd> <kbd>−</kbd></dd><dt>Step the date</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd><dt>Play</dt><dd><kbd>Space</kbd></dd><dt>Satellite, Radar, Change</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd></dd><dt>Tour</dt><dd><kbd>T</kbd></dd><dt>Overview</dt><dd><kbd>O</kbd></dd><dt class="fs-only">Full screen</dt><dd class="fs-only"><kbd>F</kbd></dd></dl>
+      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Click one to fly there.</p>
+    </div>
+  </section>
 
-  // Zoom Stack
-  $('btnZoomIn').addEventListener('click', () => map.zoomIn());
-  $('btnZoomOut').addEventListener('click', () => map.zoomOut());
+  <!-- ======================================================= TEAM -->
+  <section class="page scroll" id="p-team" data-route="team" aria-label="Our Team">
+    <div class="wrap team">
+      <h1 class="h-page split" data-a>Our Team</h1>
+      <p class="sub" data-a>NASA Space Apps 2026 · Dancing with the SARs</p>
+      <div class="team-grid" id="teamGrid"></div>
+      <div class="credits">
+        <div class="info" data-a><h3>What we built</h3><p>A map of one growing season on the Sanjiang Plain, read by radar. Ten NISAR L2 GCOV scans on the same track and frame (139_A_026) are cut into tiles, compared with the first scan, and drawn over terrain and true-colour imagery.</p></div>
+        <div class="info" data-a><h3>Data</h3><p>NISAR L2 GCOV from NASA and ISRO via the Alaska Satellite Facility DAAC. Sentinel-2 L2A and Copernicus DEM from the EU and ESA. Basemap imagery from Esri World Imagery. Elevation tiles from Mapzen Terrarium.</p></div>
+        <div class="info" data-a><h3>How</h3><p>Python scripts pull the scans, bake the tile pyramid, add elevation and colour, and measure what moved between scans. The map is MapLibre GL; the satellite scene is three.js with a model built to mission dimensions.</p></div>
+      </div>
+      <ul class="chips" data-a aria-label="Data and tools"><li>NISAR L2 GCOV</li><li>Sentinel-2 L2A</li><li>Copernicus DEM</li><li>MapLibre GL</li><li>three.js</li><li>Python</li></ul>
+      <div class="cta-row" data-a><a class="btn" href="#/explore">Explore the map</a><a class="btn ghost" href="#/learn">Learn the map</a></div>
+      <p class="fine" data-a>An independent project, not affiliated with or endorsed by NASA, ISRO or ESA.</p>
+    </div>
+  </section>
+</main>
 
-  // Help Button
-  $('btnHelp').addEventListener('click', () => {
-    $('help').classList.toggle('collapsed');
-  });
+<!-- menu sheet (the hamburger on Explore, and the nav on small screens) -->
+<div id="sheet" hidden>
+  <nav aria-label="Menu">
+    <a href="#/">Home</a>
+    <a href="#/learn/plains">Learn the Map<small>01 · The Sanjiang Plains</small></a>
+    <a href="#/learn/sar" class="sub-l"><small>02 · Synthetic Aperture Radar</small></a>
+    <a href="#/learn/polarization" class="sub-l"><small>03 · Polarization</small></a>
+    <a href="#/explore">Explore</a>
+    <a href="#/team">Our Team</a>
+  </nav>
+</div>
 
-  // Start Button (#intro)
-  $('start').addEventListener('click', () => {
-    $('intro').classList.add('hide');
-  });
+<!-- the page transition: a radar sweep crosses the screen while the camera flies -->
+<div id="cover" aria-hidden="true"></div>
+<div id="sweep" aria-hidden="true"><i></i></div>
 
-  // Sanjiang Tour & Hotspots
-  function setupSanjiangTourAndHotspots(evData) {
-    clearMarkers();
-    const metersPerDegLon = 111320 * Math.cos(47.95 * Math.PI / 180);
-    const metersPerDegLat = 110540;
-
-    const hongheLon = 133.67;
-    const hongheLat = 47.79;
-    createMapMarker(hongheLon, hongheLat, 'Honghe Reserve', 'Natural Wetland Sanctuary', '#0a84ff');
-
-    (evData.hotspots || []).slice(0, 6).forEach((h) => {
-      const lon = SANJIANG_CENTER[0] + (h.x / metersPerDegLon);
-      const lat = SANJIANG_CENTER[1] - (h.z / metersPerDegLat);
-      const title = CHG[h.cls]?.[1] || h.cls.replace('_', ' ').toUpperCase();
-      createMapMarker(lon, lat, title, `Peak: ${h.peakDate} (${h.peakKm2} km²)`, '#ff9f0a');
-    });
-
-    tour.stops = [
-      {
-        title: 'NISAR over the Sanjiang Plain',
-        target: SANJIANG_CENTER,
-        zoom: 9.8,
-        pitch: 58,
-        bearing: 30,
-        text: 'Sanjiang Plain in Heilongjiang is one of China\'s premier grain bases. Notice the straight boundaries of fields and canals carved into what was once a continuous wetland plain.'
-      },
-      {
-        title: 'Honghe Wetlands Reserve',
-        target: [hongheLon, hongheLat],
-        zoom: 11.5,
-        pitch: 62,
-        bearing: 45,
-        text: 'The Honghe reserve preserves a remnant of the natural marsh that historically dominated this basin. The radar signature here remains steady and dark/rough, contrasting sharply with surrounding farms.'
-      },
-      {
-        title: 'Paddies Fill with Crop',
-        target: [132.49, 48.04],
-        zoom: 11.2,
-        pitch: 60,
-        bearing: 70,
-        text: 'Violet = fields whose radar backscatter started at open-water specular reflection in June and climbed above it by September as rice canopy closed over the standing water.'
-      },
-      {
-        title: 'Crop Growth Peak',
-        target: [132.74, 47.55],
-        zoom: 11.0,
-        pitch: 60,
-        bearing: 100,
-        text: 'Green = HV cross-polarization rose by over 3.5 dB since June: thick crop biomass building up across thousands of hectares of maize, soybean, and rice.'
-      },
-      {
-        title: 'Harvest & Bare Ground',
-        target: [133.01, 48.35],
-        zoom: 11.2,
-        pitch: 60,
-        bearing: 130,
-        text: 'Red = HV fell as fields were harvested in October, dropping back to bare, smooth soil. The order in which fields drop out distinguishes crop cultivars and harvest schedules.'
-      },
-      {
-        title: 'Water Under the Stems',
-        target: [132.82, 47.88],
-        zoom: 11.0,
-        pitch: 62,
-        bearing: 15,
-        text: 'Teal = HH backscatter jumped via double-bounce off standing stalks over flooded ground. This polarimetric signal is unique to SAR radar and cannot be seen by optical satellites.'
-      }
-    ];
-  }
-
-  $('btnTour').addEventListener('click', () => {
-    if (tour.active) {
-      stopTour();
-    } else {
-      startTour();
-    }
-  });
-
-  function startTour() {
-    if (!tour.stops.length) return;
-    tour.active = true;
-    tour.stopIndex = 0;
-    $('btnTour').classList.add('on');
-    showTourStop(0);
-  }
-
-  function showTourStop(i) {
-    if (i < 0 || i >= tour.stops.length) {
-      stopTour();
-      return;
-    }
-    tour.stopIndex = i;
-    const st = tour.stops[i];
-    $('capTitle').textContent = st.title;
-    $('capText').textContent = st.text;
-
-    map.flyTo({
-      center: st.target,
-      zoom: st.zoom,
-      pitch: st.pitch,
-      bearing: st.bearing,
-      duration: 3200
-    });
-  }
-
-  function stopTour() {
-    if (!tour.active) return;
-    tour.active = false;
-    $('btnTour').classList.remove('on');
-    updateChangePanel();
-  }
-
-  // Minimap
-  const mm = $('minimap'), mctx = mm.getContext('2d');
-  function paintMinimap() {
-    mctx.clearRect(0, 0, mm.width, mm.height);
-    const grad = mctx.createLinearGradient(0, 0, mm.width, mm.height);
-    grad.addColorStop(0, '#0c1a14');
-    grad.addColorStop(1, '#08121d');
-    mctx.fillStyle = grad;
-    mctx.fillRect(0, 0, mm.width, mm.height);
-
-    mctx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
-    mctx.lineWidth = 1;
-    for (let i = 40; i < mm.width; i += 40) {
-      mctx.beginPath(); mctx.moveTo(i, 0); mctx.lineTo(i, mm.height); mctx.stroke();
-      mctx.beginPath(); mctx.moveTo(0, i); mctx.lineTo(mm.width, i); mctx.stroke();
-    }
-
-    mctx.strokeStyle = 'rgba(10, 132, 255, 0.45)';
-    mctx.lineWidth = 2;
-    mctx.strokeRect(32, 24, mm.width - 64, mm.height - 48);
-
-    const center = map.getCenter();
-    const minLng = 132.40, maxLng = 133.78, minLat = 47.48, maxLat = 48.40;
-    const u = (center.lng - minLng) / (maxLng - minLng);
-    const v = 1 - (center.lat - minLat) / (maxLat - minLat);
-    const mx = Math.max(10, Math.min(mm.width - 10, u * mm.width));
-    const my = Math.max(10, Math.min(mm.height - 10, v * mm.height));
-
-    mctx.strokeStyle = '#ffffff';
-    mctx.lineWidth = 1.8;
-    mctx.beginPath();
-    mctx.arc(mx, my, 12, 0, Math.PI * 2);
-    mctx.stroke();
-
-    mctx.fillStyle = '#0a84ff';
-    mctx.beginPath();
-    mctx.arc(mx, my, 4, 0, Math.PI * 2);
-    mctx.fill();
-  }
-
-  map.on('move', paintMinimap);
-
-  mm.addEventListener('click', (e) => {
-    stopTour();
-    const rect = mm.getBoundingClientRect();
-    const u = (e.clientX - rect.left) / rect.width;
-    const v = (e.clientY - rect.top) / rect.height;
-    const minLng = 132.40, maxLng = 133.78, minLat = 47.48, maxLat = 48.40;
-    const lng = minLng + u * (maxLng - minLng);
-    const lat = maxLat - v * (maxLat - minLat);
-    map.flyTo({ center: [lng, lat], duration: 1500 });
-  });
-
-  // Map Markers
-  function createMapMarker(lon, lat, title, sub, color) {
-    const el = document.createElement('div');
-    el.style.width = '14px';
-    el.style.height = '14px';
-    el.style.borderRadius = '50%';
-    el.style.background = color;
-    el.style.boxShadow = `0 0 10px ${color}, inset 0 0 0 2px #fff`;
-    el.style.cursor = 'pointer';
-
-    const popup = new maplibregl.Popup({ offset: 12 })
-      .setHTML(`<strong>${title}</strong><div style="font-size:12px;color:rgba(235,235,245,.7);margin-top:2px;">${sub}</div>`);
-
-    const m = new maplibregl.Marker({ element: el })
-      .setLngLat([lon, lat])
-      .setPopup(popup)
-      .addTo(map);
-
-    mapMarkers.push(m);
-  }
-
-  function clearMarkers() {
-    mapMarkers.forEach((m) => m.remove());
-    mapMarkers = [];
-  }
-
-  // Keyboard Shortcuts
-  window.addEventListener('keydown', (e) => {
-    if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-    const k = e.key.toLowerCase();
-    if (e.code === 'Space') {
-      e.preventDefault();
-      $('play').click();
-    } else if (e.code === 'ArrowLeft') {
-      setDate(Math.max(0, dateIdx - 1));
-    } else if (e.code === 'ArrowRight') {
-      setDate(Math.min(dateList.length - 1, dateIdx + 1));
-    } else if (k === '1') {
-      setMode(0);
-    } else if (k === '2') {
-      setMode(1);
-    } else if (k === '3') {
-      setMode(2);
-    } else if (k === 't') {
-      if (tour.active) showTourStop(tour.stopIndex + 1);
-      else startTour();
-    } else if (k === 'o') {
-      $('btnOver').click();
-    } else if (k === 'h') {
-      document.body.classList.toggle('hideui');
-    }
-  });
-</script>
+<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
+<script type="module" src="./v3.js?v=1"></script>
 </body>
 </html>
