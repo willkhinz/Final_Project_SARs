@@ -911,7 +911,7 @@ $('#xFs').addEventListener('click', toggleFs); document.addEventListener('fullsc
 
 $$('#cmpSeg button').forEach((b) => b.addEventListener('click', () => {      // June against October: radar, or what the change map makes of it
   const chg = b.dataset.cmp === 'change'; $$('#cmpSeg button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
-  $('#cmpAfter').src = `../site-b/img/${chg ? 'cmp_change' : 'cmp_after'}.webp`; $('#cmpRight').textContent = chg ? 'Change since Jun 23' : 'Oct 21';
+  $('#cmpAfter').src = `img/${chg ? 'cmp_change' : 'cmp_after'}.webp`; $('#cmpRight').textContent = chg ? 'Change since Jun 23' : 'Oct 21';
 }));
 
 // ---------------------------------------------------------------- EXPLORE: the guided tour

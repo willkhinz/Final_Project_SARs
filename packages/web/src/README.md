@@ -6,7 +6,7 @@ Live at <https://sar-world-2026.web.app/>.
 
 The site lives at the root of `packages/web/src/`. The web package's build copies `src/` into `dist/public/`, which Firebase Hosting serves, so the site is at the root of the domain. The working copy is in the NASA_Space_Apps_2026 repository (`sar-world/site-v3/`), and changes are copied here to ship.
 
-The page's scripts refer to their shared files as `../data/`, `../site-b/` and `../vendor/` (they were written one folder down). At the site root `../` resolves to the root itself, so those are the `data/`, `site-b/` and `vendor/` folders beside `index.html`. The site does not load without them.
+The page's scripts refer to their shared files as `../data/` and `../vendor/` (they were written one folder down). At the site root `../` resolves to the root itself, so those are the `data/` and `vendor/` folders beside `index.html`. The site does not load without them.
 
 ## Files
 
@@ -15,13 +15,13 @@ The page's scripts refer to their shared files as `../data/`, `../site-b/` and `
 | `index.html` | All the markup: the landing page, Explore, Our Team, the menu sheet, the loading screen. |
 | `v3.css` | All the styles. The colours, type and card style come from the Figma file. |
 | `v3.js` | The live map, the page router and transitions, the story pages and pins, Explore, the charts. |
-| `stage3d.js` | The three.js satellite and four-layer scene on the landing page. It is ported from site-b's `stage.js` and loads site-b's textures and model from `../site-b/`. |
-| `img/` | Images baked for v3: the hero still, the HH, HV and combined polarization views, and the aligned radar crop. |
+| `stage3d.js` | The three.js satellite and four-layer scene on the landing page. It is ported from site-b's `stage.js` and loads its textures from `img/` and the model from `models/`. |
+| `img/` | Pictures: the hero still, the HH, HV and combined polarization views, the aligned radar crop, and the pictures first made for site-b (the gallery's three views, the June vs October comparison, the camera view, the satellite scene's textures and its poster). |
+| `models/nisar.glb` | The NISAR satellite model for the satellite scene. |
 
 Shared files it reads:
 
 - `vendor/`: three.js and its glTF loader.
-- `site-b/img/` and `site-b/models/nisar.glb` (only the files v3 uses).
 - `data/sanjiang/`: `dates.json`, `changes.json`, `events.json`, `radar_scans/*.webp`, `change_masks/*.webp` and `change_tiles/`.
 
 The change map on the map itself comes from `change_tiles/<date>/<z>/<x>/<y>.webp`: standard map tiles, zoom 5 to 12 (about 26 m a pixel at zoom 12), baked from the full-resolution radar tiles by `scripts/bake_change_tiles.py` with the same change rules as `scripts/bake_site_images.py`. The map fetches only the tiles on screen, so the change map stays sharp close up. The change readout reads the same zoom-12 tiles, so its label names exactly the colour under the pointer. The single 1280 px `change_masks` pictures (80 m a pixel) are used for the first scan and by the teammate map in `sar-world/index.html`. To rebake after the data changes, run `python3 scripts/bake_change_tiles.py` in the NASA_Space_Apps_2026 repository (about 40 seconds, needs the dated scan folders, which git ignores).
@@ -98,7 +98,7 @@ They change nothing unless they are in the address.
 
 ## Deploy
 
-Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/workflows/firebase-deploy.yml`): it builds the web package and publishes `dist/public` to the `sar-world-2026` site in the `ai-and-the-planet` project. Don't remove `data/`, `site-b/` or `vendor/` from `src/`: the build only copies what is in `src/`, so the live site would lose its scans, charts and satellite scene. Old links under `/site-v3/` no longer resolve, since `firebase.json` has no redirect for them.
+Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/workflows/firebase-deploy.yml`): it builds the web package and publishes `dist/public` to the `sar-world-2026` site in the `ai-and-the-planet` project. Don't remove `data/`, `vendor/`, `img/` or `models/` from `src/`: the build only copies what is in `src/`, so the live site would lose its scans, charts and satellite scene. Old links under `/site-v3/` no longer resolve, since `firebase.json` has no redirect for them.
 
 ## Needs the team's input
 
