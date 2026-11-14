@@ -106,7 +106,15 @@ function syncTab() {                                // pins, hotspot dots and th
   const cv = map?.getCanvas(); if (cv) cv.tabIndex = cur.route === 'explore' ? 0 : -1;
 }
 
-function setOp(id, v) { op.set(id, v); if (map?.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', v); }
+function setOp(id, v) { op.set(id, v); if (map?.getLayer(id)) { map.setPaintProperty(id, 'raster-opacity', v); tileVis(id); } }
+// change-map tile layers fetch tiles only while they are on screen or one date away from it: a hidden layer at opacity 0 would
+// still fetch every tile in view, and nine of them at once starve the one you are looking at
+const visNow = new Map();
+function tileVis(id) {
+  if (!id.startsWith('change-') || !map?.getLayer(id)) return; const i = dates.indexOf(id.slice(7)); if (i <= 0) return;
+  const on = (op.get(id) || 0) > 0 || (look.change > 0 && Math.abs(i - dateIdx) <= 1), v = on ? 'visible' : 'none';
+  if (visNow.get(id) !== v) { visNow.set(id, v); map.setLayoutProperty(id, 'visibility', v); }
+}
 function fadeTo(id, to, ms = 700) {                 // opacity tween for one layer; a newer call for the same layer takes over from where it is
   fades.get(id)?.(); const from = op.get(id) ?? 0;
   if (reduced || ms <= 0 || Math.abs(from - to) < 0.004) { setOp(id, to); return Promise.resolve(); }
@@ -127,7 +135,7 @@ function ensure(kind, i) {                          // add the image layer for o
       ? { type: 'raster', tiles: [`${DATA}change_tiles/${dates[i]}/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: 5, maxzoom: 12, bounds: CHANGE_BOUNDS }
       : { type: 'image', url: `${DATA}${kind === 'radar' ? 'radar_scans' : 'change_masks'}/${dates[i]}.webp`, coordinates: COORDS });
     map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 } }, `${kind}-top`);
-    op.set(id, 0);
+    op.set(id, 0); tileVis(id);
     const done = () => { map.off('sourcedata', on); clearTimeout(guard); res(id); };
     const on = (e) => { if (e.sourceId === id && map.isSourceLoaded(id)) done(); };
     const guard = setTimeout(done, 6000); map.on('sourcedata', on);
@@ -152,7 +160,7 @@ function evict() {                                  // keep the textures of the 
   if (cur.route === 'explore') return; const n = dates.length;
   for (const id of [...dateLayers.keys()]) {
     const i = dates.indexOf(id.slice(id.indexOf('-') + 1)), d = Math.min((i - dateIdx + n) % n, (dateIdx - i + n) % n);
-    if (d > 2 && !(op.get(id) > 0) && !fades.has(id) && map.getLayer(id)) { map.removeLayer(id); map.removeSource(id); dateLayers.delete(id); op.delete(id); }
+    if (d > 2 && !(op.get(id) > 0) && !fades.has(id) && map.getLayer(id)) { map.removeLayer(id); map.removeSource(id); dateLayers.delete(id); op.delete(id); visNow.delete(id); }
   }
 }
 function applyLook(l, ms = 1000) {
@@ -160,7 +168,7 @@ function applyLook(l, ms = 1000) {
   return Promise.all([fadeTo('pm', look.pm, ms), swap('radar', dateIdx, ms), swap('change', dateIdx, ms)]);
 }
 async function showDate(i, ms = 700) {              // step the map (and the Explore panel) to scan i
-  dateIdx = i; renderExplore(); if (!map) return;
+  dateIdx = i; renderExplore(); if (!map) return; dateLayers.forEach((_, id) => tileVis(id));
   const my = ++dateReq, jobs = [];
   if (look.radar > 0) jobs.push(ensure('radar', i)); if (look.change > 0) jobs.push(ensure('change', i));
   await Promise.all(jobs); if (my !== dateReq) return;                     // a newer request overtook this one while the image loaded
