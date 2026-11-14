@@ -588,17 +588,18 @@ function addPins() {
 }
 function buildPins() {                            // the pins live in the plains page, so they scroll and stack with it; placePins() lays them over the map
   PINS.forEach((p, i) => {
-    const cls = CLS.find((c) => c.k === p.cls);
     const wrap = document.createElement('div'); wrap.className = 'pin-pos'; p.pos = wrap;
-    wrap.innerHTML = `<button class="pin${cls ? ' chg' : ''}" style="--i:${i}${cls ? `;--c:${cls.c}` : ''}" aria-label="${p.title}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.6 14-24a14 14 0 1 0-28 0c0 11.4 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg></button>`;
+    wrap.innerHTML = `<button class="pin" style="--i:${i}" aria-label="${p.title}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.6 14-24a14 14 0 1 0-28 0c0 11.4 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg></button>`;
     const b = wrap.firstElementChild; p.el = b;
-    // hover is the whole interaction: the card opens at once, and after a short rest on the pin the map zooms in around it
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; openPin(i); clearTimeout(pinZoomT); pinZoomT = setTimeout(() => zoomPin(i), 320); });
-    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; clearTimeout(pinZoomT); clearTimeout(pinT); pinT = setTimeout(() => closePin(), 260); });
+    // hover (or keyboard focus) shows the card; a click or tap zooms the map in around the pin, and a second click zooms back out.
+    // While the map is zoomed in, hovering other pins leaves it alone.
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch' || pinZoomed >= 0) return; openPin(i); });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch' || pinZoomed >= 0) return; clearTimeout(pinT); pinT = setTimeout(() => closePin(), 260); });
     let tap = false; b.addEventListener('pointerdown', (e) => { tap = e.pointerType === 'touch'; });
-    b.addEventListener('focus', () => { if (!tap) openPin(i); }); b.addEventListener('blur', () => { if (!tap) closePin(); });
-    b.addEventListener('click', (e) => {      // a click adds nothing for the mouse; a tap (no hover on touch screens) opens or closes, and the keyboard's Enter zooms
-      e.stopPropagation(); if (tap) { if (pinOpen === i) closePin(); else { openPin(i); zoomPin(i); } } else if (pinZoomed !== i) zoomPin(i);
+    b.addEventListener('focus', () => { if (!tap && pinZoomed < 0) openPin(i); }); b.addEventListener('blur', () => { if (!tap && pinZoomed < 0) closePin(); });
+    b.addEventListener('click', (e) => {
+      e.stopPropagation(); if (pinZoomed === i) { closePin(); return; }
+      openPin(i); zoomPin(i);
     });
     $('#pins').append(wrap);
   });
@@ -633,7 +634,7 @@ function openPin(i) {
     sv.innerHTML = `${band}<path class="area" fill="${c}" d="${line}L${X(n).toFixed(1)} ${B}L${X(0).toFixed(1)} ${B}Z"/><path stroke="${c}" d="${line}"/>`;
     $('#pinSparkCap').textContent = `km² changed in the 6 km block around the pin, ${fmt(dates[0], false)} to ${fmt(dates[n], false)}. Most: ${v[pk].toFixed(1)} km² on ${fmt(ser[pk].date, false)}.`;
   } else $('#pinSpark').innerHTML = '';
-  $('.hint', card).textContent = p.cls ? 'Zooming in on the change map, at the scan where it peaked.' : 'Zooming in on the full-resolution radar.';
+  $('.hint', card).textContent = `${TOUCH ? 'Tap' : 'Click'} the pin to zoom in on ${p.cls ? 'the change map, at the scan where it peaked' : 'the full-resolution radar'}.`;
   PINS.forEach((q, k) => q.el?.classList.toggle('on', k === i)); placeCard(); card.classList.add('on');
 }
 // The zoomed view is the plains view scaled about the pin, so the pin stays where it is on screen (the plains camera looks straight
@@ -645,7 +646,7 @@ function pinZoomPose(p) {
 }
 function zoomPin(i) {
   if (!map || pinOpen !== i || homeWin !== 'plains' || cur.route !== 'home') return;
-  pinZoomed = i; const p = PINS[i]; fly(pinZoomPose(p), 1500);
+  pinZoomed = i; $('.hint', card).textContent = `${TOUCH ? 'Tap' : 'Click'} the pin again, or press Esc, to zoom back out.`; const p = PINS[i]; fly(pinZoomPose(p), 1500);
   if (p.cls) { const ser = hot[p.hot]?.series, at = ser ? dates.indexOf(ser[ser.map((s) => s.km2).indexOf(Math.max(...ser.map((s) => s.km2)))].date) : -1; if (at > 0) dateIdx = at; applyLook({ pm: 0.35, radar: 0, change: 0.98 }, 900); }
   else applyLook({ pm: 0.95, radar: 0, change: 0 }, 900);
 }
@@ -654,7 +655,8 @@ function closePin(force, still = false) {
   card.classList.remove('on'); PINS.forEach((q) => q.el?.classList.remove('on'));
   if (was && !still && cur.route === 'home' && homeWin === 'plains') { fly(plainsPose(), 1300); applyLook(lookFor('home'), 900); }      // back to the whole plain
 }
-document.addEventListener('click', (e) => { if (pinOpen >= 0 && TOUCH && !e.target.closest('.pin')) closePin(); });
+document.addEventListener('click', (e) => { if (pinOpen >= 0 && (TOUCH || pinZoomed >= 0) && !e.target.closest('.pin, #pinCard')) closePin(); });      // a click elsewhere zooms back out
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && pinZoomed >= 0) closePin(); });
 
 const cmps = $$('.cmp').map((el) => {
   const rest = {}; for (const k of ['x', 'y']) { const v = parseFloat(el.style.getPropertyValue('--' + k)); if (!Number.isNaN(v)) rest[k] = v; }
