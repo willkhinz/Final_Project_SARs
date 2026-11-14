@@ -350,7 +350,6 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .pin-spark { width: 100%; height: 54px; margin-top: 14px; overflow: visible; } .pin-spark:empty, .pin-spark:empty + .spark-cap { display: none; }
 .pin-spark path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .pin-spark .area { stroke: none; opacity: .16; } .pin-spark .peak { opacity: .2; }
 .spark-cap { margin-top: 6px; font-size: 13px !important; color: var(--ink3) !important; }
-.pin.chg svg circle { fill: var(--c); stroke: none; } .pin.chg:hover svg circle, .pin.chg.on svg circle { stroke: none; }
 .pin-card .hint { margin-top: 12px; font-size: 13px; color: var(--ink3); }
 /* drag-to-compare */
 .cmp { position: absolute; inset: 0; overflow: hidden; background: #050707; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
