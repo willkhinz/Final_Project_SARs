@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
 
-const IMG = new URL('../site-b/img/', import.meta.url).href, MODELS = new URL('../site-b/models/', import.meta.url).href;   // v3 shares the baked textures and the model with site-b
+const IMG = new URL('img/', import.meta.url).href, MODELS = new URL('models/', import.meta.url).href;   // the baked textures and the model (first made for site-b) live in v3's own img/ and models/
 const MODEL_SPAN = 3.7;                                        // scene units across the solar wings
 const W = 10, D = 10;                                           // the scene in scene units (100 x 100 km: the baked Sanjiang Plain window)
 const AX = new THREE.Vector2(-0.23, -0.973).normalize();     // along-track on the ground (x east, z south): an ascending pass at 48 N heads north-north-west

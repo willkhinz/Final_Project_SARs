@@ -156,7 +156,7 @@ main { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 .orbit-pin { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 #scene3d { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease; }
 .orbit.ready #scene3d { opacity: 1; }
-.orbit.no-webgl .orbit-pin { background: url(../site-b/img/poster.webp) center / cover no-repeat; }
+.orbit.no-webgl .orbit-pin { background: url(img/poster.webp) center / cover no-repeat; }
 .orbit-scrim { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, var(--bg) 0, rgba(11, 14, 14, 0) 20%, rgba(11, 14, 14, 0) 78%, var(--bg) 100%), linear-gradient(90deg, rgba(11, 14, 14, .82) 0, rgba(11, 14, 14, 0) 46%); }
 .beat { position: absolute; left: var(--pad); top: 50%; width: min(46vw, 760px); opacity: 0; visibility: hidden; will-change: opacity, transform; }
 .beat .h-cap { margin-bottom: clamp(16px, 1.6vw, 30px); text-shadow: 0 4px 40px rgba(0, 0, 0, .6); }
