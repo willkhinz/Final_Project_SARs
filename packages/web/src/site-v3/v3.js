@@ -1,0 +1,816 @@
+// NISAR Explorer v3.
+// One live MapLibre map sits behind every page. Changing page does not load a new picture: the old page's text leaves,
+// a radar sweep crosses the screen, the map camera flies to the new page's pose while its layers cross-fade, and the new
+// page's text arrives. The landing page also carries the pinned three.js satellite scene (stage3d.js).
+
+// Test aid: with ?timerframes in the address, animation frames run off a timer, so the page can be checked in a background tab
+// (where browsers pause requestAnimationFrame). It changes nothing unless that word is in the address.
+if (new URLSearchParams(location.search).has('timerframes')) {
+  let id = 0; const live = new Map();
+  window.requestAnimationFrame = (f) => { const k = ++id; live.set(k, setTimeout(() => { live.delete(k); f(performance.now()); }, 16)); return k; };
+  window.cancelAnimationFrame = (k) => { clearTimeout(live.get(k)); live.delete(k); };
+  if (new URLSearchParams(location.search).has('still')) document.head.insertAdjacentHTML('beforeend', '<style>*, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation-duration: .001s !important; animation-delay: 0s !important; }</style>');      // &still: no CSS motion, for layout screenshots
+}
+const $ = (s, r = document) => r.querySelector(s), $$ =(s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
+const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
+const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, TOUCH = matchMedia('(hover: none)').matches;
+const body = document.body;
+const DATA = new URL('../data/sanjiang/', import.meta.url).href;
+const MAPLIBRE = 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+const fmt = (d, year = true) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
+
+// ---------------------------------------------------------------- data
+// The five change classes of scripts/change_stats.py, in the colours the change masks are painted with.
+const CLS = [
+  { k: 'water_loss', name: 'Paddy water → crop', c: '#bf5af2', why: 'HV rose from open-water level: rice and other crops grew up through flooded fields.' },
+  { k: 'water_gain', name: 'Field → water / bare', c: '#4f86ff', why: 'HV dropped to water level: fields re-flooded, or freshly harvested and smooth.' },
+  { k: 'flooded_forest', name: 'Paddy / wetland', c: '#0df2cc', why: 'HH rose: water standing under stems, in paddies and marsh.' },
+  { k: 'canopy_gain', name: 'Crop growth', c: '#66ff40', why: 'HV rose: crop canopy building up.' },
+  { k: 'canopy_loss', name: 'Harvest / bare', c: '#ff453a', why: 'HV fell: fields harvested or cleared.' },
+];
+let dates = ['2026-06-23', '2026-07-05', '2026-07-17', '2026-08-10', '2026-08-22', '2026-09-03', '2026-09-15', '2026-09-27', '2026-10-09', '2026-10-21'];
+let rows = [], thr = 3.5, hot = {};                // hot: events.json hotspots by id (km² changed inside a 6 km window, per scan)
+const dayOf = (i) => Math.round((Date.parse(dates[i]) - Date.parse(dates[0])) / 864e5);
+const TEAM = [];                                    // { name, role }: left empty until the team supplies its roster
+
+// ---------------------------------------------------------------- text preparation
+function split(el) {                                // wrap every word of a title in a mask so it can rise into place
+  const out = document.createDocumentFragment(), words = []; let wi = 0;
+  for (const n of [...el.childNodes]) {
+    if (n.nodeType !== 3) { out.append(n); continue; }
+    for (const tok of n.nodeValue.split(/(\s+)/)) {
+      if (!tok) continue; if (/^\s+$/.test(tok)) { out.append(' '); continue; }
+      const w = document.createElement('span'), s = document.createElement('span'); w.className = 'w'; s.textContent = tok; s.style.setProperty('--wi', wi++); w.append(s); out.append(w); words.push(tok);
+    }
+  }
+  el.setAttribute('aria-label', words.join(' ')); el.replaceChildren(out);
+}
+if (TOUCH) $$('[data-story="plains"] .sub').forEach((el) => { el.lastChild.nodeValue = 'Tap a pin to learn more'; });
+$$('.split').forEach(split);
+$$('.h-xl.rv, .h-md.rv').forEach((el) => { split(el); el.classList.add('rv-words'); });      // section headings rise word by word as they scroll in
+$$('.page').forEach((pg) => { let i = 0; $$('[data-a]', pg).forEach((el) => { if (!el.closest('.story-page')) el.style.setProperty('--i', i++); }); });
+$$('.story-page').forEach((ch) => $$('[data-a]', ch).forEach((el, i) => el.style.setProperty('--i', i)));
+$$('.rv-group').forEach((g) => [...g.children].forEach((el, i) => el.style.setProperty('--i', i)));
+$$('#sheet a').forEach((a, i) => a.style.setProperty('--i', i));
+
+// ---------------------------------------------------------------- routes
+const ROUTES = ['home', 'explore', 'team'], CH = ['plains', 'sar', 'polarization'];
+const pages = Object.fromEntries($$('.page').map((p) => [p.dataset.route, p]));
+const home = pages.home;
+let cur = { route: null, story: null }, navReq = 0, tourT = 0;
+let homeWin = null, inStories = false, ctaNear = false;      // which window onto the map the landing page is nearest: 'hero', 'plains' or 'cta'
+function parse() {
+  const [, r = '', c = ''] = location.hash.replace(/^#/, '').split('/');
+  if (r === 'learn') return { route: 'home', story: CH.includes(c) ? c : 'plains' };      // Learn the Map lives in the landing page: its three story pages are full-screen sections there
+  const route = ROUTES.includes(r) ? r : 'home';
+  return { route, story: null, tour: route === 'explore' && c === 'tour' };
+}
+function setProgress(p, o) { const el = $('#progress'); el.style.setProperty('--p', clamp(p).toFixed(4)); el.style.setProperty('--o', o); }
+
+// ---------------------------------------------------------------- the map
+// Image corners: the scan images are 1280 px squares covering 5120 px of the 20 m grid (the 5000 px scene plus padding), so
+// the corners are those of the 102.4 km square (EPSG:32653, origin 308140 E 5362480 N), not of the 100 km scene itself.
+const COORDS = [[132.408488, 48.386279], [133.791133, 48.409123], [133.812427, 47.488004], [132.454091, 47.465882]];
+const BOUNDS = [[132.41, 47.49], [133.78, 48.41]], CENTER = [133.10, 47.95];
+const MODE_LOOK = [{ pm: 0, radar: 0, change: 0 }, { pm: 0.85, radar: 0.95, change: 0 }, { pm: 0.3, radar: 0.35, change: 0.98 }];
+const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
+let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
+const look = { pm: 0, radar: 0, change: 0 }, shown = { radar: null, change: null };
+let mapShownDone = () => {}; const mapShown = new Promise((r) => { mapShownDone = r; });      // resolves when the map has drawn its first picture, or cannot
+const op = new Map(), fades = new Map(), dateLayers = new Map();
+
+function plainsPose() {
+  const pad = { top: Math.round(innerHeight * (innerWidth < 760 ? 0.25 : 0.31)), bottom: 40, left: 24, right: 24 };
+  let c = null; try { c = map?.cameraForBounds(BOUNDS, { padding: pad, bearing: 0, pitch: 0 }); } catch { /* not ready */ }
+  return c ? { center: c.center, zoom: c.zoom, pitch: 0, bearing: 0 } : { center: [133.10, 48.02], zoom: 8.5, pitch: 0, bearing: 0 };
+}
+function poseFor(route) {
+  const small = innerWidth < 760;
+  if (route === 'home') return { center: [133.06, 47.93], zoom: small ? 10.1 : 10.6, pitch: 81, bearing: -24 };
+  if (route === 'explore') return { center: CENTER, zoom: small ? 8.9 : 9.8, pitch: is3D ? 58 : 0, bearing: is3D ? 30 : 0 };
+  return { center: CENTER, zoom: small ? 8.6 : 9.3, pitch: 42, bearing: -18 };
+}
+const lookFor = (route) => route === 'explore' ? MODE_LOOK[mode] : route === 'team' ? { pm: 0.6, radar: 0.75, change: 0 } : route === 'home' && homeWin === 'cta' ? { pm: 0, radar: 0.92, change: 0 } : MODE_LOOK[0];
+const winPose = () => homeWin === 'plains' ? plainsPose() : poseFor('home');
+function fly(pose, ms = 2300) {
+  if (!map) return; flyUntil = performance.now() + ms + 200;
+  if (reduced) map.jumpTo(pose); else map.flyTo({ ...pose, duration: ms, essential: true, curve: 1.1 });
+}
+function setInteractive(on) { if (map) HANDLERS.forEach((h) => map[h]?.[on ? 'enable' : 'disable']()); }
+function syncTab() {                                // pins, hotspot dots and the map itself are reachable by keyboard only on the page that shows them
+  $$('.hot').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 2 ? 0 : -1; });
+  const cv = map?.getCanvas(); if (cv) cv.tabIndex = cur.route === 'explore' ? 0 : -1;
+}
+
+function setOp(id, v) { op.set(id, v); if (map?.getLayer(id)) map.setPaintProperty(id, 'raster-opacity', v); }
+function fadeTo(id, to, ms = 700) {                 // opacity tween for one layer; a newer call for the same layer takes over from where it is
+  fades.get(id)?.(); const from = op.get(id) ?? 0;
+  if (reduced || ms <= 0 || Math.abs(from - to) < 0.004) { setOp(id, to); return Promise.resolve(); }
+  return new Promise((res) => {
+    const t0 = performance.now(); let raf = 0, over = false;
+    const finish = (land) => { if (over) return; over = true; cancelAnimationFrame(raf); clearTimeout(guard); if (fades.get(id) === cancel) fades.delete(id); if (land) setOp(id, to); res(); };
+    const cancel = () => finish(false), guard = setTimeout(() => finish(true), ms + 500);      // the guard lands it if frames are paused (hidden tab)
+    const step = (now) => { const t = clamp((now - t0) / ms); setOp(id, lerp(from, to, t * t * (3 - 2 * t))); if (t < 1) raf = requestAnimationFrame(step); else finish(true); };
+    fades.set(id, cancel); raf = requestAnimationFrame(step);
+  });
+}
+function ensure(kind, i) {                          // add the image layer for one scan (radar picture or change mask); resolves once its image is in
+  const id = `${kind}-${dates[i]}`;
+  if (!dateLayers.has(id)) dateLayers.set(id, new Promise((res) => {
+    map.addSource(id, { type: 'image', url: `${DATA}${kind === 'radar' ? 'radar_scans' : 'change_masks'}/${dates[i]}.webp`, coordinates: COORDS });
+    map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 } }, `${kind}-top`);
+    op.set(id, 0);
+    const done = () => { map.off('sourcedata', on); clearTimeout(guard); res(id); };
+    const on = (e) => { if (e.sourceId === id && map.isSourceLoaded(id)) done(); };
+    const guard = setTimeout(done, 6000); map.on('sourcedata', on);
+  }));
+  return dateLayers.get(id);
+}
+async function swap(kind, i, ms) {                  // bring scan i of this kind to the current look's opacity, and everything else of this kind to 0
+  const target = look[kind], id = `${kind}-${dates[i]}`;
+  const others = () => [...dateLayers.keys()].filter((k) => k.startsWith(kind + '-') && k !== id && (op.get(k) || 0) > 0);
+  if (target <= 0) { shown[kind] = null; await Promise.all([...dateLayers.keys()].filter((k) => k.startsWith(kind + '-')).map((k) => fadeTo(k, 0, ms))); return; }
+  await ensure(kind, i); if (!map.getLayer(id)) return;
+  if (shown[kind] === id) { others().forEach((k) => fadeTo(k, 0, ms)); return fadeTo(id, target, ms); }
+  shown[kind] = id; map.moveLayer(id, `${kind}-top`);
+  if (target > 0.6) {                               // near-opaque: the new scan fades in on top of the old one, then the old one goes. No dip through to the photo underneath.
+    await fadeTo(id, target, ms); if (shown[kind] !== id) return;
+    await Promise.all(others().map((k) => fadeTo(k, 0, 320)));
+  } else {                                          // faint (the dimmed radar under the change mask): a straight cross-fade keeps the brightness level
+    others().forEach((k) => fadeTo(k, 0, ms)); await fadeTo(id, target, ms);
+  }
+}
+function evict() {                                  // keep the textures of the scans around the current one only (on Explore, all of them stay, so the slider never waits)
+  if (cur.route === 'explore') return; const n = dates.length;
+  for (const id of [...dateLayers.keys()]) {
+    const i = dates.indexOf(id.slice(id.indexOf('-') + 1)), d = Math.min((i - dateIdx + n) % n, (dateIdx - i + n) % n);
+    if (d > 2 && !(op.get(id) > 0) && !fades.has(id) && map.getLayer(id)) { map.removeLayer(id); map.removeSource(id); dateLayers.delete(id); op.delete(id); }
+  }
+}
+function applyLook(l, ms = 1000) {
+  Object.assign(look, l); if (!map) return Promise.resolve();
+  return Promise.all([fadeTo('pm', look.pm, ms), swap('radar', dateIdx, ms), swap('change', dateIdx, ms)]);
+}
+async function showDate(i, ms = 700) {              // step the map (and the Explore panel) to scan i
+  dateIdx = i; renderExplore(); if (!map) return;
+  const my = ++dateReq, jobs = [];
+  if (look.radar > 0) jobs.push(ensure('radar', i)); if (look.change > 0) jobs.push(ensure('change', i));
+  await Promise.all(jobs); if (my !== dateReq) return;                     // a newer request overtook this one while the image loaded
+  await Promise.all([swap('radar', i, ms), swap('change', i, ms)]);
+  if (my === dateReq) evict();
+}
+// On Explore, load every scan of the layers on screen, nearest date first and one at a time, so dragging the slider never waits for a
+// download. The scans are 1280 px squares (about 6.5 MB of texture each), so all ten of a kind are fine to keep. The minimap's pictures
+// are held as decoded images too, so its background swaps without a blank frame.
+let preReq = 0; const miniImgs = new Map();
+async function preloadScans() {
+  if (!map || cur.route !== 'explore') return; const my = ++preReq, wait = flyUntil - performance.now();
+  if (wait > 0) { await new Promise((r) => setTimeout(r, wait)); if (my !== preReq) return; }      // after the camera has arrived, so the flight stays smooth
+  const order = [...dates.keys()].sort((a, b) => Math.abs(a - dateIdx) - Math.abs(b - dateIdx));
+  for (const i of order) {
+    if (!miniImgs.has(i)) { const im = new Image(); im.src = `${DATA}radar_scans/${dates[i]}.webp`; miniImgs.set(i, im); }
+    for (const k of ['radar', 'change']) {
+      if (my !== preReq || cur.route !== 'explore') return;
+      if (look[k] > 0 && !dateLayers.has(`${k}-${dates[i]}`)) await ensure(k, i);
+    }
+  }
+}
+
+async function initMap() {
+  try {
+    ML = await import(MAPLIBRE);
+    const startHome = cur.route === 'home' && homeWin === 'hero' && !reduced, p0 = poseFor(cur.route);
+    const m = new ML.Map({
+      container: 'map', pixelRatio: Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 2), ...p0, ...(startHome ? { zoom: p0.zoom - 0.7, pitch: 66, bearing: p0.bearing - 14 } : {}), maxPitch: 85, attributionControl: { compact: true },
+      style: {
+        version: 8,
+        sources: {
+          sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Imagery: Esri World Imagery' },
+          dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Elevation: Mapzen Terrarium' },
+          pm: { type: 'raster', url: 'https://pmtiles.voided.systems/tiles/nisar.json', tileSize: 512, attribution: 'Radar: NISAR L2 GCOV, NASA/ISRO' },
+        },
+        layers: [
+          { id: 'bg', type: 'background', paint: { 'background-color': '#0b0e0e' } },
+          { id: 'sat', type: 'raster', source: 'sat' },
+          { id: 'hill', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#ffffff' } },
+          { id: 'pm', type: 'raster', source: 'pm', paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
+          { id: 'radar-top', type: 'background', paint: { 'background-opacity': 0 } },        // anchors: scan layers are inserted below these
+          { id: 'change-top', type: 'background', paint: { 'background-opacity': 0 } },
+        ],
+        sky: { 'sky-color': '#0b0e0e', 'horizon-color': '#2f7f86', 'fog-color': '#3d5f86', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.75, 'fog-ground-blend': 0.35, 'atmosphere-blend': 1 },       // teal glow at the horizon, blue haze over the far ground, as in the Figma hero
+      },
+    });
+    let pmTries = 0;                                  // the regional radar tiles come from a small server that sometimes drops the first request: try again a few times
+    m.on('error', (e) => {
+      const msg = String(e?.error?.message || e); console.warn('map:', msg);
+      if (!msg.includes('pmtiles.voided.systems/tiles/nisar.json') || pmTries >= 3) return;
+      setTimeout(() => {
+        try {
+          if (m.getLayer('pm')) m.removeLayer('pm'); if (m.getSource('pm')) m.removeSource('pm');
+          m.addSource('pm', { type: 'raster', url: `https://pmtiles.voided.systems/tiles/nisar.json?try=${pmTries}`, tileSize: 512, attribution: 'Radar: NISAR L2 GCOV, NASA/ISRO' });
+          m.addLayer({ id: 'pm', type: 'raster', source: 'pm', paint: { 'raster-opacity': op.get('pm') || 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } }, m.getStyle().layers.find((l) => l.id.startsWith('radar-')).id);      // under every scan picture, as before
+        } catch (err) { console.warn('map: could not re-add the regional radar layer', err); }
+      }, 2000 * ++pmTries);
+    });
+    await new Promise((res) => m.once('load', res));
+    m.setTerrain({ source: 'dem', exaggeration: 3 });
+    map = m; op.set('pm', 0);
+    setInteractive(cur.route === 'explore'); eventsReady.then(addPins); initProbe();
+    if (startHome) { driftT = 0; flyUntil = performance.now() + 4700; m.easeTo({ ...poseFor('home'), duration: 4500, easing: easeOut }); }
+    else m.jumpTo(cur.route === 'home' ? winPose() : poseFor(cur.route));
+    applyLook(lookFor(cur.route), 1400).then(preloadScans);
+    const ready =() => { body.classList.add('map-ready'); mapShownDone(); }; m.once('idle', ready); setTimeout(ready, 2600);
+    const attrib = $('#map .maplibregl-ctrl-attrib'); if (attrib && innerWidth < 900) { attrib.classList.remove('maplibregl-compact-show'); attrib.removeAttribute('open'); }      // small screens: credits start folded behind the (i)
+    m.on('move', () => { placePins(); paintMini(); });
+    placePins();
+  } catch (e) { console.warn('live map unavailable, showing the still image instead', e); mapShownDone(); }
+}
+// the landing hero: the camera drifts slowly along the horizon, and sinks toward the plain as the page scrolls
+let lastDrift = 0, driftN = false, ctaK = 0;
+function drift(now) {
+  requestAnimationFrame(drift);
+  const dt = Math.min(0.05, (now - lastDrift) / 1000 || 0); lastDrift = now;
+  if (!map || reduced || cur.route !== 'home' || now < flyUntil || document.hidden || homeWin === 'plains' || (ctaOn && !ctaNear)) return;
+  const s = ctaOn ? 0 : home.scrollTop / innerHeight; if (s > 1.05) return;
+  driftT += dt; if (innerWidth < 760 && (driftN = !driftN)) return;      // phones: move the camera on every other frame
+  const p = poseFor('home'); ctaK += ((ctaOn ? 1 : 0) - ctaK) * (1 - Math.exp(-dt * 2.2));      // at the closing section the camera tips down a little, to show more ground than sky
+  try { map.jumpTo({ center: p.center, bearing: p.bearing + Math.sin(driftT * 0.085) * 16, zoom: p.zoom + s * 0.5, pitch: p.pitch - s * 9 - ctaK * 9 }); }
+  catch (e) { if (!driftOff) console.warn('hero camera drift switched off', e); driftOff = true; flyUntil = Infinity; }      // never let the drift break the page
+}
+let driftOff = false;
+requestAnimationFrame(drift);
+
+// ---------------------------------------------------------------- navigation chrome
+function navState() {
+  const at = cur.route === 'home' && inStories ? 'learn' : cur.route;      // over the story pages, "Learn the Map" is the current place
+  $$('.links a').forEach((a) => { if (a.dataset.nav === at) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  const a = $(`.links a[data-nav="${at}"]`), pill = $('.links .pill');
+  if (a) { pill.style.left = `${a.offsetLeft - 14}px`; pill.style.width = `${a.offsetWidth + 28}px`; }
+}
+const sheet = $('#sheet'), menuBtn = $('#menuBtn'); let sheetT = 0;
+function openSheet(on) {
+  clearTimeout(sheetT); menuBtn.setAttribute('aria-expanded', on); menuBtn.setAttribute('aria-label', on ? 'Close menu' : 'Open menu');
+  if (on) { sheet.hidden = false; requestAnimationFrame(() => requestAnimationFrame(() => sheet.classList.add('on'))); }
+  else { sheet.classList.remove('on'); sheetT = setTimeout(() => { sheet.hidden = true; }, 360); }
+}
+menuBtn.addEventListener('click', () => openSheet(sheet.hidden));
+sheet.addEventListener('click', () => openSheet(false));
+function sweep() {
+  if (reduced) return; const el = $('#sweep'); el.style.opacity = 1;
+  const a = el.firstElementChild.animate([{ transform: 'translateX(-80vw) skewX(-9deg)' }, { transform: 'translateX(125vw) skewX(-9deg)' }], { duration: 1250, easing: 'cubic-bezier(.6,0,.2,1)' });
+  a.onfinish = a.oncancel = () => { el.style.opacity = 0; };
+}
+
+// ---------------------------------------------------------------- the router
+function enter(route, first) {
+  body.dataset.route = route; setInteractive(route === 'explore'); syncTab();
+  if (route === 'home') {
+    driftT = 0; home.scrollTop = cur.story ? storyTop(cur.story) : 0;
+    setWin(winAt(home.scrollTop), false); onHomeScroll();      // the camera is moved below, by a flight
+    // the satellite scene (three.js, the model, its textures: about 4 MB) waits until the hero map is in and its opening move has
+    // settled, then loads in idle time; scrolling down starts it at once (onHomeScroll)
+    if (first) mapShown.then(() => setTimeout(() => (window.requestIdleCallback ? requestIdleCallback(initStage, { timeout: 3000 }) : initStage()), 3500));
+    else setTimeout(initStage, 300);
+  } else { setProgress(0, 0); homeWin = null; inStories = false; body.classList.remove('scrolled', 'win-plains', 'in-stories'); }
+  navState();
+  if (map) { if (!first) fly(route === 'home' ? winPose() : poseFor(route), route === 'explore' ? 2600 : 2200); applyLook(lookFor(route), 1200).then(preloadScans); }
+  if (route === 'explore') { renderExplore(); requestAnimationFrame(placeSeg); clearTimeout(tourT); if (cur.tour) tourT = setTimeout(() => { if (cur.route === 'explore' && tourI < 0) setTour(0); }, first ? 3500 : 3000); }      // #/explore/tour: the tour starts once the camera has arrived
+  if (route === 'team') pages.team.scrollTop = 0;
+  if (route !== 'home') ctaOn = false;
+  syncStage();
+}
+function leave(route) {
+  if (route === 'explore') { clearTimeout(tourT); probeAt = null; hideProbe(); preReq++; setTimeout(evict, 2500); setPlay(false); setHelp(false); if (tourI >= 0) setTour(-1); if (!is3D) set3D(true, false); }
+  if (route === 'home') closePin(true, true);
+}
+async function onRoute() {      // also called directly when a link to the current address is clicked
+  const next = parse(); openSheet(false);
+  if (next.route === cur.route) { if (next.route === 'home') { cur.story = next.story; goStory(next.story); } if (next.tour && tourI < 0) setTour(0); return; }
+  const my = ++navReq, prev = cur.route, first = !prev; cur = next;
+  if (first) {
+    pages[next.route].classList.add('active'); enter(next.route, true);
+    await Promise.all([wait(650), Promise.race([Promise.all([document.fonts?.ready, mapShown]), wait(5000)])]);      // the loading screen stays until the fonts and the map are in
+    if (cur.route === 'home' && cur.story) { home.scrollTop = storyTop(cur.story); onHomeScroll(); }      // fonts are in now, so the page has its final height
+    body.classList.add('booted'); driftT = 0; await wait(reduced ? 0 : 380); if (my === navReq) pages[cur.route].classList.add('shown'); return;
+  }
+  leave(prev); $$('.page').forEach((p) => p.classList.remove('shown'));      // the old page's text leaves
+  sweep(); await wait(reduced ? 0 : 400); if (my !== navReq) return;
+  $$('.page').forEach((p) => p.classList.toggle('active', p === pages[next.route]));
+  enter(next.route, false);                                                   // the camera flies, the layers cross-fade
+  await wait(reduced ? 0 : 320); if (my !== navReq) return;
+  pages[next.route].classList.add('shown');                                   // the new page's text arrives
+  pages[next.route].tabIndex = -1; pages[next.route].focus({ preventScroll: true });      // keyboard and screen readers continue from the new page
+}
+addEventListener('hashchange', onRoute);
+document.addEventListener('click', (e) => {          // a link to where the address already points (say "Learn the Map" twice): act on it anyway
+  const a = e.target.closest?.('a[href^="#/"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+  if (a.getAttribute('href') === location.hash) { e.preventDefault(); onRoute(); }
+});
+async function goStory(id) {                        // within the landing page: to a story page, or (null) to the top
+  const top = id ? storyTop(id) : 0;
+  if (reduced || Math.abs(home.scrollTop - top) < home.clientHeight * 3.6) { home.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' }); return; }      // near (say, from one story page to the next): scroll, so the pages visibly slide
+  const cov = $('#cover'); cov.classList.add('on'); sweep(); await wait(300);      // a long way: cover, jump, uncover, while the sweep crosses
+  home.scrollTop = top; onHomeScroll(); await wait(80); cov.classList.remove('on');
+}
+
+// ---------------------------------------------------------------- HOME: scroll, reveals, numbers
+const orbit = $('#orbit'), heroTitle = $('.hero-title'), beats = $$('.beat'), tagEls = $$('.tag'), hud = $('#hud'), stText = $('#statementText');
+stText.innerHTML = stText.textContent.split(' ').map((w) => `<span>${w}</span>`).join(' '); const stWords = $$('span', stText);
+function paintStatement() {                         // words light up as the paragraph crosses the screen
+  const r = stText.getBoundingClientRect(), h = home.clientHeight; if (r.bottom < -200 || r.top > h + 200) return;
+  const p = clamp((h * 0.86 - r.top) / (h * 0.5 + r.height)) * (stWords.length + 2);
+  stWords.forEach((s, i) => { s.style.opacity = (0.16 + 0.84 * clamp(p - i)).toFixed(3); });
+}
+const RAIL = ['Orbit', 'Instrument', 'Colour', 'HH', 'HV', 'Terrain', 'Map'], rail = $('#rail');
+rail.innerHTML = beats.map((b, i) => `<button aria-label="Go to step ${i + 1}: ${RAIL[i]}"><span>${RAIL[i]}</span></button>`).join('');
+const railBtns = $$('button', rail); let railAt = -1;
+railBtns.forEach((b, i) => b.addEventListener('click', () => { const p = clamp(Math.max(0, +beats[i].dataset.in) + 0.045); home.scrollTo({ top: orbit.offsetTop + p * (orbit.offsetHeight - home.clientHeight), behavior: reduced ? 'auto' : 'smooth' }); }));
+function setHud(i) { const n = dates.length, k = ((i % n) + n) % n; $('#hudScan').textContent = `Scan ${k + 1} of ${n}`; $('#hudDate').textContent = fmt(dates[k]); }
+let stage = null, stageTried = false, homeTick = false, ctaOn = false;
+const stories = $('#stories'), storyEls = $$('.story-page', stories), plainsEl = $('[data-story="plains"]');
+const storyTop = (id) => { const a = $(`#s-${id}`); return a ? a.getBoundingClientRect().top - home.getBoundingClientRect().top + home.scrollTop : 0; };
+// The landing page has three see-through windows onto the fixed map: the hero, the Sanjiang Plains page and the closing section.
+// Everything between them is opaque, so the camera is switched while it is out of sight, at the midpoints.
+function winAt(y) {
+  const vh = home.clientHeight, pTop = storyTop('plains'), sTop = storyTop('sar'), cTop = $('#cta').offsetTop;
+  return y < pTop / 2 ? 'hero' : y < (sTop + cTop - vh) / 2 ? 'plains' : 'cta';
+}
+function setWin(w, cam = true) {
+  const was = homeWin; homeWin = w; ctaOn = w === 'cta';
+  body.classList.add('win-snap'); body.classList.toggle('win-plains', w === 'plains');
+  requestAnimationFrame(() => requestAnimationFrame(() => body.classList.remove('win-snap')));
+  if (was === 'plains' && pinOpen >= 0) closePin(true, true);
+  if (!cam || !map) return;
+  map.stop(); flyUntil = 0;
+  if (w === 'plains') { map.jumpTo(plainsPose()); placePins(); } else if (was === 'plains') map.jumpTo(poseFor('home'));
+  applyLook(lookFor('home'), 700);
+}
+const STORY_NAMES = { plains: 'The Sanjiang Plains', sar: 'Synthetic Aperture Radar', polarization: 'Polarization' };
+$('#storyDots').innerHTML = CH.map((id, i) => `<button data-go="${id}" data-label="0${i + 1} · ${STORY_NAMES[id]}" aria-label="Go to ${STORY_NAMES[id]}"></button>`).join('');
+const storyDots = $$('#storyDots button'); let storyAt = -1;
+$$('[data-go]').forEach((b) => b.addEventListener('click', () => goStory(b.dataset.go)));
+const varCache = new WeakMap();
+function setVar(el, k, v) {                         // write a CSS variable only when it changes, so a still page is not restyled every frame
+  let m = varCache.get(el); if (!m) varCache.set(el, (m = {}));
+  if (m[k] !== v) { m[k] = v; el.style.setProperty(k, v); }
+}
+function paintStories() {                           // the page underneath darkens and steps back as the next one slides over it
+  const vh = home.clientHeight, r0 = stories.getBoundingClientRect(); if (r0.bottom < -40 || r0.top > vh + 40) return;
+  const tops = storyEls.map((el) => el.getBoundingClientRect().top);      // every read first, then every write: one layout per frame
+  let at = 0; tops.forEach((t, i) => { if (t <= vh * 0.5) at = i; });
+  if (at !== storyAt) { storyAt = at; storyDots.forEach((b, i) => { if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
+  storyEls.forEach((el, i) => {
+    const top = tops[i], k = i + 1 < tops.length ? clamp(1 - tops[i + 1] / vh) : 0, moving = Math.abs(top) > 1 || (k > 0.005 && k < 0.995);
+    if (moving !== el.classList.contains('moving')) el.classList.toggle('moving', moving);      // phones drop the cards' blur while this is on (see v3.css)
+    setVar(el, '--shade', (k * 0.72).toFixed(3));
+    if (el.classList.contains('see-through')) { setVar(el, '--fade', clamp(top / (vh * 0.55)).toFixed(3)); return; }
+    if (reduced) return;
+    setVar(el, '--sc', (1 - k * 0.06).toFixed(4)); setVar(el, '--rb', `${(k * 28).toFixed(1)}px`);
+    setVar(el, '--rt', `${Math.max(k * 28, clamp(top / (vh * 0.3)) * 30).toFixed(1)}px`);
+  });
+}
+const gal = $('#views'), galTrack = $('#galleryTrack'), galViews = $$('.view', galTrack);
+function paintGallery() {                           // the section is pinned; the scroll carries the three pictures sideways
+  if (innerWidth <= 900) { galTrack.style.removeProperty('--tx'); varCache.delete(galTrack); return; }
+  const h = home.clientHeight, w = home.clientWidth, y = home.scrollTop - gal.offsetTop; if (y < -h || y > gal.offsetHeight) return;
+  const q = clamp((clamp(y / Math.max(1, gal.offsetHeight - h)) - 0.05) / 0.87);
+  if (!galGeo || galGeo.w !== w) {                  // the pictures' places in the track only change with the window size: measured once, not every frame
+    const last = galViews[galViews.length - 1];
+    galGeo = { w, end: last.offsetLeft + last.offsetWidth + galViews[0].offsetLeft, mids: galViews.map((v) => v.offsetLeft + v.offsetWidth / 2) };
+  }
+  const tx = -q * Math.max(0, galGeo.end - w); setVar(galTrack, '--tx', `${tx.toFixed(1)}px`);
+  let best = 0, bd = 1e9;
+  galViews.forEach((v, i) => { const c = galGeo.mids[i] + tx - w / 2, d = Math.abs(c); if (d < bd) { bd = d; best = i; } if (!reduced) setVar(v.firstElementChild.firstElementChild, '--px', `${((c / w) * -70).toFixed(1)}px`); });
+  if (best !== galBest) { galBest = best; galViews.forEach((v, i) => v.classList.toggle('on', i === best)); $('#galleryN').textContent = `0${best + 1}`; }
+  setVar($('#galleryFill'), '--g', q.toFixed(4));
+}
+let galGeo = null, galBest = -1;
+addEventListener('resize', () => { galGeo = null; });
+const orbitP = () => clamp((home.scrollTop - orbit.offsetTop) / Math.max(1, orbit.offsetHeight - home.clientHeight));
+function paintBeats({ p, tags: pts, active }) {
+  const side = innerWidth > 820 && innerWidth / innerHeight > 0.8;
+  for (const b of beats) {
+    const a = +b.dataset.in, z = +b.dataset.out, f = 0.022, o = smooth(a, a + f, p) * (1 - smooth(z - f, z, p)), off = ((1 - o) * (p < (a + z) / 2 ? 72 : -72)).toFixed(1);
+    b.style.opacity = o.toFixed(3); b.style.visibility = o < 0.005 ? 'hidden' : 'visible'; b.style.filter = o > 0.995 ? 'none' : `blur(${((1 - o) * 10).toFixed(1)}px)`;
+    b.style.transform = b.classList.contains('center') ? `translate(-50%, ${off}px)` : `translateY(calc(${side ? '-50%' : '0%'} + ${off}px))`;
+  }
+  hud.style.opacity = (1 - smooth(0.05, 0.085, p)).toFixed(3);
+  let at = 0; beats.forEach((b, i) => { if (p >= +b.dataset.in - 0.012) at = i; });
+  if (at !== railAt) { railAt = at; railBtns.forEach((b, i) => { b.classList.toggle('on', i === at); b.classList.toggle('done', i < at); if (i === at) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }
+  if (pts) pts.forEach((t, i) => { const el = tagEls[i]; el.style.opacity = t.a.toFixed(3); el.style.transform = `translate(${Math.min(t.x, innerWidth - 150).toFixed(1)}px, ${t.y.toFixed(1)}px) translateY(-50%)`; el.classList.toggle('on', active[i] > 0.5); });
+}
+function syncStage() {
+  if (!stage) return; const y = home.scrollTop, top = orbit.offsetTop, h = home.clientHeight;
+  stage.setRunning(cur.route === 'home' && !document.hidden && y > top - h * 1.15 && y < top + orbit.offsetHeight + h * 0.15);
+  stage.setHold(y < top - h * 0.6);                 // the satellite waits beyond the swath until the scene scrolls into view
+}
+async function initStage() {
+  if (stageTried) return; stageTried = true;
+  try {
+    const { createStage } = await import('./stage3d.js?v=1');
+    stage = createStage($('#scene3d'), { reduced, onFrame: paintBeats, onPass: setHud, onReady: () => orbit.classList.add('ready') });
+    stage.setProgress(orbitP()); syncStage();
+  } catch (e) { console.warn('3D scene unavailable, showing the still image', e); orbit.classList.add('no-webgl'); paintBeats({ p: orbitP() }); }
+}
+function onHomeScroll() {
+  homeTick = false; if (cur.route !== 'home') return;
+  const y = home.scrollTop, s = y / Math.max(1, home.clientHeight), max = Math.max(1, home.scrollHeight - home.clientHeight);
+  heroTitle.style.transform = `translateY(${(y * 0.34).toFixed(1)}px) scale(${(1 - Math.min(s, 1) * 0.08).toFixed(4)})`; heroTitle.style.opacity = (1 - smooth(0.2, 0.8, s)).toFixed(3);
+  setProgress(y / max, y > 40 ? 1 : 0); body.classList.toggle('scrolled', y > 60);
+  const w = winAt(y); if (w !== homeWin) setWin(w);      // the closing section shows the map by radar; the plains page, by satellite from straight above
+  const vh = home.clientHeight, pTop = storyTop('plains'), ins = y >= pTop - 2 && y < pTop + stories.offsetHeight - vh;
+  ctaNear = y > $('#cta').offsetTop - vh * 1.1;
+  if (ins !== inStories) { inStories = ins; body.classList.toggle('in-stories', ins); navState(); }
+  if (!stageTried && y > vh * 0.3) initStage();
+  const p = orbitP(); stage?.setProgress(p); if (!stage) paintBeats({ p }); syncStage(); paintStatement(); paintGallery(); paintStories(); placePins(false);
+}
+home.addEventListener('scroll', () => { if (!homeTick) { homeTick = true; requestAnimationFrame(onHomeScroll); } }, { passive: true });
+document.addEventListener('visibilitychange', syncStage);
+$$('[data-scroll-to]').forEach((b) => b.addEventListener('click', () => home.scrollTo({ top: $(b.dataset.scrollTo).offsetTop, behavior: reduced ? 'auto' : 'smooth' })));
+
+function countUp(el) {
+  const to = +el.dataset.count, node = [...el.childNodes].find((n) => n.nodeType === 3); if (!node || reduced) return;
+  const t0 = performance.now(), run = (now) => { const t = clamp((now - t0) / 1500); node.nodeValue = Math.round(to * easeOut(t)); if (t < 1) requestAnimationFrame(run); };
+  node.nodeValue = '0'; requestAnimationFrame(run);
+}
+const rvIO = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return; rvIO.unobserve(e.target); e.target.classList.add('in');
+  const c = cmps.find((x) => e.target.contains(x.el)); if (c) { c.preset(); c.sweepIn(); }
+  if (e.target.classList.contains('season')) playSeason();       // the June/October divider slides in when it scrolls into view
+  setTimeout(() => $$('[data-count]', e.target).forEach(countUp), 150 + 90 * (+e.target.style.getPropertyValue('--i') || 0));
+}), { root: home, threshold: 0.12, rootMargin: '0px 0px -7% 0px' });
+$$('.rv').forEach((el) => rvIO.observe(el));
+$$('.stats li, .steps li').forEach((el) => el.classList.add('glow'));
+if (!TOUCH) home.addEventListener('pointermove', (e) => { const g = e.target.closest?.('.glow'); if (!g) return; const r = g.getBoundingClientRect(); g.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(0)}px`); g.style.setProperty('--my', `${(e.clientY - r.top).toFixed(0)}px`); }, { passive: true });
+
+// ---------------------------------------------------------------- HOME: the season chart
+let sIdx = dates.length - 1, season = null;
+function buildSeason() {
+  const svg = $('#seasonChart'); if (!rows.length) return;
+  const W = Math.max(300, Math.round(svg.clientWidth || 760)), H = Math.round(clamp(W * 0.5, 230, 380)), m = { l: 44, r: 16, t: 12, b: 30 };
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  const top = Math.ceil(Math.max(...rows.flatMap((r) => CLS.map((c) => r[c.k] || 0))) / 500) * 500, last = dayOf(dates.length - 1);
+  const X = (i) => m.l + (W - m.l - m.r) * dayOf(i) / last, Y = (v) => H - m.b - (H - m.t - m.b) * Math.sqrt(Math.max(0, v) / top);
+  const ticks = [0, 100, 500, 1000, 2000, 3000].filter((v) => v <= top), skip = W < 560;
+  svg.innerHTML =
+    ticks.map((v) => `<line class="grid" x1="${m.l}" x2="${W - m.r}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text x="${m.l - 8}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v.toLocaleString('en-US')}</text>`).join('') +
+    dates.map((d, i) => skip && i % 2 && i !== dates.length - 1 ? '' : `<text x="${X(i).toFixed(1)}" y="${H - 8}" text-anchor="${i === 0 ? 'start' : i === dates.length - 1 ? 'end' : 'middle'}">${fmt(d, false)}</text>`).join('') +
+    `<line class="cursor" y1="${m.t}" y2="${H - m.b}"/>` +
+    CLS.map((c) => `<path class="line" pathLength="1" stroke="${c.c}" d="${rows.map((r, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(r[c.k] || 0).toFixed(1)}`).join('')}"/>`).join('') +
+    CLS.map((c) => `<circle class="dot" r="5.5" fill="${c.c}" data-k="${c.k}"/>`).join('');
+  $('#seasonLegend').innerHTML = CLS.map((c) => `<li><i style="background:${c.c}"></i><span>${c.name}</span><b data-k="${c.k}"></b></li>`).join('');
+  season = { X, Y }; renderSeason(sIdx);
+}
+function renderSeason(i) {
+  sIdx = i; const r = $('#seasonRange'); r.max = dates.length - 1; r.value = i; r.style.setProperty('--p', `${(i / (dates.length - 1)) * 100}%`);
+  $('#seasonDate').textContent = fmt(dates[i]); $('#seasonDays').textContent = i ? `${dayOf(i)} days after the first scan` : 'The first scan: the reference for all the others';
+  if (!season) return; const x = season.X(i).toFixed(1), c = $('#seasonChart .cursor'); c.setAttribute('x1', x); c.setAttribute('x2', x);
+  $$('#seasonChart .dot').forEach((d) => { d.setAttribute('cx', x); d.setAttribute('cy', season.Y(rows[i][d.dataset.k] || 0).toFixed(1)); });
+  $$('#seasonLegend b').forEach((b) => { b.innerHTML = `${Math.round(rows[i][b.dataset.k] || 0).toLocaleString('en-US')}<small>km²</small>`; });
+}
+let seasonT = 0;
+function playSeason() {                             // on arrival the chart steps through the ten scans once
+  if (reduced || !rows.length) return; let i = 0; renderSeason(0);
+  const step = () => { if (i >= dates.length - 1) return; renderSeason(++i); seasonT = setTimeout(step, 280); }; seasonT = setTimeout(step, 900);
+}
+$('#seasonRange').addEventListener('input', (e) => { clearTimeout(seasonT); renderSeason(+e.target.value); });
+
+// ---------------------------------------------------------------- LEARN THE MAP: the story pages, the pins, drag-to-compare
+const card = $('#pinCard');
+let pinOpen = -1, pinStuck = false, pinT = 0;
+// Positions come from the scene grid (events.json, EPSG:32653). Figures are from changes.json / events.json.
+const PINS = [
+  { at: [133.2861, 47.8663], bearing: 24, hot: 'water_loss-3', title: 'Rice fields', meta: 'Paddy water → crop · 28.9 km² of this block by Sep 27',
+    body: 'In June these paddies are flooded and the radar reads them as open water. By September 27 rice has grown up through the water on 28.9 km² of this 6 by 6 km block. The HV return climbs with it, and the change map marks the fields violet.' },
+  { at: [133.6727, 47.7915], bearing: -32, title: 'Honghe wetland reserve', meta: 'Natural marsh, never drained',
+    body: 'A piece of the marsh that covered the plain before it was drained for farming. There is no field grid and there are no straight canals. On the radar it stands out as one dark, unbroken patch among the checkerboard of fields, and it stays that way through the season.' },
+  { at: [133.1139, 48.0113], bearing: 58, title: 'Forested hills', meta: 'The only real relief in the scene',
+    body: 'Low hills that were never ploughed. Trunks and branches scatter the radar in every direction, so the forest stays bright green in the HV channel while the fields around it come and go. The whole scene spans only about 340 m of elevation.' },
+  { at: [133.0143, 48.3282], bearing: 12, cls: 'water_gain', hot: 'water_gain-1', title: 'Fields back to water', meta: 'Change hotspot · Field → water / bare',
+    body: 'Here the HV return dropped to open-water level: fields that were flooded again, or harvested and left smooth. The area swings from scan to scan instead of building up steadily.' },
+  { at: [133.5834, 48.3574], bearing: -20, cls: 'canopy_loss', hot: 'canopy_loss-2', title: 'Harvest and bare ground', meta: 'Change hotspot · Harvest / bare',
+    body: 'HV fell here as fields were cut or cleared. It is a small class: a few square kilometres inside this block in every scan after the first.' },
+  { at: [132.8198, 47.8747], bearing: 40, cls: 'flooded_forest', hot: 'flooded_forest-1', title: 'Water under the stems', meta: 'Change hotspot · Paddy / wetland',
+    body: 'HH rose: the pulse bounces off standing water, then off the stems above it, straight back to the satellite. A camera cannot see water under a canopy. Radar can.' },
+  { at: [132.7613, 47.5439], bearing: -44, cls: 'canopy_gain', hot: 'canopy_gain-1', title: 'A late rise in HV', meta: 'Change hotspot · Crop growth',
+    body: 'The crop-growth class marks ground where HV rose. Almost nothing registers here until the last scan, October 21, when 4.9 km² crosses the threshold at once. We have not established why.' },
+  { at: [133.0048, 48.0599], bearing: -12, title: 'The river', meta: 'Open water · most likely the Heilong Jiang (Amur)',
+    body: 'Smooth water reflects the radar pulse away from the satellite, so the channel reads black in both HH and HV. In the camera image the same water is brown with silt. Black on the radar map nearly always means open water.' },
+];
+function addPins() {
+  // change hotspots for the Explore map. events.json gives metres from the scene centre; the 100 km scene's corners turn that into degrees.
+  const C = [[132.408488, 48.386279], [133.758709, 48.408777], [133.780075, 47.509260], [132.453048, 47.487456]], mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
+  Object.values(hot).forEach((h) => {
+    const cls = CLS.find((c) => c.k === h.cls); if (!cls) return; const u = (h.x + 50000) / 100000, v = (h.z + 50000) / 100000, at = mix(mix(C[0], C[1], u), mix(C[3], C[2], u), v);
+    const b = document.createElement('button'); b.className = 'hot'; b.style.setProperty('--c', cls.c); b.setAttribute('aria-label', `${cls.name}: fly to this hotspot`); b.title = cls.name;
+    b.addEventListener('click', (e) => {
+      e.stopPropagation(); if (tourI >= 0) setTour(-1); setPlay(false); xCls = h.cls; const v2 = h.series.map((s) => s.km2), pk = dates.indexOf(h.series[v2.indexOf(Math.max(...v2))].date);
+      fly({ center: at, zoom: 11.6, pitch: is3D ? 58 : 0, bearing: map.getBearing() + 25 }, 2200); showDate(pk > 0 ? pk : dateIdx);
+    });
+    const wrap = document.createElement('div'); wrap.className = 'hot-wrap'; wrap.append(b);      // MapLibre writes transform and opacity on the marker element itself, so the dot is a child
+    new ML.Marker({ element: wrap }).setLngLat(at).addTo(map);
+  });
+  syncTab();
+}
+function buildPins() {                            // the pins live in the plains page, so they scroll and stack with it; placePins() lays them over the map
+  PINS.forEach((p, i) => {
+    const cls = CLS.find((c) => c.k === p.cls);
+    const wrap = document.createElement('div'); wrap.className = 'pin-pos'; p.pos = wrap;
+    wrap.innerHTML = `<button class="pin${cls ? ' chg' : ''}" style="--i:${i}${cls ? `;--c:${cls.c}` : ''}" aria-label="${p.title}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.6 14-24a14 14 0 1 0-28 0c0 11.4 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg></button>`;
+    const b = wrap.firstElementChild; p.el = b;
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && !pinStuck) openPin(i); });
+    b.addEventListener('pointerleave', () => { if (!pinStuck) { clearTimeout(pinT); pinT = setTimeout(() => closePin(), 220); } });
+    let tap = false; b.addEventListener('pointerdown', (e) => { tap = e.pointerType === 'touch'; });
+    b.addEventListener('focus', () => { if (!pinStuck && !tap) openPin(i); }); b.addEventListener('blur', () => { if (!pinStuck && !tap) closePin(); });
+    b.addEventListener('click', (e) => {
+      e.stopPropagation(); if (pinStuck && pinOpen === i) closePin(true); else if (tap && pinOpen !== i) { if (pinStuck) closePin(true); openPin(i); } else stickPin(i);
+    });
+    $('#pins').append(wrap);
+  });
+}
+let pinsAt = null;
+function placePins(force = true) {                  // from the scroll handler (force false) only when the page itself has moved
+  if (!map || homeWin !== 'plains' || cur.route !== 'home') return;
+  const r = plainsEl.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
+  if (!force && r.top === pinsAt) return; pinsAt = r.top;
+  PINS.forEach((p) => { const pt = map.project(p.at); p.pos.style.transform = `translate(${(pt.x - r.left).toFixed(1)}px, ${(pt.y - r.top).toFixed(1)}px)`; });
+  if (pinOpen >= 0) placeCard();
+}
+function placeCard() {
+  const p = PINS[pinOpen]; if (!p || !map) return;
+  const r = plainsEl.getBoundingClientRect(), pt = map.project(p.at), x0 = pt.x - r.left, y0 = pt.y - r.top, W = r.width, H = r.height, w = card.offsetWidth, h = card.offsetHeight;
+  if (W < 700) { card.style.left = `${(W - w) / 2}px`; card.style.top = `${H - h - 20}px`; return; }
+  let x = x0 + 36; if (x + w > W - 16) x = x0 - 36 - w;
+  card.style.left = `${clamp(x, 16, W - w - 16)}px`; card.style.top = `${clamp(y0 - 70, 96, H - h - 24)}px`;
+}
+function openPin(i) {
+  clearTimeout(pinT); pinOpen = i; const p = PINS[i];
+  $('h3', card).textContent = p.title; $('.meta', card).innerHTML = p.meta.split(' · ').map((t) => `<span>${t}</span>`).join(''); $('.body', card).textContent = p.body;
+  const ser = hot[p.hot]?.series, c = CLS.find((x) => x.k === (p.cls || 'water_loss')).c;
+  if (ser) {
+    const v = ser.map((s) => s.km2), max = Math.max(1, ...v), n = v.length - 1, X = (k) => 4 + 292 * k / n, Y = (x) => 49 - 43 * x / max, line = v.map((x, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(x).toFixed(1)}`).join(''), pk = v.indexOf(Math.max(...v));
+    let j = 1; for (let k = 2; k <= n; k++) if (v[k] - v[k - 1] > v[j] - v[j - 1]) j = k;      // the Figma card's "Highest change in ..." line: the biggest rise between two scans in a row
+    const jump = v[j] - v[j - 1];
+    if (jump >= 0.5) $('.meta', card).insertAdjacentHTML('beforeend', `<span class="jump">Biggest jump ${fmt(ser[j - 1].date, false)} → ${fmt(ser[j].date, false)}, +${jump.toFixed(1)} km²</span>`);
+    const band = jump >= 0.5 ? `<rect class="peak" fill="${c}" x="${X(j - 1).toFixed(1)}" width="${(X(j) - X(j - 1)).toFixed(1)}" y="0" height="53"/>` : '';
+    $('#pinSpark').innerHTML = `${band}<path class="area" fill="${c}" d="${line}L${X(n)} 53L${X(0)} 53Z"/><path stroke="${c}" d="${line}"/>`;
+    $('#pinSparkCap').textContent = `km² changed in the 6 km block around the pin, ${fmt(dates[0], false)} to ${fmt(dates[n], false)}. Most: ${v[pk].toFixed(1)} km² on ${fmt(ser[pk].date, false)}.`;
+  } else $('#pinSpark').innerHTML = '';
+  $('.hint', card).textContent = `${TOUCH ? 'Tap the pin again' : 'Click the pin'} to fly in and see ${p.cls ? 'the change map' : 'it by radar'}.`;
+  PINS.forEach((q, k) => q.el?.classList.toggle('on', k === i)); placeCard(); card.classList.add('on');
+}
+function stickPin(i) {                              // click: fly in to the place and show it the way the radar sees it
+  openPin(i); pinStuck = true; card.classList.add('stuck');
+  const p = PINS[i]; fly({ center: p.at, zoom: 11.5, pitch: 50, bearing: p.bearing }, 2000);
+  if (p.cls) { const ser = hot[p.hot]?.series, at = ser ? dates.indexOf(ser[ser.map((s) => s.km2).indexOf(Math.max(...ser.map((s) => s.km2)))].date) : -1; if (at > 0) dateIdx = at; applyLook({ pm: 0, radar: 0.4, change: 0.98 }, 1400); }
+  else applyLook({ pm: 0, radar: 0.92, change: 0 }, 1400);
+}
+function closePin(force, still = false) {
+  if (pinStuck && !force) return; const was = pinStuck; pinStuck = false; pinOpen = -1;
+  card.classList.remove('on', 'stuck'); PINS.forEach((q) => q.el?.classList.remove('on'));
+  if (was && !still && cur.route === 'home' && homeWin === 'plains') { fly(plainsPose(), 1800); applyLook(lookFor('home'), 1200); }      // back to the whole plain
+}
+document.addEventListener('click', (e) => { if (pinOpen >= 0 && (pinStuck || TOUCH) && !e.target.closest('.pin')) closePin(true); });
+
+const cmps = $$('.cmp').map((el) => {
+  const rest = {}; for (const k of ['x', 'y']) { const v = parseFloat(el.style.getPropertyValue('--' + k)); if (!Number.isNaN(v)) rest[k] = v; }
+  const bars = Object.fromEntries($$('.bar', el).map((b) => [b.dataset.bar, b])), val = { ...rest }; let stop = null;
+  const raw = (k, v) => { val[k] = v; el.style.setProperty('--' + k, `${v.toFixed(2)}%`); el.parentElement.style.setProperty('--' + k, `${v.toFixed(2)}%`); bars[k].setAttribute('aria-valuenow', Math.round(v)); };
+  const set = (k, v) => raw(k, 'y' in rest ? (k === 'x' ? clamp(v, 4, val.y - 8) : clamp(v, val.x + 8, 96)) : clamp(v, 4, 96));
+  const preset = () => { stop?.(); raw('x', 'y' in rest ? 86 : 96); if ('y' in rest) raw('y', 96); };
+  const sweepIn = () => {                           // on arrival the dividers slide in from the right and settle where the design puts them
+    stop?.(); if (reduced) { for (const k in rest) raw(k, rest[k]); return; }
+    const from = { ...val }, t0 = performance.now(); let raf = 0, dead = false;
+    const step = (now) => { if (dead) return; const t = clamp((now - t0 - 200) / 1500), e = easeOut(t); for (const k of ['y', 'x']) if (k in rest) raw(k, lerp(from[k], rest[k], e)); if (t < 1) raf = requestAnimationFrame(step); };
+    stop = () => { dead = true; cancelAnimationFrame(raf); stop = null; }; raf = requestAnimationFrame(step);
+  };
+  let drag = null;
+  const at = (e) => { const r = el.getBoundingClientRect(); return (e.clientX - r.left) / r.width * 100; };
+  el.addEventListener('pointerdown', (e) => {
+    if (e.button) return; const hit = e.target.closest('.bar'); if (e.pointerType === 'touch' && !hit) return; stop?.(); const v = at(e);
+    drag = hit ? hit.dataset.bar : Object.keys(rest).sort((a, b) => Math.abs(val[a] - v) - Math.abs(val[b] - v))[0];
+    bars[drag].classList.add('drag'); el.setPointerCapture(e.pointerId); set(drag, v); e.preventDefault();
+  });
+  el.addEventListener('pointermove', (e) => { if (drag) set(drag, at(e)); });
+  const end = () => { if (drag) bars[drag].classList.remove('drag'); drag = null; };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+  for (const k in bars) bars[k].addEventListener('keydown', (e) => {
+    const d = { ArrowLeft: -2, ArrowRight: 2, Home: -100, End: 100 }[e.key]; if (d === undefined) return;
+    e.preventDefault(); e.stopPropagation(); stop?.(); set(k, val[k] + d * (e.shiftKey ? 5 : 1));
+  });
+  return { el, preset, sweepIn };
+});
+
+buildPins();
+storyEls.forEach((el) => cmps.find((c) => el.contains(c.el))?.preset());      // dividers wait at the right edge until their page arrives
+const storyIO = new IntersectionObserver((es) => es.forEach((e) => {      // a story page arrives: title rises, cards and pins come in, dividers sweep to their places
+  if (!e.isIntersecting || e.target.classList.contains('in')) return; e.target.classList.add('in');
+  cmps.find((c) => e.target.contains(c.el))?.sweepIn(); if (e.target === plainsEl) placePins();
+}), { root: home, threshold: 0.5 });
+storyEls.forEach((el) => storyIO.observe(el));
+
+// ---------------------------------------------------------------- EXPLORE
+let xCls = 'water_loss', playing = false, playT = 0, kmNow = 0, kmRaf = 0;
+const LEGENDS = [
+  [['#3f6a2a', 'crops'], ['#8a7a54', 'bare / harvested'], ['#1c3a24', 'wetland / forest'], ['#7a6242', 'river']],
+  [['#5ac040', 'crops and forest (HV strong)'], ['#c8e8a0', 'flooded paddies (HH bright)'], ['#3a2466', 'bare fields'], ['#000', 'open water']],
+  CLS.map((c) => [c.c, c.name]),
+];
+$('#xClasses').innerHTML = CLS.map((c) => `<button data-k="${c.k}" aria-pressed="false"><i style="background:${c.c}"></i>${c.name}</button>`).join('');
+$$('#xClasses button').forEach((b) => b.addEventListener('click', () => { xCls = b.dataset.k; renderExplore(); }));
+function tweenKm(to) {
+  cancelAnimationFrame(kmRaf); const el = $('#xKm'), from = kmNow, t0 = performance.now();
+  if (reduced) { kmNow = to; el.textContent = Math.round(to).toLocaleString('en-US'); return; }
+  const run = (now) => { const t = clamp((now - t0) / 500); kmNow = lerp(from, to, easeOut(t)); el.textContent = Math.round(kmNow).toLocaleString('en-US'); if (t < 1) kmRaf = requestAnimationFrame(run); };
+  kmRaf = requestAnimationFrame(run);
+}
+function renderExplore() {
+  const d = dates[dateIdx], n = dates.length - 1, t = $('#xTime'), cardEl = $('#xCard'), first = fmt(dates[0], false);
+  t.max = n; t.value = dateIdx; t.style.setProperty('--p', `${(dateIdx / n) * 100}%`);
+  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); syncTab();
+  if (cur.route === 'explore') { const u = `url(${DATA}radar_scans/${d}.webp)`, mi = $('#xMiniImg'); if (mi.dataset.u !== u) { mi.dataset.u = u; mi.style.backgroundImage = u; } }      // not downloaded until Explore is open
+  paintMini();
+  $$('#xModes button').forEach((b) => { const on = +b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+  $('#xLegend').innerHTML = LEGENDS[mode].map(([c, name]) => `<span><i style="background:${c}"></i>${name}</span>`).join('');
+  if (tourI >= 0) {
+    const s = TOUR[tourI]; $('#xTitle').textContent = s.title; $('#xMeta').textContent = mode === 2 ? `Change map · ${fmt(d, false)} compared with ${first}` : `Radar · scan of ${fmt(d)}`; $('#xBody').textContent = s.text;
+    $('#xTourN').textContent = `Stop ${tourI + 1} of ${TOUR.length}`; $('#xTourPrev').disabled = tourI === 0; $('#xTourNext').textContent = tourI === TOUR.length - 1 ? 'Finish' : 'Next stop';
+  } else if (mode === 0) {
+    $('#xTitle').textContent = 'The Sanjiang Plain'; $('#xMeta').textContent = 'Satellite photograph · Esri World Imagery';
+    $('#xBody').textContent = 'What a camera sees: the field grid, the river, the forested hills. Switch to Radar to see the same ground the way NISAR does, on any of the ten scan dates.';
+  } else if (mode === 1) {
+    $('#xTitle').textContent = 'What the radar shows'; $('#xMeta').textContent = `NISAR scan of ${fmt(d)} · scan ${dateIdx + 1} of ${dates.length}`;
+    $('#xBody').textContent = 'Every field returns the radar differently. Leafy crops and forest are green, where HV is strong. Bare or harvested fields are purple. Flooded paddies are pale and bright, where HH is strong. Open water is black.';
+  } else {
+    const c = CLS.find((x) => x.k === xCls), vals = rows.map((r) => r[xCls] || 0), max = Math.max(1, ...vals);
+    $('#xTitle').textContent = c.name; $('#xMeta').textContent = dateIdx ? `${fmt(d, false)} compared with ${first}, ${dayOf(dateIdx)} days apart · changes over ${thr} dB` : `${first} is the first scan, the reference. Step forward to see what changed.`;
+    $('#xBody').textContent = c.why; $('#xDate').textContent = fmt(d, false); tweenKm(vals[dateIdx] || 0);
+    $$('#xClasses button').forEach((b) => { const on = b.dataset.k === xCls; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    const X = (i) => 4 + 292 * i / n, Y = (v) => 49 - 43 * v / max, line = vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+    let pk = 1; for (let i = 2; i <= n; i++) if (vals[i] - vals[i - 1] > vals[pk] - vals[pk - 1]) pk = i;      // the biggest rise between two scans in a row
+    const jump = Math.round((vals[pk] || 0) - (vals[pk - 1] || 0));
+    $('#xPeak').innerHTML = jump > 0 ? `<i style="background:${c.c}"></i><span>Biggest jump <b>${fmt(dates[pk - 1], false)} → ${fmt(dates[pk], false)}</b>, +${jump.toLocaleString('en-US')} km²</span>` : '';
+    const band = jump > 0 ? `<rect class="peak" fill="${c.c}" x="${X(pk - 1).toFixed(1)}" width="${(X(pk) - X(pk - 1)).toFixed(1)}" y="0" height="53"/>` : '';
+    $('#xSpark').innerHTML = vals.length ? `${band}<path class="area" fill="${c.c}" d="${line}L${X(n)} 53L${X(0)} 53Z"/><path stroke="${c.c}" d="${line}"/><circle r="5" fill="${c.c}" cx="${X(dateIdx).toFixed(1)}" cy="${Y(vals[dateIdx]).toFixed(1)}"/>` : '';
+  }
+}
+// the minimap: scene picture <-> lng/lat by interpolating between the picture's four corners
+function uvOf(lng, lat) { let u = 0.5, v = 0.5; for (let k = 0; k < 3; k++) { const t = lerp(COORDS[0][1], COORDS[1][1], u), b = lerp(COORDS[3][1], COORDS[2][1], u); v = (t - lat) / (t - b); const l = lerp(COORDS[0][0], COORDS[3][0], v), r = lerp(COORDS[1][0], COORDS[2][0], v); u = (lng - l) / (r - l); } return [u, v]; }
+function llOf(u, v) { return [lerp(lerp(COORDS[0][0], COORDS[1][0], u), lerp(COORDS[3][0], COORDS[2][0], u), v), lerp(lerp(COORDS[0][1], COORDS[1][1], u), lerp(COORDS[3][1], COORDS[2][1], u), v)]; }
+function paintMini() {
+  if (!map || cur.route !== 'explore') return; const c = map.getCenter(), [u, v] = uvOf(c.lng, c.lat), d = $('#xMiniDot'), k = 1.024;      // the picture is shown 2.4% oversize, to hide its padding
+  d.style.left = `${clamp(u * k, 0.02, 0.98) * 100}%`; d.style.top = `${clamp(v * k, 0.02, 0.98) * 100}%`; d.style.setProperty('--b', `${map.getBearing().toFixed(1)}deg`);
+}
+// Change mode: name the change under the pointer, read from the change map picture of the date on screen (the colour, by hue).
+// It describes what the map shows at that spot; the totals in the panel come from changes.json.
+const mask = { date: null, im: null, loading: null }, probe = $('#xProbe');
+function loadMask(d) {
+  if (mask.date === d) return mask.loading || Promise.resolve();
+  mask.date = d; mask.im = null;
+  return (mask.loading = new Promise((res) => {
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+      const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(img, 0, 0);
+      if (mask.date === d) mask.im = g.getImageData(0, 0, c.width, c.height); mask.loading = null; res();
+    };
+    img.onerror = () => { mask.loading = null; res(); }; img.src = `${DATA}change_masks/${d}.webp`;
+  }));
+}
+function classAt(u, v) {
+  const im = mask.im; if (!im || u < 0 || v < 0 || u >= 1 || v >= 1) return null;
+  const W = im.width, H = im.height, D = im.data, cx = Math.floor(u * W), cy = Math.floor(v * H); let o = -1, best = 120;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {      // the most solid pixel of the 3 x 3 around the pointer (edges are soft)
+    const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= W || y >= H) continue; const k = (y * W + x) * 4; if (D[k + 3] > best) { best = D[k + 3]; o = k; }
+  }
+  if (o < 0) return null;
+  const r = D[o], g = D[o + 1], b = D[o + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (mx < 40 || d / mx < 0.25) return null;
+  let h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; h = (h * 60 + 360) % 360;
+  return h < 20 || h >= 335 ? 'canopy_loss' : h < 70 ? null : h < 140 ? 'canopy_gain' : h < 195 ? 'flooded_forest' : h < 250 ? 'water_gain' : 'water_loss';
+}
+let probeT = 0, probeAt = null, kbdNav = false;
+const aim = $('#xAim'), live = $('#xLive');
+function hideProbe() { probe.classList.remove('on'); aim.classList.remove('on'); }
+function probeCentre() {                            // keyboard: the map was panned with the arrow keys, so read the change at its centre
+  if (!map || !kbdNav || cur.route !== 'explore' || mode !== 2 || document.activeElement !== map.getCanvas()) return;
+  const c = map.getContainer(), pt = { x: c.clientWidth / 2, y: c.clientHeight / 2 };
+  queueProbe({ point: pt, lngLat: map.unproject([pt.x, pt.y]), kbd: true });
+}
+function runProbe() {
+  probeT = 0; const e = probeAt; if (!e || cur.route !== 'explore' || mode !== 2 || dateIdx === 0 || map.isMoving()) { hideProbe(); return; }
+  const d = dates[dateIdx]; if (mask.date !== d || !mask.im) { loadMask(d).then(() => { if (probeAt === e) queueProbe(e); }); return; }
+  const [u, v] = uvOf(e.lngLat.lng, e.lngLat.lat), k = classAt(u, v), c = CLS.find((x) => x.k === k);
+  if (e.kbd) { aim.classList.add('on'); live.textContent = c ? `Map centre: ${c.name}, changed between ${fmt(dates[0], false)} and ${fmt(d, false)}.` : 'Map centre: no change marked here.'; }
+  if (!c) { probe.classList.remove('on'); if (!e.kbd) aim.classList.remove('on'); return; }
+  $('i', probe).style.background = c.c; $('b', probe).textContent = c.name; $('small', probe).textContent = `changed between ${fmt(dates[0], false)} and ${fmt(d, false)}`;
+  const w = probe.offsetWidth || 220, hgt = probe.offsetHeight || 50;      // below and right of the pointer; flipped to the other side near an edge
+  let x = e.point.x + 18, y = e.point.y + 18; if (x + w > innerWidth - 12) x = e.point.x - w - 14; if (y + hgt > innerHeight - 12) y = e.point.y - hgt - 14;
+  probe.style.left = `${Math.max(12, x)}px`; probe.style.top = `${Math.max(12, y)}px`; probe.classList.add('on');
+}
+function queueProbe(e) { probeAt = e; if (!probeT) probeT = requestAnimationFrame(runProbe); }
+function initProbe() {
+  map.on('mousemove', (e) => { if (cur.route === 'explore' && mode === 2) { aim.classList.remove('on'); queueProbe(e); } });
+  map.on('mouseout', () => { probeAt = null; hideProbe(); });
+  map.on('movestart', hideProbe);
+  map.on('moveend', probeCentre);
+  const cv = map.getCanvas();                       // only keyboard moves get the centre readout, not a drag with the mouse
+  cv.addEventListener('keydown', () => { kbdNav = true; }); cv.addEventListener('pointerdown', () => { kbdNav = false; }); cv.addEventListener('blur', hideProbe);
+  map.on('click', (e) => {                          // touch has no hover: a tap shows it for a moment
+    if (!TOUCH || cur.route !== 'explore' || mode !== 2) return; queueProbe(e); clearTimeout(initProbe.t); initProbe.t = setTimeout(hideProbe, 2600);
+  });
+}
+$('#xMiniImg').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); if (tourI >= 0) setTour(-1); fly({ center: llOf((e.clientX - r.left) / r.width / 1.024, (e.clientY - r.top) / r.height / 1.024) }, 1500); });
+function placeSeg() { const b = $('#xModes button.on'), pill = $('#xModes .seg-pill'); if (b) { pill.style.left = `${b.offsetLeft}px`; pill.style.width = `${b.offsetWidth}px`; } }
+function setMode(m) {
+  if (tourI >= 0) { tourI = -1; $('#xTourBtn').classList.remove('on'); $('#xTour').hidden = true; $('#xCard').classList.remove('touring'); }
+  mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
+  if (m !== 2) hideProbe(); else loadMask(dates[dateIdx]);
+  renderExplore(); placeSeg(); if (cur.route === 'explore') { applyLook(MODE_LOOK[m], 800).then(preloadScans); }
+}
+function setPlay(on) {
+  playing = on; clearTimeout(playT); const b = $('#xPlay'); b.dataset.state = on ? 'playing' : 'paused'; b.setAttribute('aria-label', on ? 'Pause' : 'Play through the scans');
+  if (on) stepPlay();
+}
+async function stepPlay() {                         // paced by the picture: step, wait for the fade to finish, hold, step again
+  if (!playing) return; const n = (dateIdx + 1) % dates.length; await showDate(n); if (!playing) return;
+  if (map) { const nn = (n + 1) % dates.length; if (look.radar > 0) ensure('radar', nn); if (look.change > 0) ensure('change', nn); }
+  playT = setTimeout(stepPlay, 1300);
+}
+function set3D(on, move = true) {
+  is3D = on; const b = $('#x3d'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (!map) return;
+  map.setTerrain(on ? { source: 'dem', exaggeration: 3 } : null);
+  if (move) map.easeTo({ pitch: on ? 58 : 0, bearing: on ? 30 : 0, duration: reduced ? 0 : 1200 });
+}
+let scrubAt = 0;
+$('#xTime').addEventListener('input', (e) => {      // a quick drag across the dates gets quick fades, so the picture keeps up with the thumb; a single step gets the full one
+  setPlay(false); const now = performance.now(), quick = now - scrubAt < 180; scrubAt = now; showDate(+e.target.value, quick ? 160 : 450);
+});
+$('#xPlay').addEventListener('click', () => setPlay(!playing));
+$$('#xModes button').forEach((b) => b.addEventListener('click', () => setMode(+b.dataset.mode)));
+$('#x3d').addEventListener('click', () => set3D(!is3D));
+$('#xHome').addEventListener('click', () => fly(poseFor('explore'), 1800));
+$('#xIn').addEventListener('click', () => map?.zoomIn()); $('#xOut').addEventListener('click', () => map?.zoomOut());
+function setHelp(on) { $('#xHelp').hidden = !on; const b = $('#xHelpBtn'); b.classList.toggle('on', on); b.setAttribute('aria-expanded', on); }
+$('#xHelpBtn').addEventListener('click', () => setHelp($('#xHelp').hidden));
+
+$$('#cmpSeg button').forEach((b) => b.addEventListener('click', () => {      // June against October: radar, or what the change map makes of it
+  const chg = b.dataset.cmp === 'change'; $$('#cmpSeg button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  $('#cmpAfter').src = `../site-b/img/${chg ? 'cmp_change' : 'cmp_after'}.webp`; $('#cmpRight').textContent = chg ? 'Change since Jun 23' : 'Oct 21';
+}));
+
+// ---------------------------------------------------------------- EXPLORE: the guided tour
+const TOUR = [
+  { title: 'NISAR over the Sanjiang Plain', mode: 1, pose: () => poseFor('explore'), text: 'One of China’s main grain bases. The straight edges are fields and canals, cut into what was once continuous wetland. The tour visits five places the radar picks out.' },
+  { title: 'Honghe wetland reserve', mode: 1, pose: () => ({ center: [133.6727, 47.7915], zoom: 11.4, pitch: 62, bearing: 45 }), text: 'A piece of the marsh that covered the plain before it was drained. No field grid here: on the radar it is one dark, unbroken patch among the checkerboard, and it stays that way through the season.' },
+  { title: 'Paddies fill with crop', mode: 2, cls: 'water_loss', date: '2026-09-27', pose: () => ({ center: [133.2855, 47.8661], zoom: 11.3, pitch: 60, bearing: 70 }), text: 'Violet marks fields whose radar return started at open-water level in June and climbed as rice grew up through the water. By September 27 that is 28.9 km² of this 6 by 6 km block.' },
+  { title: 'Water under the stems', mode: 2, cls: 'flooded_forest', date: '2026-10-21', pose: () => ({ center: [132.8198, 47.8747], zoom: 11.2, pitch: 62, bearing: 15 }), text: 'Teal marks ground where HH jumped: the pulse bounces off standing water and then off stalks, straight back to the satellite. A camera cannot see this.' },
+  { title: 'Fields back to water', mode: 2, cls: 'water_gain', date: '2026-09-15', pose: () => ({ center: [133.0143, 48.3282], zoom: 11.2, pitch: 60, bearing: 130 }), text: 'Blue marks fields whose HV dropped to water level: flooded again, or harvested and left smooth. Step through the dates and the blue comes and goes.' },
+  { title: 'Harvest', mode: 2, cls: 'canopy_loss', date: '2026-09-15', pose: () => ({ center: [133.5834, 48.3574], zoom: 11.3, pitch: 60, bearing: 100 }), text: 'Red marks ground where HV fell as fields were cut or cleared. It is the smallest class in the scene. Use the date slider to see which fields drop out first.' },
+];
+let tourI = -1;
+function setTour(i) {
+  tourI = i; const on = i >= 0, b = $('#xTourBtn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('#xTour').hidden = !on; $('#xCard').classList.toggle('touring', on);
+  if (!on) { renderExplore(); return; }
+  const s = TOUR[i]; setPlay(false); if (s.cls) xCls = s.cls; const di = s.date ? dates.indexOf(s.date) : -1;
+  mode = s.mode; if (di >= 0) dateIdx = di; else if (mode === 2 && dateIdx === 0) dateIdx = dates.length - 1;
+  renderExplore(); placeSeg(); fly(s.pose(), 3000); applyLook(MODE_LOOK[mode], 1200);
+}
+$('#xTourBtn').addEventListener('click', () => setTour(tourI >= 0 ? -1 : 0));
+$('#xTourPrev').addEventListener('click', () => setTour(Math.max(0, tourI - 1)));
+$('#xTourNext').addEventListener('click', () => setTour(tourI + 1 >= TOUR.length ? -1 : tourI + 1));
+$('#xTourEnd').addEventListener('click', () => { setTour(-1); fly(poseFor('explore'), 2000); });
+
+// ---------------------------------------------------------------- keys, resize
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { if (!sheet.hidden) openSheet(false); else if (!$('#xHelp').hidden) setHelp(false); else closePin(true); return; }
+  if (e.target.closest('input, .bar') || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (cur.route === 'explore' && !e.target.closest('.maplibregl-canvas')) {
+    if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
+    else if (e.key === 'ArrowLeft') { setPlay(false); showDate(Math.max(0, dateIdx - 1)); }
+    else if (e.key === 'ArrowRight') { setPlay(false); showDate(Math.min(dates.length - 1, dateIdx + 1)); }
+    else if ('123'.includes(e.key)) setMode(+e.key - 1);
+    else if (e.key.toLowerCase() === 't') setTour(tourI + 1 >= TOUR.length ? -1 : tourI + 1);
+    else if (e.key.toLowerCase() === 'o') fly(poseFor('explore'), 1800);
+    else if (e.key === '?') setHelp($('#xHelp').hidden);
+  }
+});
+let rzT = 0;
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); buildSeason(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && !pinStuck) map.jumpTo(plainsPose()); placePins(); }, 160); });
+
+// ---------------------------------------------------------------- team
+$('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span></div>`).join('');
+
+// ---------------------------------------------------------------- go
+if (new URLSearchParams(location.search).has('timerframes')) window.__v3 = { get map() { return map; }, get stage() { return stage; }, get win() { return homeWin; }, op, look, plainsPose, poseFor, storyTop };
+const eventsReady = fetch(DATA + 'events.json').then((r) => r.json()).then((e) => { hot = Object.fromEntries((e.hotspots || []).map((h) => [h.id, h])); }).catch((e) => console.warn('hotspot data unavailable', e));
+onRoute();
+initMap();
+document.fonts?.ready.then(() => { navState(); placeSeg(); });
+Promise.all([fetch(DATA + 'dates.json').then((r) => r.json()), fetch(DATA + 'changes.json').then((r) => r.json())]).then(([d, c]) => {
+  dates = d.dates.map((x) => x.date); rows = dates.map((dt) => c.dates.find((r) => r.date === dt) || {}); thr = c.threshold_db ?? thr;
+  $$('[data-fill="thr"]').forEach((el) => { el.textContent = thr; });
+  dateIdx = Math.min(dateIdx, dates.length - 1); sIdx = dates.length - 1; buildSeason(); renderExplore(); setHud(stage?.pass || 0);
+}).catch((e) => console.warn('scan data unavailable', e));
