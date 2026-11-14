@@ -870,9 +870,12 @@ $('#xMiniImg').addEventListener('click', (e) => { const r = e.currentTarget.getB
 function placeSeg() { const b = $('#xModes button.on'), pill = $('#xModes .seg-pill'); if (b) { pill.style.left = `${b.offsetLeft}px`; pill.style.width = `${b.offsetWidth}px`; } }
 function setMode(m) {
   if (tourI >= 0) { tourI = -1; $('#xTourBtn').classList.remove('on'); $('#xTour').hidden = true; $('#xCard').classList.remove('touring'); }
-  mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
+  const was = mode; mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
   if (m !== 2) hideProbe(); else loadMask(dates[dateIdx]);
-  renderExplore(); placeSeg(); if (cur.route === 'explore') { applyLook(MODE_LOOK[m], 800).then(preloadScans); }
+  renderExplore(); placeSeg();
+  if (was !== m && !reduced && cur.route === 'explore') {      // the panel's words and the legend rise in with the new view, while the map cross-fades
+    for (const el of [$('#xCard'), $('.x-legend')]) el?.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 520, easing: 'cubic-bezier(.22, .8, .24, 1)' });
+  } if (cur.route === 'explore') { applyLook(MODE_LOOK[m], 800).then(preloadScans); }
 }
 function setPlay(on) {
   playing = on; clearTimeout(playT); const b = $('#xPlay'); b.dataset.state = on ? 'playing' : 'paused'; b.setAttribute('aria-label', on ? 'Pause' : 'Play through the scans');
