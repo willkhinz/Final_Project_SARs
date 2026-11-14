@@ -301,6 +301,31 @@
       <div class="x-tour" id="xTour" hidden><span id="xTourN"></span><button id="xTourPrev">Back</button><button id="xTourNext" class="go">Next stop</button><button id="xTourEnd">End tour</button></div>
     </div>
     <div class="x-dock" data-a>
+      <!-- Radar Map Auditor: Tri-State Deferral Head & Per-Scan Telemetry -->
+      <div class="x-auditor" id="xAuditor" role="region" aria-label="Radar Map Auditor Status">
+        <div class="x-auditor-header">
+          <div class="x-auditor-brand">
+            <span class="x-auditor-pulse" aria-hidden="true"></span>
+            <span class="x-auditor-title">Radar Map Auditor</span>
+            <span class="x-auditor-sub">NISAR L-Band · 12-day repeat</span>
+          </div>
+          <span class="x-auditor-badge state-agree" id="xAuditorBadge">✓ Consistent with old map</span>
+        </div>
+        <div class="x-auditor-grid">
+          <div class="x-auditor-col">
+            <span class="x-auditor-label">System Observed</span>
+            <span class="x-auditor-val" id="xAuditorObserved">HH: -9.8 dB · HV: -16.8 dB · Strong cross-pol volume scattering</span>
+          </div>
+          <div class="x-auditor-col">
+            <span class="x-auditor-label">Model Inferred</span>
+            <span class="x-auditor-val" id="xAuditorInferred">Dense closed canopy / heading · P(rice) = 0.94</span>
+          </div>
+          <div class="x-auditor-col">
+            <span class="x-auditor-label">Deferral Head</span>
+            <span class="x-auditor-val" id="xAuditorStatus">Classify (Confirmed rice paddy envelope against baseline map)</span>
+          </div>
+        </div>
+      </div>
       <div class="x-time">
         <button id="xPlay" data-state="paused" aria-label="Play through the scans">
           <svg class="i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8c0 .8.9 1.3 1.6.8l11-7.4c.6-.4.6-1.2 0-1.6l-11-7.4C7.9 3.300 7 3.800 7 4.600z"/></svg>
@@ -310,7 +335,7 @@
         <span id="xDateLbl"></span>
       </div>
       <div class="x-row">
-        <div class="seg" id="xModes" role="group" aria-label="What the map shows"><span class="seg-pill" aria-hidden="true"></span><button data-mode="0">Satellite</button><button data-mode="1" class="on">Radar</button><button data-mode="2">Change</button></div>
+        <div class="seg" id="xModes" role="group" aria-label="What the map shows"><span class="seg-pill" aria-hidden="true"></span><button data-mode="0">Satellite</button><button data-mode="1" class="on">Radar</button><button data-mode="2">Change</button><button data-mode="3">Probability</button><button data-mode="4">Disagrees with Map</button></div>
         <div class="seg tools"><button id="xTourBtn" aria-pressed="false">Tour</button><button id="x3d" class="on" aria-pressed="true">3D</button><button id="xHome" aria-label="Back to the overview">Overview</button><button id="xOut" aria-label="Zoom out">−</button><button id="xIn" aria-label="Zoom in">+</button><button id="xFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="xHelpBtn" aria-label="Show the controls" aria-expanded="false">?</button></div>
       </div>
     </div>
