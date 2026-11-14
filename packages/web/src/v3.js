@@ -79,10 +79,10 @@ const CHANGE_BOUNDS = [132.408488, 47.487456, 133.780075, 48.408777];      // ch
 const RELIEF = 1.5;                                  // terrain height exaggeration: enough to read the hills, not so much that the photo smears down their sides
 const MODE_LOOK = [
   { pm: 0, radar: 0, change: 0, prob: 0, audit: 0 },
-  { pm: 0.85, radar: 0.95, change: 0, prob: 0, audit: 0 },
-  { pm: 0.3, radar: 0.35, change: 0.98, prob: 0, audit: 0 },
-  { pm: 0.2, radar: 0.45, change: 0, prob: 0.95, audit: 0 },
-  { pm: 0.2, radar: 0.45, change: 0, prob: 0, audit: 0.95 }
+  { pm: 0, radar: 0.95, change: 0, prob: 0, audit: 0 },      // the regional radar tiles stay off on Explore: they cover far more than the scene
+  { pm: 0, radar: 0.35, change: 0.98, prob: 0, audit: 0 },
+  { pm: 0, radar: 0.45, change: 0, prob: 0.95, audit: 0 },
+  { pm: 0, radar: 0.45, change: 0, prob: 0, audit: 0.95 }
 ];
 const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
 let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
@@ -107,7 +107,7 @@ function poseFor(route) {
   if (route === 'explore') return { center: CENTER, zoom: small ? 8.9 : 9.8, pitch: is3D ? 58 : 0, bearing: is3D ? 30 : 0 };
   return { center: CENTER, zoom: small ? 8.6 : 9.3, pitch: 42, bearing: -18 };
 }
-const lookFor = (route) => route === 'explore' ? MODE_LOOK[mode] : route === 'team' ? { pm: 0.6, radar: 0.75, change: 0 } : route === 'home' && homeWin === 'cta' ? { pm: 0, radar: 0.92, change: 0 } : MODE_LOOK[0];
+const lookFor = (route) => route === 'explore' ? MODE_LOOK[mode] : route === 'team' ? { pm: 0, radar: 0.75, change: 0 } : route === 'home' && homeWin === 'cta' ? { pm: 0, radar: 0.92, change: 0 } : MODE_LOOK[0];
 const winPose = () => homeWin === 'plains' ? plainsPose() : poseFor('home');
 function fly(pose, ms = 2300) {
   if (!map) return; flyUntil = performance.now() + ms + 200;
@@ -123,7 +123,7 @@ function setOp(id, v) { op.set(id, v); if (map?.getLayer(id)) { map.setPaintProp
 // change-map tile layers fetch tiles only while they are on screen or one date away from it: a hidden layer at opacity 0 would
 // still fetch every tile in view, and nine of them at once starve the one you are looking at
 const visNow = new Map();
-const pmOn = () => (op.get('pm') || 0) > 0 || cur.route === 'explore';      // the regional radar layer only fetches tiles when it can be seen (or on Explore, so its views switch at once)
+const pmOn = () => (op.get('pm') || 0) > 0;      // the regional radar layer (only for a pin's close-up) fetches tiles only while it can be seen
 function tileVis(id) {
   if (id === 'pm' && map?.getLayer('pm')) { const v = pmOn() ? 'visible' : 'none'; if (visNow.get(id) !== v) { visNow.set(id, v); map.setLayoutProperty(id, 'visibility', v); } return; }
   if (!id.startsWith('change-') || !map?.getLayer(id)) return; const i = dates.indexOf(id.slice(7)); if (i <= 0) return;
