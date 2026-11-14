@@ -75,6 +75,7 @@ function setProgress(p, o) { const el = $('#progress'); el.style.setProperty('--
 // the corners are those of the 102.4 km square (EPSG:32653, origin 308140 E 5362480 N), not of the 100 km scene itself.
 const COORDS = [[132.408488, 48.386279], [133.791133, 48.409123], [133.812427, 47.488004], [132.454091, 47.465882]];
 const BOUNDS = [[132.41, 47.49], [133.78, 48.41]], CENTER = [133.10, 47.95];
+const CHANGE_BOUNDS = [132.408488, 47.487456, 133.780075, 48.408777];      // change_tiles/index.json: the 100 km data grid
 const MODE_LOOK = [{ pm: 0, radar: 0, change: 0 }, { pm: 0.85, radar: 0.95, change: 0 }, { pm: 0.3, radar: 0.35, change: 0.98 }];
 const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
 let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
@@ -120,7 +121,11 @@ function fadeTo(id, to, ms = 700) {                 // opacity tween for one lay
 function ensure(kind, i) {                          // add the image layer for one scan (radar picture or change mask); resolves once its image is in
   const id = `${kind}-${dates[i]}`;
   if (!dateLayers.has(id)) dateLayers.set(id, new Promise((res) => {
-    map.addSource(id, { type: 'image', url: `${DATA}${kind === 'radar' ? 'radar_scans' : 'change_masks'}/${dates[i]}.webp`, coordinates: COORDS });
+    // the change map comes as full-resolution map tiles (scripts/bake_change_tiles.py, ~26 m a pixel at z12), so it stays sharp
+    // close up; the first scan has no change, and the radar scans are single pictures
+    map.addSource(id, kind === 'change' && i > 0
+      ? { type: 'raster', tiles: [`${DATA}change_tiles/${dates[i]}/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: 5, maxzoom: 12, bounds: CHANGE_BOUNDS }
+      : { type: 'image', url: `${DATA}${kind === 'radar' ? 'radar_scans' : 'change_masks'}/${dates[i]}.webp`, coordinates: COORDS });
     map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 0 } }, `${kind}-top`);
     op.set(id, 0);
     const done = () => { map.off('sourcedata', on); clearTimeout(guard); res(id); };
@@ -551,12 +556,14 @@ function openPin(i) {
   $('h3', card).textContent = p.title; $('.meta', card).innerHTML = p.meta.split(' · ').map((t) => `<span>${t}</span>`).join(''); $('.body', card).textContent = p.body;
   const ser = hot[p.hot]?.series, c = CLS.find((x) => x.k === (p.cls || 'water_loss')).c;
   if (ser) {
-    const v = ser.map((s) => s.km2), max = Math.max(1, ...v), n = v.length - 1, X = (k) => 4 + 292 * k / n, Y = (x) => 49 - 43 * x / max, line = v.map((x, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(x).toFixed(1)}`).join(''), pk = v.indexOf(Math.max(...v));
+    const sv = $('#pinSpark'); if (!sv.firstChild) sv.innerHTML = '<g/>';      // an empty chart is display:none (.pin-spark:empty), so give it something before measuring
+    const W = Math.round(sv.clientWidth) || 300, H = Math.round(sv.clientHeight) || 54, B = H - 1; sv.setAttribute('viewBox', `0 0 ${W} ${H}`);      // in the chart's own pixels, not stretched
+    const v = ser.map((s) => s.km2), max = Math.max(1, ...v), n = v.length - 1, X = (k) => 5 + (W - 10) * k / n, Y = (x) => (H - 5) - (H - 12) * x / max, line = v.map((x, k) => `${k ? 'L' : 'M'}${X(k).toFixed(1)} ${Y(x).toFixed(1)}`).join(''), pk = v.indexOf(Math.max(...v));
     let j = 1; for (let k = 2; k <= n; k++) if (v[k] - v[k - 1] > v[j] - v[j - 1]) j = k;      // the Figma card's "Highest change in ..." line: the biggest rise between two scans in a row
     const jump = v[j] - v[j - 1];
     if (jump >= 0.5) $('.meta', card).insertAdjacentHTML('beforeend', `<span class="jump">Biggest jump ${fmt(ser[j - 1].date, false)} → ${fmt(ser[j].date, false)}, +${jump.toFixed(1)} km²</span>`);
-    const band = jump >= 0.5 ? `<rect class="peak" fill="${c}" x="${X(j - 1).toFixed(1)}" width="${(X(j) - X(j - 1)).toFixed(1)}" y="0" height="53"/>` : '';
-    $('#pinSpark').innerHTML = `${band}<path class="area" fill="${c}" d="${line}L${X(n)} 53L${X(0)} 53Z"/><path stroke="${c}" d="${line}"/>`;
+    const band = jump >= 0.5 ? `<rect class="peak" fill="${c}" x="${X(j - 1).toFixed(1)}" width="${(X(j) - X(j - 1)).toFixed(1)}" y="0" height="${B}" rx="4"/>` : '';
+    sv.innerHTML = `${band}<path class="area" fill="${c}" d="${line}L${X(n).toFixed(1)} ${B}L${X(0).toFixed(1)} ${B}Z"/><path stroke="${c}" d="${line}"/>`;
     $('#pinSparkCap').textContent = `km² changed in the 6 km block around the pin, ${fmt(dates[0], false)} to ${fmt(dates[n], false)}. Most: ${v[pk].toFixed(1)} km² on ${fmt(ser[pk].date, false)}.`;
   } else $('#pinSpark').innerHTML = '';
   $('.hint', card).textContent = `${TOUCH ? 'Tap the pin again' : 'Click the pin'} to fly in and see ${p.cls ? 'the change map' : 'it by radar'}.`;
@@ -649,12 +656,15 @@ function renderExplore() {
     $('#xTitle').textContent = c.name; $('#xMeta').textContent = dateIdx ? `${fmt(d, false)} compared with ${first}, ${dayOf(dateIdx)} days apart · changes over ${thr} dB` : `${first} is the first scan, the reference. Step forward to see what changed.`;
     $('#xBody').textContent = c.why; $('#xDate').textContent = fmt(d, false); tweenKm(vals[dateIdx] || 0);
     $$('#xClasses button').forEach((b) => { const on = b.dataset.k === xCls; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-    const X = (i) => 4 + 292 * i / n, Y = (v) => 49 - 43 * v / max, line = vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
+    // drawn in the chart's own pixels (it used to be a 300 x 54 box stretched to the card, which flattened the line and squashed the dot)
+    const sv = $('#xSpark'), W = Math.round(sv.clientWidth) || 300, H = Math.round(sv.clientHeight) || 54, B = H - 1;
+    sv.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    const X = (i) => 7 + (W - 14) * i / n, Y = (v) => (H - 6) - (H - 14) * v / max, line = vals.map((v, i) => `${i ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join('');
     let pk = 1; for (let i = 2; i <= n; i++) if (vals[i] - vals[i - 1] > vals[pk] - vals[pk - 1]) pk = i;      // the biggest rise between two scans in a row
     const jump = Math.round((vals[pk] || 0) - (vals[pk - 1] || 0));
     $('#xPeak').innerHTML = jump > 0 ? `<i style="background:${c.c}"></i><span>Biggest jump <b>${fmt(dates[pk - 1], false)} → ${fmt(dates[pk], false)}</b>, +${jump.toLocaleString('en-US')} km²</span>` : '';
-    const band = jump > 0 ? `<rect class="peak" fill="${c.c}" x="${X(pk - 1).toFixed(1)}" width="${(X(pk) - X(pk - 1)).toFixed(1)}" y="0" height="53"/>` : '';
-    $('#xSpark').innerHTML = vals.length ? `${band}<path class="area" fill="${c.c}" d="${line}L${X(n)} 53L${X(0)} 53Z"/><path stroke="${c.c}" d="${line}"/><circle r="5" fill="${c.c}" cx="${X(dateIdx).toFixed(1)}" cy="${Y(vals[dateIdx]).toFixed(1)}"/>` : '';
+    const band = jump > 0 ? `<rect class="peak" fill="${c.c}" x="${X(pk - 1).toFixed(1)}" width="${(X(pk) - X(pk - 1)).toFixed(1)}" y="0" height="${B}" rx="4"/>` : '';
+    sv.innerHTML = vals.length ? `${band}<path class="area" fill="${c.c}" d="${line}L${X(n).toFixed(1)} ${B}L${X(0).toFixed(1)} ${B}Z"/><path stroke="${c.c}" d="${line}"/><circle r="5" fill="${c.c}" cx="${X(dateIdx).toFixed(1)}" cy="${Y(vals[dateIdx]).toFixed(1)}"/>` : '';
   }
 }
 // the minimap: scene picture <-> lng/lat by interpolating between the picture's four corners
@@ -755,6 +765,17 @@ $('#xHome').addEventListener('click', () => fly(poseFor('explore'), 1800));
 $('#xIn').addEventListener('click', () => map?.zoomIn()); $('#xOut').addEventListener('click', () => map?.zoomOut());
 function setHelp(on) { $('#xHelp').hidden = !on; const b = $('#xHelpBtn'); b.classList.toggle('on', on); b.setAttribute('aria-expanded', on); }
 $('#xHelpBtn').addEventListener('click', () => setHelp($('#xHelp').hidden));
+// full screen, as site-b's live-map frame had: the whole page goes full screen, so the map and its controls stay together
+const fsEl = document.documentElement, fsOn = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+if (document.fullscreenEnabled || document.webkitFullscreenEnabled) fsEl.classList.add('can-fs');
+function toggleFs() {
+  try {
+    if (fsOn()) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+    else { const r = (fsEl.requestFullscreen || fsEl.webkitRequestFullscreen).call(fsEl); r?.catch?.(() => {}); }
+  } catch { /* refused: stay as we are */ }
+}
+function syncFs() { const on = fsOn(), b = $('#xFs'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.setAttribute('aria-label', on ? 'Leave full screen' : 'Full screen'); b.title = on ? 'Leave full screen (F)' : 'Full screen (F)'; }
+$('#xFs').addEventListener('click', toggleFs); document.addEventListener('fullscreenchange', syncFs); document.addEventListener('webkitfullscreenchange', syncFs);
 
 $$('#cmpSeg button').forEach((b) => b.addEventListener('click', () => {      // June against October: radar, or what the change map makes of it
   const chg = b.dataset.cmp === 'change'; $$('#cmpSeg button').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
@@ -795,10 +816,11 @@ addEventListener('keydown', (e) => {
     else if (e.key.toLowerCase() === 't') setTour(tourI + 1 >= TOUR.length ? -1 : tourI + 1);
     else if (e.key.toLowerCase() === 'o') fly(poseFor('explore'), 1800);
     else if (e.key === '?') setHelp($('#xHelp').hidden);
+    else if (e.key.toLowerCase() === 'f' && fsEl.classList.contains('can-fs')) toggleFs();
   }
 });
 let rzT = 0;
-addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); buildSeason(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && !pinStuck) map.jumpTo(plainsPose()); placePins(); }, 160); });
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && !pinStuck) map.jumpTo(plainsPose()); placePins(); }, 160); });
 
 // ---------------------------------------------------------------- team
 $('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span></div>`).join('');
