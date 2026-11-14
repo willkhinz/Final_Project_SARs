@@ -12,3 +12,9 @@ node_modules
 firebase-debug.log
 
 
+ml/transformer_backup_20261114_230242.zip
+ml/transformer_backup_20261114_230242/training_outputs/prob_fold0.npy
+ml/transformer_backup_20261114_230242/training_outputs/prob_fold1.npy
+ml/transformer_backup_20261114_230242/training_outputs/prob_fold2.npy
+ml/transformer_backup_20261114_230242/training_outputs/prob_fold3.npy
+ml/transformer_backup_20261114_230242/training_outputs/prob_fold4.npy
