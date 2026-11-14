@@ -357,8 +357,8 @@ const storyTop = (id) => { const a = $(`#s-${id}`); return a ? a.getBoundingClie
 // The landing page has three see-through windows onto the fixed map: the hero, the Sanjiang Plains page and the closing section.
 // Everything between them is opaque, so the camera is switched while it is out of sight, at the midpoints.
 function winAt(y) {
-  const vh = home.clientHeight, pTop = storyTop('plains'), sTop = storyTop('sar'), cTop = $('#cta').offsetTop;
-  return y < pTop / 2 ? 'hero' : y < (sTop + cTop - vh) / 2 ? 'plains' : 'cta';
+  const vh = home.clientHeight, pTop = storyTop('plains'), lTop = storyTop('polarization'), cTop = $('#cta').offsetTop;      // past the last story page, so jumping
+  return y < pTop / 2 ? 'hero' : y < (lTop + cTop) / 2 ? 'plains' : 'cta';      // between story pages never reloads the map underneath
 }
 function setWin(w, cam = true) {
   const was = homeWin; homeWin = w; ctaOn = w === 'cta';
@@ -533,6 +533,9 @@ function addPins() {
       e.stopPropagation(); if (tourI >= 0) setTour(-1); setPlay(false); xCls = h.cls; const v2 = h.series.map((s) => s.km2), pk = dates.indexOf(h.series[v2.indexOf(Math.max(...v2))].date);
       fly({ center: at, zoom: 11.6, pitch: is3D ? 58 : 0, bearing: map.getBearing() + 25 }, 2200); showDate(pk > 0 ? pk : dateIdx);
     });
+    b.removeAttribute('title');      // the hover label below replaces the browser's tooltip
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { hotOver = true; showHot(h, cls, b); } });
+    b.addEventListener('pointerleave', () => { hotOver = false; hideProbe(); });
     const wrap = document.createElement('div'); wrap.className = 'hot-wrap'; wrap.append(b);      // MapLibre writes transform and opacity on the marker element itself, so the dot is a child
     new ML.Marker({ element: wrap }).setLngLat(at).addTo(map);
   });
@@ -730,6 +733,18 @@ function classAt(u, v) {
 let probeT = 0, probeAt = null, kbdNav = false;
 const aim = $('#xAim'), live = $('#xLive');
 function hideProbe() { probe.classList.remove('on'); aim.classList.remove('on'); }
+// Hovering a hotspot dot shows what clicking it shows, without the flight: the panel switches to its change class and the map to the
+// scan where that class peaked in its 6 km block, and the label beside the dot names the class and the peak instead of the change under it.
+let hotOver = false;
+function showHot(h, cls, b) {
+  const v = h.series.map((x) => x.km2), top = Math.max(...v), pk = dates.indexOf(h.series[v.indexOf(top)].date);
+  if (tourI < 0 && (xCls !== h.cls || (pk > 0 && dateIdx !== pk))) { setPlay(false); xCls = h.cls; showDate(pk > 0 ? pk : dateIdx); }
+  $('i', probe).style.background = cls.c; $('b', probe).textContent = `${cls.name} hotspot`;
+  $('small', probe).textContent = `Peak ${top.toFixed(1)} km² on ${fmt(h.series[v.indexOf(top)].date, false)} in this 6 km block`;
+  const r = b.getBoundingClientRect(), w = probe.offsetWidth || 240, hgt = probe.offsetHeight || 50;
+  let x = r.right + 14, y = r.top - 8; if (x + w > innerWidth - 12) x = r.left - w - 14; if (y + hgt > innerHeight - 12) y = innerHeight - hgt - 12;
+  probe.style.left = `${Math.max(12, x)}px`; probe.style.top = `${Math.max(12, y)}px`; probe.classList.add('on');
+}
 function probeCentre() {                            // keyboard: the map was panned with the arrow keys, so read the change at its centre
   if (!map || !kbdNav || cur.route !== 'explore' || mode !== 2 || document.activeElement !== map.getCanvas()) return;
   const c = map.getContainer(), pt = { x: c.clientWidth / 2, y: c.clientHeight / 2 };
@@ -748,7 +763,7 @@ function runProbe() {
 }
 function queueProbe(e) { probeAt = e; if (!probeT) probeT = requestAnimationFrame(runProbe); }
 function initProbe() {
-  map.on('mousemove', (e) => { if (cur.route === 'explore' && mode === 2) { aim.classList.remove('on'); queueProbe(e); } });
+  map.on('mousemove', (e) => { if (cur.route === 'explore' && mode === 2 && !hotOver) { aim.classList.remove('on'); queueProbe(e); } });
   map.on('mouseout', () => { probeAt = null; hideProbe(); });
   map.on('movestart', hideProbe);
   map.on('moveend', probeCentre);
