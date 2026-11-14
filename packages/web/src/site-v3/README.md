@@ -20,7 +20,9 @@ Shared files it reads from outside this folder:
 
 - `../vendor/`: three.js and its glTF loader.
 - `../site-b/img/` and `../site-b/models/nisar.glb`.
-- `../data/sanjiang/`: `dates.json`, `changes.json`, `events.json`, `radar_scans/*.webp` and `change_masks/*.webp`.
+- `../data/sanjiang/`: `dates.json`, `changes.json`, `events.json`, `radar_scans/*.webp`, `change_masks/*.webp` and `change_tiles/`.
+
+The change map on the map itself comes from `change_tiles/<date>/<z>/<x>/<y>.webp`: standard map tiles, zoom 5 to 12 (about 26 m a pixel at zoom 12), baked from the full-resolution radar tiles by `scripts/bake_change_tiles.py` with the same change rules as `scripts/bake_site_images.py`. The map fetches only the tiles on screen, so the change map stays sharp close up. The single 1280 px `change_masks` pictures (80 m a pixel) are still used by the change readout and by the teammate map in `sar-world/index.html`. To rebake after the data changes, run `python3 scripts/bake_change_tiles.py` in the NASA_Space_Apps_2026 repository (about 40 seconds, needs the dated scan folders, which git ignores).
 
 ## Pages
 
@@ -45,11 +47,19 @@ The landing page scrolls through these sections in order:
 9. Method.
 10. Closing section and footer.
 
-Explore has three views (Satellite, Radar, Change), a date slider with playback, a guided tour, 3D terrain and a top-down minimap. In Change view, a small label follows the pointer (or appears for a moment where you tap, on touch screens) and names the change class under it. With the keyboard, focus the map and pan with the arrow keys: a ring marks the map centre, the label names the change there, and screen readers hear it. The label reads the colour of the change-map picture for the date on screen, so it describes what the map shows at that spot. The totals in the panel come from `changes.json`. So does the panel's "Biggest jump" line, the largest rise between two scans in a row for the chosen class, which is also shaded on the panel's chart. The pin cards on The Sanjiang Plains page have the same line for their 6 km block, from `events.json`; it stands in for the Figma card's "Highest change in ..." line.
+Explore has three views (Satellite, Radar, Change), a date slider with playback, a guided tour, 3D terrain, a top-down minimap and a full-screen button (key <kbd>F</kbd>; hidden in browsers that can't go full screen, such as Safari on iPhone). In Change view, a small label follows the pointer (or appears for a moment where you tap, on touch screens) and names the change class under it. With the keyboard, focus the map and pan with the arrow keys: a ring marks the map centre, the label names the change there, and screen readers hear it. The label reads the colour of the change-map picture for the date on screen, so it describes what the map shows at that spot. The totals in the panel come from `changes.json`. So does the panel's "Biggest jump" line, the largest rise between two scans in a row for the chosen class, which is also shaded on the panel's chart. The pin cards on The Sanjiang Plains page have the same line for their 6 km block, from `events.json`; it stands in for the Figma card's "Highest change in ..." line.
 
 Once you are on Explore, every scan of the layers on screen loads in the background, nearest date first. A quick drag along the date slider then uses short fades, so the picture keeps up. When you leave Explore, the scans more than two dates from the current one are dropped again.
 
 There is one map, fixed behind every page. Pages move its camera rather than loading a new one. On the landing page, the hero, The Sanjiang Plains page and the closing section are see-through windows onto it. Everything between them is opaque, and the camera is switched while it is out of sight.
+
+## What loads when
+
+The first screen needs only the page, its styles and script, the hero still, the three small data files and the map. The rest waits:
+
+- The story-page and gallery pictures (about 4 MB) load as they come near the screen (`loading="lazy"`).
+- The satellite scene (three.js, the model and its textures, about 4 MB) loads a few seconds after the hero map is in, in idle time, or as soon as you scroll down.
+- Explore's minimap picture and the scans for the slider load when Explore opens.
 
 ## External services
 

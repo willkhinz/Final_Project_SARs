@@ -383,7 +383,7 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .x-num { margin-top: 18px; display: flex; align-items: baseline; gap: 10px; }
 .x-num b { font: 800 clamp(34px, 3vw, 58px)/1 var(--font); letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .x-num small { font-size: 14px; color: var(--ink2); }
-#xSpark { width: 100%; height: 54px; margin-top: 10px; overflow: visible; }
+#xSpark { display: block; width: 100%; height: clamp(60px, 9vh, 84px); margin-top: 10px; overflow: visible; }
 #xSpark path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; transition: d .5s var(--ease), stroke .3s; }
 #xSpark .area { stroke: none; opacity: .16; } #xSpark circle { stroke: var(--bg); stroke-width: 2; transition: cx .4s var(--ease), cy .4s var(--ease), fill .3s; }
 .x-classes { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -408,6 +408,11 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .seg { position: relative; display: inline-flex; align-items: center; gap: 2px; padding: 7px; }
 .seg button { position: relative; z-index: 1; height: 45px; padding: 0 18px; border-radius: 12px; font: 700 clamp(14px, 1vw, 18px)/1 var(--font); transition: background-color .2s, color .2s, transform .2s var(--ease); }
 .seg button:active { transform: scale(.95); }
+/* full screen (from site-b's "Fly it yourself" frame): hidden where the browser cannot do it, e.g. Safari on iPhone */
+#xFs svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+#xFs .fs-out, #xFs.on .fs-in { display: none; } #xFs.on .fs-out { display: inline; }
+html:not(.can-fs) #xFs, html:not(.can-fs) .fs-only { display: none; }
+@media (max-width: 400px) { .seg.tools button { padding: 0 8px; } }      /* narrow phones: seven tool buttons in one row */
 .seg.tools button:hover { background: rgba(255, 255, 255, .12); } .seg.tools button.on { background: var(--pill); }
 .seg-pill { position: absolute; z-index: 0; top: 7px; left: 0; height: 45px; width: 0; border-radius: 12px; background: var(--pill); box-shadow: 0 0 9.5px 9px rgba(11, 14, 14, .36); transition: left .5s var(--ease), width .5s var(--ease); }
 .x-legend { position: absolute; right: clamp(12px, 1.9vw, 36px); top: clamp(12px, 1.95vw, 37px); max-width: 300px; display: grid; gap: 7px; padding: 14px 16px; border-radius: var(--r); background: rgba(11, 14, 14, .65); box-shadow: var(--card-shadow); font: 500 13px/1.2 var(--font); color: var(--ink2); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
