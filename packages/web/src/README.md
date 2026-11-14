@@ -26,6 +26,8 @@ Shared files it reads:
 
 The change map on the map itself comes from `change_tiles/<date>/<z>/<x>/<y>.webp`: standard map tiles, zoom 5 to 12 (about 26 m a pixel at zoom 12), baked from the full-resolution radar tiles by `scripts/bake_change_tiles.py` with the same change rules as `scripts/bake_site_images.py`. The map fetches only the tiles on screen, so the change map stays sharp close up. The change readout reads the same zoom-12 tiles, so its label names exactly the colour under the pointer. The single 1280 px `change_masks` pictures (80 m a pixel) are used for the first scan and by the teammate map in `sar-world/index.html`. To rebake after the data changes, run `python3 scripts/bake_change_tiles.py` in the NASA_Space_Apps_2026 repository (about 40 seconds, needs the dated scan folders, which git ignores).
 
+The Polarization page's three pictures (`img/pol_hh.webp`, `pol_hv.webp`, `pol_both.webp`) are the NISAR scan of August 10, 2026, baked by `scripts/bake_pol_images.py` in the NASA_Space_Apps_2026 repository the standard way: HH and HV in grey, linear in dB (HH −18 to 0 dB, HV −21 to −8 dB, each starting just below open water), and the usual dual-pol composite with red and blue = HH, green = HV. No tints or curves. The page shows the date and each scale.
+
 ## Pages
 
 There are three pages, chosen by the address hash:
