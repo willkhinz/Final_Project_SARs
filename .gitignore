@@ -8,4 +8,7 @@ node_modules
 /.vscode/
 /.idea/
 
+.firebase/
+firebase-debug.log
+
 
