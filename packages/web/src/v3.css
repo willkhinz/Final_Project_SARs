@@ -397,7 +397,111 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .x-tour button:hover { background: rgba(255, 255, 255, .2); } .x-tour button:active { transform: scale(.95); } .x-tour button:disabled { opacity: .35; pointer-events: none; }
 .x-tour button.go { background: #fff; color: #0b0e0e; }
 .x-card.touring .x-num, .x-card.touring #xSpark, .x-card.touring .x-classes, .x-card.touring .x-peak { display: none; }
-.x-dock { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: clamp(14px, 2.4vh, 28px); width: min(820px, calc(100vw - 24px)); display: grid; gap: 10px; }
+
+/* Radar Map Auditor: Tri-state Deferral Head & Per-Scan Telemetry */
+.x-auditor {
+  background: var(--glass);
+  border-radius: var(--r);
+  box-shadow: var(--card-shadow);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  padding: 12px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
+  transition: opacity .3s var(--ease), transform .3s var(--ease);
+}
+.x-auditor-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.x-auditor-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.x-auditor-pulse {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #34d399;
+  box-shadow: 0 0 10px #34d399;
+  animation: radar-pulse 2s infinite ease-in-out;
+}
+@keyframes radar-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .45; transform: scale(1.3); }
+}
+.x-auditor-title {
+  font: 700 13px/1 var(--font);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.x-auditor-sub {
+  font: 500 12px/1 var(--font);
+  color: var(--ink2);
+  margin-left: 4px;
+}
+.x-auditor-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font: 700 12px/1 var(--font);
+  letter-spacing: .02em;
+  transition: all .25s var(--ease);
+}
+.x-auditor-badge.state-agree {
+  background: rgba(16, 185, 129, 0.22);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.45);
+}
+.x-auditor-badge.state-disagree {
+  background: rgba(239, 68, 68, 0.22);
+  color: #f87171;
+  border: 1px solid rgba(248, 113, 113, 0.45);
+}
+.x-auditor-badge.state-wait {
+  background: rgba(99, 102, 241, 0.22);
+  color: #818cf8;
+  border: 1px solid rgba(129, 140, 248, 0.45);
+}
+.x-auditor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 8px 18px;
+  padding-top: 6px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.x-auditor-col {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.x-auditor-label {
+  font: 600 11px/1 var(--font);
+  color: var(--ink2);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+}
+.x-auditor-val {
+  font: 500 13px/1.3 var(--font);
+  color: #f3f4f6;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 640px) {
+  .x-auditor { padding: 9px 12px; }
+  .x-auditor-grid { grid-template-columns: 1fr; gap: 6px; }
+  .x-auditor-sub { display: none; }
+}
+
+.x-dock { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: clamp(14px, 2.4vh, 28px); width: min(860px, calc(100vw - 24px)); display: grid; gap: 10px; }
 /* clear glass: a soft shadow keeps the labels on these panels readable over bright ground */
 .x-time, .seg, .x-legend, .x-mini, .hud, .rail, body[data-route="explore"] .nav-bar, .x-probe { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
 .x-time, .seg { background: var(--glass); border-radius: var(--r); box-shadow: var(--card-shadow); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -559,3 +663,11 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 [data-story="polarization"] .h-page { font-size: clamp(44px, 5.8vw, 112px); }
 /* Explore: the change panel stays clear, except a dark backing just behind its chart so the line reads over the map */
 #xSpark { background: rgba(11, 14, 14, .62); border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
+/* phones: with five views (Satellite, Radar, Change, Probability, Disagree with Map) the view buttons no longer fit across, so that row
+   scrolls sideways instead of widening the dock; the timeline and the Auditor panel keep to the screen width */
+@media (max-width: 760px) {
+  .x-dock > *, .x-dock .x-row, .x-dock .x-time, .x-auditor { min-width: 0; max-width: 100%; }
+  .x-dock .x-row > .seg:not(.tools) { max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .x-dock .x-row > .seg:not(.tools)::-webkit-scrollbar { display: none; }
+  .x-dock .x-row > .seg:not(.tools) button { flex: none; }
+}
