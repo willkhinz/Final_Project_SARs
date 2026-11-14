@@ -296,7 +296,7 @@ kbd { display: inline-block; min-width: 24px; padding: 3px 7px; border-radius: 7
 .story-anchor { display: block; height: 0; }
 .story-page { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
 .story-gap { display: block; height: 70vh; } .story-gap:last-child { height: 45vh; }      /* scroll spent on a page once it is fully in view. Spacers, not margins: a sticky box keeps its margins inside its container, so margins would cut the hold short. */
-.story-page:not(.see-through) { background: #050707; transform: scale(var(--sc, 1)); transform-origin: 50% 30%; border-radius: var(--rt, 0px) var(--rt, 0px) var(--rb, 0px) var(--rb, 0px); box-shadow: 0 -30px 90px rgba(0, 0, 0, .6); }
+.story-page:not(.see-through) { will-change: transform; background: #050707; transform: scale(var(--sc, 1)); transform-origin: 50% 30%; border-radius: var(--rt, 0px) var(--rt, 0px) var(--rb, 0px) var(--rb, 0px); box-shadow: 0 -30px 90px rgba(0, 0, 0, .6); }
 .see-through::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34vh; z-index: 1; background: linear-gradient(180deg, var(--bg), rgba(11, 14, 14, 0)); opacity: var(--fade, 0); pointer-events: none; }      /* a soft top edge while the map window opens */
 .story-shade { position: absolute; inset: 0; z-index: 8; background: var(--bg); opacity: var(--shade, 0); pointer-events: none; }
 .pins { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
@@ -557,3 +557,5 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 /* Polarization page only: a larger title, set a little lower */
 [data-story="polarization"] .title-c { top: clamp(96px, 13vh, 150px); }
 [data-story="polarization"] .h-page { font-size: clamp(44px, 5.8vw, 112px); }
+/* Explore: the change panel stays clear, except a dark backing just behind its chart so the line reads over the map */
+#xSpark { background: rgba(11, 14, 14, .62); border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
