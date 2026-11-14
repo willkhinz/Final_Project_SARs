@@ -181,8 +181,8 @@
       <i class="story-anchor" id="s-polarization"></i>
       <section class="story-page" data-story="polarization" aria-label="Polarization">
       <div class="cmp three" id="cmpPol" style="--x:33.333%;--y:66.667%">
-        <img class="cmp-img" src="./img/pol_hh.webp" alt="HH backscatter of the Sanjiang Plain from the NISAR scan of August 10, 2026, in grey: black at −18 dB, white at 0 dB" loading="lazy" decoding="async">
-        <img class="cmp-img top" data-clip="x" src="./img/pol_hv.webp" alt="HV backscatter of the same ground on the same date, in grey: black at −21 dB, white at −8 dB" loading="lazy" decoding="async">
+        <img class="cmp-img" src="./img/pol_hh_red.webp" alt="HH backscatter of the Sanjiang Plain from the NISAR scan of August 10, 2026, in grey: black at −18 dB, white at 0 dB" loading="lazy" decoding="async">
+        <img class="cmp-img top" data-clip="x" src="./img/pol_hv_green.webp" alt="HV backscatter of the same ground on the same date, in grey: black at −21 dB, white at −8 dB" loading="lazy" decoding="async">
         <img class="cmp-img top" data-clip="y" src="./img/pol_both.webp" alt="Colour composite of the same scan: red and blue show HH, green shows HV" loading="lazy" decoding="async">
         <div class="bar" data-bar="x" role="slider" tabindex="0" aria-label="Move the divider between HH and HV" aria-valuemin="5" aria-valuemax="95" aria-valuenow="33"><i></i></div>
         <div class="bar" data-bar="y" role="slider" tabindex="0" aria-label="Move the divider between HV and the combined view" aria-valuemin="5" aria-valuemax="95" aria-valuenow="67"><i></i></div>
@@ -190,12 +190,11 @@
       <div class="title-c">
         <h2 class="h-page split" data-a>Polarization</h2>
         <p class="sub" data-a>Drag to view polarizations</p>
-        <p class="pol-src" data-a>NISAR L-band scan of August 10, 2026 · 80 m pixels</p>
       </div>
       <div class="info-row">
-        <div class="info" data-a><h3>HH polarization</h3><p>Sent horizontal, received horizontal. Brightest where the signal bounces off standing water and then off stems or trunks: flooded paddies and marsh. Open water reflects the pulse away and reads near black.</p><p class="pol-scale"><i class="ramp"></i><span>−18 dB</span><span>0 dB</span></p></div>
-        <div class="info" data-a><h3>HV polarization</h3><p>Sent horizontal, received vertical. Only a tangle of leaves and stems twists the signal that way, so HV tracks how much vegetation there is. Bare or harvested fields go dark.</p><p class="pol-scale"><i class="ramp"></i><span>−21 dB</span><span>−8 dB</span></p></div>
-        <div class="info" data-a><h3>HH, HV polarization</h3><p>The usual way to put both channels in one picture: red and blue show HH, green shows HV. Forest, bright in both and most of all in HV, is pale green. Fields returning mostly HH are magenta. Open water is black. The radar map on Explore uses the same idea.</p><p class="pol-scale rgb"><span><b style="background:#f0f"></b>HH</span><span><b style="background:#0f0"></b>HV</span><span><b style="background:#fff"></b>both</span></p></div>
+        <div class="info" data-a><h3>HH polarization</h3><p>Sent horizontal, received horizontal. Brightest where the signal bounces off standing water and then off stems or trunks: flooded paddies and marsh. Open water reflects the pulse away and reads near black.</p><p class="pol-scale"><i class="ramp-red"></i><span>−18 dB</span><span>0 dB</span></p></div>
+        <div class="info" data-a><h3>HV polarization</h3><p>Sent horizontal, received vertical. Only a tangle of leaves and stems twists the signal that way, so HV tracks how much vegetation there is. Bare or harvested fields go dark.</p><p class="pol-scale"><i class="ramp-green"></i><span>−21 dB</span><span>−8 dB</span></p></div>
+        <div class="info" data-a><h3>HH, HV polarization</h3><p>The usual way to put both channels in one picture: the red channel is HH, the green is HV, and the blue is the ratio of HH to HV, which is the difference between the two on the decibel scale. Forest, bright in both and most of all in HV, is pale green. Fields returning mostly HH are magenta. Open water is black. The radar map on Explore uses the same idea.</p><p class="pol-scale rgb"><span><b style="background:#f00"></b>HH</span><span><b style="background:#0f0"></b>HV</span><span><b style="background:#00f"></b>HH - HV</span></p></div>
       </div>
       </section>
       <i class="story-gap"></i>

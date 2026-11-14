@@ -674,9 +674,16 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
    scripts/bake_pol_images.py) */
 .pol-src { margin-top: .5em; font: 500 clamp(13px, .85vw, 16px)/1.3 var(--font); color: #fff; text-shadow: 0 0 2px rgba(0, 0, 0, .95), 0 1px 3px rgba(0, 0, 0, .9), 0 0 18px rgba(0, 0, 0, .8); }
 .info p.pol-scale { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 4px 0; margin-top: 10px; font: 500 12px/1 var(--font); font-variant-numeric: tabular-nums; }
-.pol-scale .ramp { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #000, #fff); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+.pol-scale .ramp-red { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #ff0000, #fff); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+.pol-scale .ramp-green { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #00ff00, #fff); box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
 .pol-scale span:last-child { text-align: right; }
 .info p.pol-scale.rgb { display: flex; gap: 14px; } .pol-scale.rgb span { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
 .pol-scale.rgb b { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
 /* Explore: only the menu button stays at the top; the logo and the page links live in the menu sheet it opens */
 body[data-route="explore"] .nav-bar { display: none !important; }
+/* short screens (phones on their side): the Auditor panel keeps only its header line and verdict, so it no longer covers the
+   Explore panel above the timeline */
+@media (max-height: 500px) {
+  .x-auditor-grid, .x-auditor-sub { display: none; }
+  .x-auditor { padding-top: 8px; padding-bottom: 8px; }
+}
