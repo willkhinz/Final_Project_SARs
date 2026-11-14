@@ -680,3 +680,9 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 .pol-scale.rgb b { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
 /* Explore: only the menu button stays at the top; the logo and the page links live in the menu sheet it opens */
 body[data-route="explore"] .nav-bar { display: none !important; }
+/* short screens (phones on their side): the Auditor panel keeps only its header line and verdict, so it no longer covers the
+   Explore panel above the timeline */
+@media (max-height: 500px) {
+  .x-auditor-grid, .x-auditor-sub { display: none; }
+  .x-auditor { padding-top: 8px; padding-bottom: 8px; }
+}
