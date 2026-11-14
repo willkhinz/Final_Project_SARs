@@ -61,6 +61,10 @@ The first screen needs only the page, its styles and script, the hero still, the
 - The satellite scene (three.js, the model and its textures, about 4 MB) loads a few seconds after the hero map is in, in idle time, or as soon as you scroll down.
 - Explore's minimap picture and the scans for the slider load when Explore opens.
 
+## Reduced motion
+
+With the system's "reduce motion" setting on, transitions settle at once and nothing loops. The camera jumps instead of flying, and layers switch without fading. The hero camera doesn't drift, and the hero title only fades as you scroll, without moving. Story pages don't step back or round their corners, and numbers and the season chart appear at their final values. The satellite scene follows the scroll without easing.
+
 ## External services
 
 The page loads these at runtime, so it needs a network connection:

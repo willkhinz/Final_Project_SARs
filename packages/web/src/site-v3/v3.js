@@ -431,7 +431,8 @@ async function initStage() {
 function onHomeScroll() {
   homeTick = false; if (cur.route !== 'home') return;
   const y = home.scrollTop, s = y / Math.max(1, home.clientHeight), max = Math.max(1, home.scrollHeight - home.clientHeight);
-  heroTitle.style.transform = `translateY(${(y * 0.34).toFixed(1)}px) scale(${(1 - Math.min(s, 1) * 0.08).toFixed(4)})`; heroTitle.style.opacity = (1 - smooth(0.2, 0.8, s)).toFixed(3);
+  if (!reduced) heroTitle.style.transform = `translateY(${(y * 0.34).toFixed(1)}px) scale(${(1 - Math.min(s, 1) * 0.08).toFixed(4)})`;      // reduced motion: it only fades
+  heroTitle.style.opacity = (1 - smooth(0.2, 0.8, s)).toFixed(3);
   setProgress(y / max, y > 40 ? 1 : 0); body.classList.toggle('scrolled', y > 60);
   const w = winAt(y); if (w !== homeWin) setWin(w);      // the closing section shows the map by radar; the plains page, by satellite from straight above
   const vh = home.clientHeight, pTop = storyTop('plains'), ins = y >= pTop - 2 && y < pTop + stories.offsetHeight - vh;
