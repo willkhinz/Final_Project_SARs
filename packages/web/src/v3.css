@@ -124,7 +124,7 @@ main { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 /* ---------------------------------------------------------------- HOME */
 .hero { position: relative; height: 100vh; height: 100svh; min-height: 560px; }
 .hero-title { position: absolute; left: 0; right: 0; top: clamp(120px, 25.3vh, 273px); text-align: center; padding: 0 var(--pad); will-change: transform, opacity; }
-.hero-title h1 { font: 700 clamp(44px, 4.17vw, 80px)/1.1 var(--font); letter-spacing: 0; }
+.hero-title h1 { font: 700 clamp(44px, 6.07vw, 95px)/1.1 var(--font); letter-spacing: 0; }
 .hero-title .sub { margin-top: clamp(8px, 1.5vw, 29px); }
 .scroll-cue { position: absolute; left: 0; right: 0; margin-inline: auto; width: max-content; bottom: clamp(18px, 2.4vh, 26px); display: grid; justify-items: center; gap: 0; font: 400 clamp(16px, 1.25vw, 24px)/1.2 var(--font); }
 /* a faint band of light crosses the ground toward the viewer now and then, like a pass being laid down */
