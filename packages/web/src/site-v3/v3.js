@@ -84,10 +84,16 @@ const look = { pm: 0, radar: 0, change: 0 }, shown = { radar: null, change: null
 let mapShownDone = () => {}; const mapShown = new Promise((r) => { mapShownDone = r; });      // resolves when the map has drawn its first picture, or cannot
 const op = new Map(), fades = new Map(), dateLayers = new Map();
 
+// The Sanjiang Plains page: a top-down view framed on the pins, below the title. The pins run further north to south than east to
+// west, so on a landscape screen the map is turned a quarter turn (east at the top) and they spread across the page instead.
 function plainsPose() {
-  const pad = { top: Math.round(innerHeight * (innerWidth < 760 ? 0.25 : 0.31)), bottom: 40, left: 24, right: 24 };
-  let c = null; try { c = map?.cameraForBounds(BOUNDS, { padding: pad, bearing: 0, pitch: 0 }); } catch { /* not ready */ }
-  return c ? { center: c.center, zoom: c.zoom, pitch: 0, bearing: 0 } : { center: [133.10, 48.02], zoom: 8.5, pitch: 0, bearing: 0 };
+  const wide = innerWidth > innerHeight, bearing = wide ? 90 : 0;
+  const pad = wide ? { top: Math.round(innerHeight * 0.34), bottom: Math.round(innerHeight * 0.1), left: Math.round(innerWidth * 0.07), right: Math.round(innerWidth * 0.07) }
+    : { top: Math.round(innerHeight * (innerWidth < 760 ? 0.25 : 0.31)), bottom: 40, left: 24, right: 24 };
+  const lo = PINS.map((q) => q.at[0]), la = PINS.map((q) => q.at[1]), m = 0.03;
+  const box = wide ? [[Math.min(...lo) - m, Math.min(...la) - m], [Math.max(...lo) + m, Math.max(...la) + m]] : BOUNDS;
+  let c = null; try { c = map?.cameraForBounds(box, { padding: pad, bearing, pitch: 0 }); } catch { /* not ready */ }
+  return c ? { center: c.center, zoom: c.zoom, pitch: 0, bearing } : { center: [133.10, 48.02], zoom: 8.5, pitch: 0, bearing };
 }
 function poseFor(route) {
   const small = innerWidth < 760;
@@ -310,14 +316,14 @@ async function onRoute() {      // also called directly when a link to the curre
     pages[next.route].classList.add('active'); enter(next.route, true);
     await Promise.all([wait(650), Promise.race([Promise.all([document.fonts?.ready, mapShown]), wait(5000)])]);      // the loading screen stays until the fonts and the map are in
     if (cur.route === 'home' && cur.story) { home.scrollTop = storyTop(cur.story); onHomeScroll(); }      // fonts are in now, so the page has its final height
-    body.classList.add('booted'); driftT = 0; await wait(reduced ? 0 : 380); if (my === navReq) pages[cur.route].classList.add('shown'); return;
+    body.classList.add('booted'); driftT = 0; await wait(reduced ? 0 : 380); if (my === navReq) { pages[cur.route].classList.add('shown'); glintRun(); } return;
   }
   leave(prev); $$('.page').forEach((p) => p.classList.remove('shown'));      // the old page's text leaves
   sweep(); await wait(reduced ? 0 : 400); if (my !== navReq) return;
   $$('.page').forEach((p) => p.classList.toggle('active', p === pages[next.route]));
   enter(next.route, false);                                                   // the camera flies, the layers cross-fade
   await wait(reduced ? 0 : 320); if (my !== navReq) return;
-  pages[next.route].classList.add('shown');                                   // the new page's text arrives
+  pages[next.route].classList.add('shown'); glintRun();                       // the new page's text arrives
   pages[next.route].tabIndex = -1; pages[next.route].focus({ preventScroll: true });      // keyboard and screen readers continue from the new page
 }
 addEventListener('hashchange', onRoute);
@@ -497,7 +503,7 @@ $('#seasonRange').addEventListener('input', (e) => { clearTimeout(seasonT); rend
 
 // ---------------------------------------------------------------- LEARN THE MAP: the story pages, the pins, drag-to-compare
 const card = $('#pinCard');
-let pinOpen = -1, pinStuck = false, pinT = 0;
+let pinOpen = -1, pinZoomed = -1, pinT = 0, pinZoomT = 0;
 // Positions come from the scene grid (events.json, EPSG:32653). Figures are from changes.json / events.json.
 const PINS = [
   { at: [133.2861, 47.8663], bearing: 24, hot: 'water_loss-3', title: 'Rice fields', meta: 'Paddy water → crop · 28.9 km² of this block by Sep 27',
@@ -538,12 +544,13 @@ function buildPins() {                            // the pins live in the plains
     const wrap = document.createElement('div'); wrap.className = 'pin-pos'; p.pos = wrap;
     wrap.innerHTML = `<button class="pin${cls ? ' chg' : ''}" style="--i:${i}${cls ? `;--c:${cls.c}` : ''}" aria-label="${p.title}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.6 14-24a14 14 0 1 0-28 0c0 11.4 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg></button>`;
     const b = wrap.firstElementChild; p.el = b;
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch' && !pinStuck) openPin(i); });
-    b.addEventListener('pointerleave', () => { if (!pinStuck) { clearTimeout(pinT); pinT = setTimeout(() => closePin(), 220); } });
+    // hover is the whole interaction: the card opens at once, and after a short rest on the pin the map zooms in around it
+    b.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; openPin(i); clearTimeout(pinZoomT); pinZoomT = setTimeout(() => zoomPin(i), 320); });
+    b.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; clearTimeout(pinZoomT); clearTimeout(pinT); pinT = setTimeout(() => closePin(), 260); });
     let tap = false; b.addEventListener('pointerdown', (e) => { tap = e.pointerType === 'touch'; });
-    b.addEventListener('focus', () => { if (!pinStuck && !tap) openPin(i); }); b.addEventListener('blur', () => { if (!pinStuck && !tap) closePin(); });
-    b.addEventListener('click', (e) => {
-      e.stopPropagation(); if (pinStuck && pinOpen === i) closePin(true); else if (tap && pinOpen !== i) { if (pinStuck) closePin(true); openPin(i); } else stickPin(i);
+    b.addEventListener('focus', () => { if (!tap) openPin(i); }); b.addEventListener('blur', () => { if (!tap) closePin(); });
+    b.addEventListener('click', (e) => {      // a click adds nothing for the mouse; a tap (no hover on touch screens) opens or closes, and the keyboard's Enter zooms
+      e.stopPropagation(); if (tap) { if (pinOpen === i) closePin(); else { openPin(i); zoomPin(i); } } else if (pinZoomed !== i) zoomPin(i);
     });
     $('#pins').append(wrap);
   });
@@ -578,21 +585,28 @@ function openPin(i) {
     sv.innerHTML = `${band}<path class="area" fill="${c}" d="${line}L${X(n).toFixed(1)} ${B}L${X(0).toFixed(1)} ${B}Z"/><path stroke="${c}" d="${line}"/>`;
     $('#pinSparkCap').textContent = `km² changed in the 6 km block around the pin, ${fmt(dates[0], false)} to ${fmt(dates[n], false)}. Most: ${v[pk].toFixed(1)} km² on ${fmt(ser[pk].date, false)}.`;
   } else $('#pinSpark').innerHTML = '';
-  $('.hint', card).textContent = `${TOUCH ? 'Tap the pin again' : 'Click the pin'} to fly in and see ${p.cls ? 'the change map' : 'it by radar'}.`;
+  $('.hint', card).textContent = p.cls ? 'Zooming in on the change map, at the scan where it peaked.' : 'Zooming in on the full-resolution radar.';
   PINS.forEach((q, k) => q.el?.classList.toggle('on', k === i)); placeCard(); card.classList.add('on');
 }
-function stickPin(i) {                              // click: fly in to the place and show it the way the radar sees it
-  openPin(i); pinStuck = true; card.classList.add('stuck');
-  const p = PINS[i]; fly({ center: p.at, zoom: 11.5, pitch: 50, bearing: p.bearing }, 2000);
-  if (p.cls) { const ser = hot[p.hot]?.series, at = ser ? dates.indexOf(ser[ser.map((s) => s.km2).indexOf(Math.max(...ser.map((s) => s.km2)))].date) : -1; if (at > 0) dateIdx = at; applyLook({ pm: 0, radar: 0.4, change: 0.98 }, 1400); }
-  else applyLook({ pm: 0, radar: 0.92, change: 0 }, 1400);
+// The zoomed view is the plains view scaled about the pin, so the pin stays where it is on screen (the plains camera looks straight
+// down, so this is exact): the pointer stays on it and the card stays beside it. Close up it shows the full-resolution layers: the
+// regional radar tiles, or the change-map tiles for a change pin, rather than the 80 m overview pictures.
+function pinZoomPose(p) {
+  const b = plainsPose(), z = Math.min(b.zoom + 3, 12), k = 2 ** (b.zoom - z), P = ML.MercatorCoordinate.fromLngLat(p.at), C = ML.MercatorCoordinate.fromLngLat(b.center);
+  return { center: new ML.MercatorCoordinate(P.x + (C.x - P.x) * k, P.y + (C.y - P.y) * k).toLngLat(), zoom: z, pitch: 0, bearing: b.bearing };
+}
+function zoomPin(i) {
+  if (!map || pinOpen !== i || homeWin !== 'plains' || cur.route !== 'home') return;
+  pinZoomed = i; const p = PINS[i]; fly(pinZoomPose(p), 1500);
+  if (p.cls) { const ser = hot[p.hot]?.series, at = ser ? dates.indexOf(ser[ser.map((s) => s.km2).indexOf(Math.max(...ser.map((s) => s.km2)))].date) : -1; if (at > 0) dateIdx = at; applyLook({ pm: 0.35, radar: 0, change: 0.98 }, 900); }
+  else applyLook({ pm: 0.95, radar: 0, change: 0 }, 900);
 }
 function closePin(force, still = false) {
-  if (pinStuck && !force) return; const was = pinStuck; pinStuck = false; pinOpen = -1;
-  card.classList.remove('on', 'stuck'); PINS.forEach((q) => q.el?.classList.remove('on'));
-  if (was && !still && cur.route === 'home' && homeWin === 'plains') { fly(plainsPose(), 1800); applyLook(lookFor('home'), 1200); }      // back to the whole plain
+  clearTimeout(pinZoomT); const was = pinZoomed >= 0; pinZoomed = -1; pinOpen = -1;
+  card.classList.remove('on'); PINS.forEach((q) => q.el?.classList.remove('on'));
+  if (was && !still && cur.route === 'home' && homeWin === 'plains') { fly(plainsPose(), 1300); applyLook(lookFor('home'), 900); }      // back to the whole plain
 }
-document.addEventListener('click', (e) => { if (pinOpen >= 0 && (pinStuck || TOUCH) && !e.target.closest('.pin')) closePin(true); });
+document.addEventListener('click', (e) => { if (pinOpen >= 0 && TOUCH && !e.target.closest('.pin')) closePin(); });
 
 const cmps = $$('.cmp').map((el) => {
   const rest = {}; for (const k of ['x', 'y']) { const v = parseFloat(el.style.getPropertyValue('--' + k)); if (!Number.isNaN(v)) rest[k] = v; }
@@ -626,7 +640,7 @@ const cmps = $$('.cmp').map((el) => {
 buildPins();
 storyEls.forEach((el) => cmps.find((c) => el.contains(c.el))?.preset());      // dividers wait at the right edge until their page arrives
 const storyIO = new IntersectionObserver((es) => es.forEach((e) => {      // a story page arrives: title rises, cards and pins come in, dividers sweep to their places
-  if (!e.isIntersecting || e.target.classList.contains('in')) return; e.target.classList.add('in');
+  if (!e.isIntersecting || e.target.classList.contains('in')) return; e.target.classList.add('in'); glintRun();
   cmps.find((c) => e.target.contains(c.el))?.sweepIn(); if (e.target === plainsEl) placePins();
 }), { root: home, threshold: 0.5 });
 storyEls.forEach((el) => storyIO.observe(el));
@@ -832,7 +846,7 @@ addEventListener('keydown', (e) => {
   }
 });
 let rzT = 0;
-addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && !pinStuck) map.jumpTo(plainsPose()); placePins(); }, 160); });
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && pinZoomed < 0) map.jumpTo(plainsPose()); placePins(); }, 160); });
 
 // ---------------------------------------------------------------- team
 $('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span></div>`).join('');
@@ -848,3 +862,18 @@ Promise.all([fetch(DATA + 'dates.json').then((r) => r.json()), fetch(DATA + 'cha
   $$('[data-fill="thr"]').forEach((el) => { el.textContent = thr; });
   dateIdx = Math.min(dateIdx, dates.length - 1); sIdx = dates.length - 1; buildSeason(); renderExplore(); setHud(stage?.pass || 0);
 }).catch((e) => console.warn('scan data unavailable', e));
+
+// ---------------------------------------------------------------- glass outlines
+// The glint runs once round each outlined box, the first time the box is on screen: in view, on the page being shown, on a story page
+// that has arrived, and outlined at all (the top bar only has its outline on Explore). v3.css keeps the sweep paused until .gl-on.
+var glintIO = null; const glintIn = new Set();
+function glintRun() {
+  if (!glintIO) return;
+  for (const el of glintIn) {
+    const pg = el.closest('.page'), sp = el.closest('.story-page');
+    if ((pg && !pg.classList.contains('shown')) || (sp && !sp.classList.contains('in')) || getComputedStyle(el, '::before').content === 'none') continue;
+    el.classList.add('gl-on'); glintIn.delete(el); glintIO.unobserve(el);
+  }
+}
+glintIO = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? glintIn.add(e.target) : glintIn.delete(e.target))); glintRun(); }, { threshold: 0.3 });
+$$('.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, .nav-bar, .btn.ghost').forEach((el) => glintIO.observe(el));

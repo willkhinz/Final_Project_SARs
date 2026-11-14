@@ -333,10 +333,10 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
   .story-page.moving .info { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(11, 14, 14, .55); }
 }
 @media (min-width: 901px) {       /* as in the Figma frame, each card sits at the left edge of its own panel, and moves with the divider */
-  .info-row { display: block; left: 0; right: 0; height: 0; --w: min(466px, 27vw); --g: 16px; --e: clamp(14px, 1.72vw, 33px); --l2: clamp(calc(var(--e) + var(--w) + var(--g)), calc(var(--x, 30.4%) + var(--e) + 10px), calc(100% - 2 * var(--w) - var(--g) - var(--e))); }
+  .info-row { display: block; left: 0; right: 0; height: 0; --w: min(466px, 27vw); --g: 16px; --e: clamp(14px, 1.72vw, 33px); --l2: clamp(calc(var(--e) + var(--w) + var(--g)), calc(var(--x, 33.333%) + var(--e) + 10px), calc(100% - 2 * var(--w) - var(--g) - var(--e))); }
   .info-row .info { position: absolute; bottom: 0; width: var(--w); max-width: none; }
   .info-row .info:nth-child(1) { left: var(--e); } .info-row .info:nth-child(2) { left: var(--l2); }
-  .info-row .info:nth-child(3) { left: min(max(calc(var(--y, 60.8%) + var(--e) + 10px), calc(var(--l2) + var(--w) + var(--g))), calc(100% - var(--w) - var(--e))); }
+  .info-row .info:nth-child(3) { left: min(max(calc(var(--y, 66.667%) + var(--e) + 10px), calc(var(--l2) + var(--w) + var(--g))), calc(100% - var(--w) - var(--e))); }
 }
 /* pins and their card (the pin elements are MapLibre markers, placed by v3.js) */
 .pin { position: relative; pointer-events: none; width: 48px; height: 48px; display: grid; place-items: center; cursor: pointer; opacity: 0; transform: translateY(-14px) scale(.6); transition: opacity .5s var(--ease), transform .7s var(--ease); }
@@ -352,7 +352,6 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .spark-cap { margin-top: 6px; font-size: 13px !important; color: var(--ink3) !important; }
 .pin.chg svg circle { fill: var(--c); stroke: none; } .pin.chg:hover svg circle, .pin.chg.on svg circle { stroke: none; }
 .pin-card .hint { margin-top: 12px; font-size: 13px; color: var(--ink3); }
-.pin-card.stuck .hint { display: none; }
 /* drag-to-compare */
 .cmp { position: absolute; inset: 0; overflow: hidden; background: #050707; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
 .cmp-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; filter: brightness(.35) saturate(.5); transition: filter 1.8s var(--ease); }
@@ -360,8 +359,8 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .cmp-img[data-clip="x"] { clip-path: inset(0 0 0 var(--x)); } .cmp-img[data-clip="y"] { clip-path: inset(0 0 0 var(--y)); }
 .bar { position: absolute; top: 0; bottom: 0; width: 44px; margin-left: -22px; cursor: ew-resize; touch-action: none; z-index: 2; }
 .bar[data-bar="x"] { left: var(--x); } .bar[data-bar="y"] { left: var(--y); }
-.bar i { position: absolute; left: 50%; top: 0; bottom: 0; width: clamp(8px, 1.04vw, 20px); transform: translateX(-50%); background: #fff; box-shadow: 0 0 30px rgba(0, 0, 0, .45); transition: width .25s var(--ease); }
-.bar:hover i, .bar.drag i, .bar:focus-visible i { width: clamp(12px, 1.4vw, 28px); }
+.bar i { position: absolute; left: 50%; top: 0; bottom: 0; width: clamp(4px, .52vw, 10px); transform: translateX(-50%); background: #fff; box-shadow: 0 0 30px rgba(0, 0, 0, .45); transition: width .25s var(--ease); }
+.bar:hover i, .bar.drag i, .bar:focus-visible i { width: clamp(6px, .78vw, 15px); }
 .bar::after { content: ""; position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; margin: -29px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230b0e0e' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m9 7-5 5 5 5M15 7l5 5-5 5'/%3E%3C/svg%3E") center / 26px no-repeat; box-shadow: 0 6px 26px rgba(0, 0, 0, .5); transition: transform .25s var(--ease); }
 .bar.drag::after { transform: scale(.9); }
 .cmp-tag { position: absolute; bottom: clamp(16px, 2.6vh, 34px); padding: 9px 14px; border-radius: 10px; font: 600 13px/1 var(--font); background: var(--card-strong); }
@@ -508,11 +507,13 @@ body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } b
 }
 
 /* Glass outline: the text boxes have no fill and no blur any more. A thin glass line runs round each one instead, with a bright glint
-   that travels along it. --gl is the glint's angle; it is registered so the browser can animate it (without @property support the line
-   stays still). The line is a conic gradient cut to a ring by a mask; ::after is a blurred copy of it for a soft glow. The tooltips,
+   that sweeps once round it the first time the box comes into view (v3.js adds .gl-on), then fades, leaving the plain line.
+   --gl is the glint's angle and --gi its strength; they are registered so the browser can animate them (without @property support
+   there is no sweep, only the line). The line is a conic gradient cut to a ring by a mask; ::after is a blurred copy of it for a soft glow. The tooltips,
    the image tags and the change readout keep their dark fill, since they sit on busy pictures. */
 @property --gl { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes glint { to { --gl: 360deg; } }
+@property --gi { syntax: '<number>'; inherits: false; initial-value: 0; }
+@keyframes glint { 0% { --gl: -60deg; --gi: 0; } 12% { --gi: 1; } 78% { --gi: 1; } 100% { --gl: 300deg; --gi: 0; } }
 .info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost {
   background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   text-shadow: 0 0 2px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .8), 0 0 22px rgba(0, 0, 0, .65);      /* a dark halo stands in for the fill */
@@ -524,17 +525,35 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 :where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::before,
 :where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
-  background: conic-gradient(from var(--gl), rgba(255, 255, 255, .2) 0deg, rgba(255, 255, 255, .2) 190deg, rgba(150, 232, 238, .5) 250deg, #fff 292deg, rgba(150, 232, 238, .5) 320deg, rgba(255, 255, 255, .2) 360deg);
+  background: conic-gradient(from var(--gl), rgba(255, 255, 255, .2) 0deg 190deg, rgba(150, 232, 238, calc(.2 + .3 * var(--gi))) 250deg, rgba(255, 255, 255, calc(.2 + .8 * var(--gi))) 292deg, rgba(150, 232, 238, calc(.2 + .3 * var(--gi))) 320deg, rgba(255, 255, 255, .2) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: glint 7s linear infinite;
+  animation: glint 2.6s cubic-bezier(.45, 0, .25, 1) .35s 1 both paused;
 }
+.gl-on::before, .gl-on::after { animation-play-state: running; }
 :where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::after {
   inset: -3px; padding: 5px; filter: blur(4px); opacity: .55;       /* the glow */
 }
-/* each kind of box starts its glint at a different point, so they don't all sweep in step */
-:where(.x-time, .chips li:nth-child(2n), .member:nth-child(2n), .info-row .info:nth-child(2))::before, :where(.x-time, .chips li:nth-child(2n), .member:nth-child(2n), .info-row .info:nth-child(2))::after { animation-delay: -2.4s; }
-:where(.seg, .x-mini, .chips li:nth-child(3n), .info-row .info:nth-child(3))::before, :where(.seg, .x-mini, .chips li:nth-child(3n), .info-row .info:nth-child(3))::after { animation-delay: -4.7s; }
-.btn.ghost:hover::before, .menu-btn:hover::before { background: conic-gradient(from var(--gl), rgba(255, 255, 255, .5) 0deg, rgba(255, 255, 255, .5) 190deg, rgba(150, 232, 238, .8) 250deg, #fff 292deg, rgba(150, 232, 238, .8) 320deg, rgba(255, 255, 255, .5) 360deg); }
+/* cards that come into view together sweep one after another */
+:where(.chips li:nth-child(2n), .member:nth-child(2n), .info-row .info:nth-child(2))::before, :where(.chips li:nth-child(2n), .member:nth-child(2n), .info-row .info:nth-child(2))::after { animation-delay: .6s; }
+:where(.chips li:nth-child(3n), .member:nth-child(3n), .info-row .info:nth-child(3))::before, :where(.chips li:nth-child(3n), .member:nth-child(3n), .info-row .info:nth-child(3))::after { animation-delay: .85s; }
+.btn.ghost:hover::before, .menu-btn:hover::before { background: rgba(255, 255, 255, .55); }
 /* phones: the story card spans the screen and has no fill now, so the comparison's picture tag moves up out of its way */
 @media (max-width: 760px) { .cmp:not(.inline) .cmp-tag { bottom: auto; top: 92px; } }
+/* Polarization page only: the three pictures behind the cards are bright, so its cards get a dark fill back (the glass line stays)
+   and their small print is full white at Regular weight */
+[data-story="polarization"] .info { background: rgba(11, 14, 14, .62) !important; }
+[data-story="polarization"] .info p { color: #fff; font-weight: 400; }
+[data-story="polarization"] .sub { color: #fff; font-weight: 400; }
+/* Synthetic Aperture Radar page only: the card gets a dark fill back (the glass line stays) and sits top right, out of the way of the
+   title; the divider's round handle sits low on the page. On phones the card stays along the bottom, so the handle stops above it. */
+[data-story="sar"] .info.wide { background: rgba(11, 14, 14, .62) !important; }
+[data-story="sar"] .info.wide p { color: #fff; font-weight: 400; }
+[data-story="sar"] .bar::after { top: 82%; }
+@media (min-width: 761px) {
+  [data-story="sar"] .info.wide { left: auto; right: clamp(16px, 2.24vw, 43px); top: clamp(96px, 12vh, 132px); bottom: auto; width: min(560px, 38vw); }
+}
+@media (max-width: 760px) { [data-story="sar"] .bar::after { top: 58%; } }
+/* Polarization page only: a larger title, set a little lower */
+[data-story="polarization"] .title-c { top: clamp(96px, 13vh, 150px); }
+[data-story="polarization"] .h-page { font-size: clamp(44px, 5.8vw, 112px); }
