@@ -76,6 +76,7 @@ function setProgress(p, o) { const el = $('#progress'); el.style.setProperty('--
 const COORDS = [[132.408488, 48.386279], [133.791133, 48.409123], [133.812427, 47.488004], [132.454091, 47.465882]];
 const BOUNDS = [[132.41, 47.49], [133.78, 48.41]], CENTER = [133.10, 47.95];
 const CHANGE_BOUNDS = [132.408488, 47.487456, 133.780075, 48.408777];      // change_tiles/index.json: the 100 km data grid
+const RELIEF = 1.5;                                  // terrain height exaggeration: enough to read the hills, not so much that the photo smears down their sides
 const MODE_LOOK = [{ pm: 0, radar: 0, change: 0 }, { pm: 0.85, radar: 0.95, change: 0 }, { pm: 0.3, radar: 0.35, change: 0.98 }];
 const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
 let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
@@ -110,7 +111,9 @@ function setOp(id, v) { op.set(id, v); if (map?.getLayer(id)) { map.setPaintProp
 // change-map tile layers fetch tiles only while they are on screen or one date away from it: a hidden layer at opacity 0 would
 // still fetch every tile in view, and nine of them at once starve the one you are looking at
 const visNow = new Map();
+const pmOn = () => (op.get('pm') || 0) > 0 || cur.route === 'explore';      // the regional radar layer only fetches tiles when it can be seen (or on Explore, so its views switch at once)
 function tileVis(id) {
+  if (id === 'pm' && map?.getLayer('pm')) { const v = pmOn() ? 'visible' : 'none'; if (visNow.get(id) !== v) { visNow.set(id, v); map.setLayoutProperty(id, 'visibility', v); } return; }
   if (!id.startsWith('change-') || !map?.getLayer(id)) return; const i = dates.indexOf(id.slice(7)); if (i <= 0) return;
   const on = (op.get(id) || 0) > 0 || (look.change > 0 && Math.abs(i - dateIdx) <= 1), v = on ? 'visible' : 'none';
   if (visNow.get(id) !== v) { visNow.set(id, v); map.setLayoutProperty(id, 'visibility', v); }
@@ -197,7 +200,7 @@ async function initMap() {
     ML = await import(MAPLIBRE);
     const startHome = cur.route === 'home' && homeWin === 'hero' && !reduced, p0 = poseFor(cur.route);
     const m = new ML.Map({
-      container: 'map', pixelRatio: Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 2), ...p0, ...(startHome ? { zoom: p0.zoom - 0.7, pitch: 66, bearing: p0.bearing - 14 } : {}), maxPitch: 85, attributionControl: { compact: true },
+      container: 'map', pixelRatio: Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 2), ...p0, ...(startHome ? { zoom: p0.zoom - 0.7, pitch: 66, bearing: p0.bearing - 14 } : {}), maxPitch: 85, maxTileCacheZoomLevels: 8, attributionControl: { compact: true },
       style: {
         version: 8,
         sources: {
@@ -208,8 +211,8 @@ async function initMap() {
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#0b0e0e' } },
           { id: 'sat', type: 'raster', source: 'sat' },
-          { id: 'hill', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#000000', 'hillshade-highlight-color': '#ffffff' } },
-          { id: 'pm', type: 'raster', source: 'pm', paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
+          { id: 'hill', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.14, 'hillshade-shadow-color': 'rgba(0, 0, 0, .55)', 'hillshade-highlight-color': 'rgba(255, 255, 255, .25)', 'hillshade-accent-color': 'rgba(0, 0, 0, 0)' } },      // a light touch: the photo already has its own shading
+          { id: 'pm', type: 'raster', source: 'pm', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
           { id: 'radar-top', type: 'background', paint: { 'background-opacity': 0 } },        // anchors: scan layers are inserted below these
           { id: 'change-top', type: 'background', paint: { 'background-opacity': 0 } },
         ],
@@ -224,13 +227,13 @@ async function initMap() {
         try {
           if (m.getLayer('pm')) m.removeLayer('pm'); if (m.getSource('pm')) m.removeSource('pm');
           m.addSource('pm', { type: 'raster', url: `https://pmtiles.voided.systems/tiles/nisar.json?try=${pmTries}`, tileSize: 512, attribution: 'Radar: NISAR L2 GCOV, NASA/ISRO' });
-          m.addLayer({ id: 'pm', type: 'raster', source: 'pm', paint: { 'raster-opacity': op.get('pm') || 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } }, m.getStyle().layers.find((l) => l.id.startsWith('radar-')).id);      // under every scan picture, as before
+          visNow.set('pm', pmOn() ? 'visible' : 'none'); m.addLayer({ id: 'pm', type: 'raster', source: 'pm', layout: { visibility: visNow.get('pm') }, paint: { 'raster-opacity': op.get('pm') || 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } }, m.getStyle().layers.find((l) => l.id.startsWith('radar-')).id);      // under every scan picture, as before
         } catch (err) { console.warn('map: could not re-add the regional radar layer', err); }
       }, 2000 * ++pmTries);
     });
     await new Promise((res) => m.once('load', res));
-    m.setTerrain({ source: 'dem', exaggeration: 3 });
-    map = m; op.set('pm', 0);
+    m.setTerrain({ source: 'dem', exaggeration: RELIEF });
+    map = m; op.set('pm', 0); visNow.set('pm', 'none'); tileVis('pm');
     setInteractive(cur.route === 'explore'); eventsReady.then(addPins); initProbe();
     if (startHome) { driftT = 0; flyUntil = performance.now() + 4700; m.easeTo({ ...poseFor('home'), duration: 4500, easing: easeOut }); }
     else m.jumpTo(cur.route === 'home' ? winPose() : poseFor(cur.route));
@@ -250,7 +253,7 @@ function drift(now) {
   const s = ctaOn ? 0 : home.scrollTop / innerHeight; if (s > 1.05) return;
   driftT += dt; if (innerWidth < 760 && (driftN = !driftN)) return;      // phones: move the camera on every other frame
   const p = poseFor('home'); ctaK += ((ctaOn ? 1 : 0) - ctaK) * (1 - Math.exp(-dt * 2.2));      // at the closing section the camera tips down a little, to show more ground than sky
-  try { map.jumpTo({ center: p.center, bearing: p.bearing + Math.sin(driftT * 0.085) * 16, zoom: p.zoom + s * 0.5, pitch: p.pitch - s * 9 - ctaK * 9 }); }
+  try { map.jumpTo({ center: p.center, bearing: p.bearing + Math.sin(driftT * 0.085) * 9, zoom: p.zoom + s * 0.5, pitch: p.pitch - s * 9 - ctaK * 9 }); }
   catch (e) { if (!driftOff) console.warn('hero camera drift switched off', e); driftOff = true; flyUntil = Infinity; }      // never let the drift break the page
 }
 let driftOff = false;
@@ -289,7 +292,7 @@ function enter(route, first) {
     else setTimeout(initStage, 300);
   } else { setProgress(0, 0); homeWin = null; inStories = false; body.classList.remove('scrolled', 'win-plains', 'in-stories'); }
   navState();
-  if (map) { if (!first) fly(route === 'home' ? winPose() : poseFor(route), route === 'explore' ? 2600 : 2200); applyLook(lookFor(route), 1200).then(preloadScans); }
+  if (map) { tileVis('pm'); if (!first) fly(route === 'home' ? winPose() : poseFor(route), route === 'explore' ? 2600 : 2200); applyLook(lookFor(route), 1200).then(preloadScans); }
   if (route === 'explore') { renderExplore(); requestAnimationFrame(placeSeg); clearTimeout(tourT); if (cur.tour) tourT = setTimeout(() => { if (cur.route === 'explore' && tourI < 0) setTour(0); }, first ? 3500 : 3000); }      // #/explore/tour: the tour starts once the camera has arrived
   if (route === 'team') pages.team.scrollTop = 0;
   if (route !== 'home') ctaOn = false;
@@ -760,7 +763,7 @@ async function stepPlay() {                         // paced by the picture: ste
 }
 function set3D(on, move = true) {
   is3D = on; const b = $('#x3d'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); if (!map) return;
-  map.setTerrain(on ? { source: 'dem', exaggeration: 3 } : null);
+  map.setTerrain(on ? { source: 'dem', exaggeration: RELIEF } : null);
   if (move) map.easeTo({ pitch: on ? 58 : 0, bearing: on ? 30 : 0, duration: reduced ? 0 : 1200 });
 }
 let scrubAt = 0;
