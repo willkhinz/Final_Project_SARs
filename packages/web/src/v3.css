@@ -678,3 +678,5 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 .pol-scale span:last-child { text-align: right; }
 .info p.pol-scale.rgb { display: flex; gap: 14px; } .pol-scale.rgb span { display: inline-flex; align-items: center; gap: 6px; text-align: left; }
 .pol-scale.rgb b { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
+/* Explore: only the menu button stays at the top; the logo and the page links live in the menu sheet it opens */
+body[data-route="explore"] .nav-bar { display: none !important; }
