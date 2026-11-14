@@ -1,4 +1,4 @@
-name: Deploy to Vercel
+name: Deploy to Firebase
 
 on:
   workflow_dispatch:
@@ -26,15 +26,6 @@ jobs:
       - name: Install dependencies and build
         run: npm ci && npm run build
 
-      - name: Install Vercel CLI
-        run: npm i vercel
-
-      - name: Pull Vercel Environment
-        run: npx vercel pull --yes --environment=production --token=${{ secrets.VERCEL_TOKEN }}
-
-      - name: Build Vercel Project
-        run: npx vercel build --prod --token=${{ secrets.VERCEL_TOKEN }}
-
       - name: Start GitHub Deployment
         id: deployment
         uses: bobheadxi/deployments@v1
@@ -44,10 +35,11 @@ jobs:
           env: production
 
       - name: Deploy
-        id: vercel_deployment
-        run: |
-          URL=$(npx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }} | tail -n1)
-          echo "ENV_URL=$URL" >> $GITHUB_OUTPUT
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: "${{ secrets.FIREBASE_SERVICE_ACCOUNT }}"
+          projectId: your-Firebase-project-ID
+          channelId: live
 
       - name: Update GitHub Deployment Status
         uses: bobheadxi/deployments@v1
@@ -57,5 +49,5 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           status: ${{ job.status }}
           deployment_id: ${{ steps.deployment.outputs.deployment_id }}
-          env_url: ${{ steps.vercel_deployment.outputs.ENV_URL }}
+          env_url: https://sar-world-2026.web.app
           env: production
