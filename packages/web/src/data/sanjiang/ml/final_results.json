@@ -26,5 +26,15 @@
   "pure_blocks": [39, 56],
   "thermal_minus_doy_e1": [-0.0007, -0.0022, 0.0007],
   "june23_max_shift_100plus": 0.007,
-  "e1_headline": { "model": "LightGBM, day of year, full labels", "macro_f1": 0.8578, "ci95": [0.8169, 0.8919], "file": "E1_raw_doy.json" }
+  "e1_headline": { "model": "LightGBM, day of year, full labels", "macro_f1": 0.8578, "ci95": [0.8169, 0.8919], "file": "E1_raw_doy.json" },
+  "segvit": {
+      "what": "C1: contract-compliant SegViT rerun (the only spatial model), rice vs maize/soy, 9 dates, contract folds, same 993,919 out-of-fold evaluation pixels as E1/E2, 5 folds x 3 seeds x 2 arms; label-permutation control passed.",
+      "source": "NASA_Space_Apps_2026 sanjiang-ml/results/c1 (run code c243a8a); E1 comparison rows from commit ba808c7 on branch naman-c1-e1-comparison",
+      "pretrained": 0.8982,
+      "scratch": 0.8967,
+      "pretrain_minus_scratch": [0.0015, -0.003, 0.0059],
+      "minus_e1": [0.0404, 0.023, 0.0578],
+      "shared_sample_px": 3000,
+      "caveat": "Unequal training pools: SegViT trains on every labelled pixel of a fold's training blocks; E1/E2 fit on the shared 3,000 px/class/block sample. Spatial context and more labels are mixed and cannot be separated. No established full-budget pretraining benefit."
+  }
 }
