@@ -130,6 +130,7 @@ function setLimits(on, wait = 0) {                  // wait: until the camera ha
 function syncTab() {                                // pins, hotspot dots and the map itself are reachable by keyboard only on the page that shows them
   $$('.hot').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 2 ? 0 : -1; });
   $$('.smp').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 3 ? 0 : -1; });
+  syncBlocks();                                     // the 10 km test-block layer shows only on Explore's Sample locations view
   const cv = map?.getCanvas(); if (cv) cv.tabIndex = cur.route === 'explore' ? 0 : -1;
 }
 
@@ -547,6 +548,59 @@ function playSeason() {                             // on arrival the chart step
 }
 $('#seasonRange').addEventListener('input', (e) => { clearTimeout(seasonT); renderSeason(+e.target.value); });
 
+// ---------------------------------------------------------------- LANDING: the ML team's final results
+// data/sanjiang/ml/final_results.json is transcribed from the team's unreviewed technical report (analysis revision b012249):
+// the pretrained transformer minus each other model, as a range across the three date encodings, per label budget, and how many
+// of the three 95% block-bootstrap intervals clear zero. The chart draws exactly those numbers; the budget buttons switch columns.
+let RES = null, resB = 0;
+const RES_NOTE = [
+  'At 100 labels per crop the honest size of the gain is the LightGBM and TempCNN rows. The bottom row overstates it: without pretraining, the same transformer is the weakest model at this budget.',
+  'At 1,000 labels per crop the pretrained model beat both LightGBM setups in all 15 fold and seed pairs, with every date encoding.',
+  'At 10,000 labels per crop the advantage has shrunk to a few thousandths.',
+  'With every label, no difference is clearly above zero. All nine models score between 0.856 and 0.859.',
+];
+const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(3);
+function renderRes() {
+  const sv = $('#resChart'); if (!RES || !sv) return; const pd = RES.paired_differences, rows = pd.rows;
+  const W = Math.round(sv.clientWidth) || 700, narrow = W < 560, RH = narrow ? 70 : 50, top = 6, H = top + rows.length * RH + 30;      // narrow: name, value, then the bar, each on its own line
+  const L = narrow ? 8 : Math.min(260, W * 0.26), R = narrow ? 12 : 250, lo = -0.01, hi = 0.06, X = (v) => L + (W - L - R) * (v - lo) / (hi - lo);      // wide: names left, values in their own column right
+  if (!sv.dataset.built) {
+    let g = '';
+    for (let v = -0.01; v <= 0.0601; v += 0.01) g += `<line class="grid${Math.abs(v) < 1e-9 ? ' zero' : ''}" data-v="${v.toFixed(2)}"/><text class="ax" data-v="${v.toFixed(2)}" text-anchor="middle">${v === 0 ? '0' : sgn(v).replace(/0$/, '')}</text>`;
+    rows.forEach((r, i) => { g += `<text class="nm" data-i="${i}">${esc(r.name)}</text><rect class="rng" data-i="${i}" rx="7"/><text class="val" data-i="${i}" text-anchor="end"></text>`; });
+    sv.innerHTML = g; sv.dataset.built = '1';
+  }
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.style.height = `${H}px`;
+  $$('line.grid', sv).forEach((l) => { const x = X(+l.dataset.v).toFixed(1); l.setAttribute('x1', x); l.setAttribute('x2', x); l.setAttribute('y1', top); l.setAttribute('y2', H - 24); });
+  $$('text.ax', sv).forEach((t) => { t.setAttribute('x', X(+t.dataset.v).toFixed(1)); t.setAttribute('y', H - 6); t.style.display = narrow && Math.round(+t.dataset.v * 100) % 2 ? 'none' : ''; });
+  rows.forEach((r, i) => {
+    const [a, b, n] = r.cells[resB], y = top + i * RH, by = narrow ? y + 44 : y + (RH - 16) / 2;
+    const nm = $(`text.nm[data-i="${i}"]`, sv); nm.setAttribute('x', 0); nm.setAttribute('y', narrow ? y + 16 : by + 12);
+    const rc = $(`rect.rng[data-i="${i}"]`, sv), x0 = X(Math.min(a, b)), x1 = X(Math.max(a, b)), w = Math.max(x1 - x0, 6);
+    rc.setAttribute('x', (x0 - (w - (x1 - x0)) / 2).toFixed(1)); rc.setAttribute('width', w.toFixed(1)); rc.setAttribute('y', by); rc.setAttribute('height', 16);
+    rc.classList.toggle('solid', n === 3);
+    const vt = $(`text.val[data-i="${i}"]`, sv); vt.setAttribute('x', narrow ? 0 : W); vt.setAttribute('text-anchor', narrow ? 'start' : 'end'); vt.setAttribute('y', narrow ? y + 34 : by + 12);
+    vt.textContent = `${sgn(a)} to ${sgn(b)} · ${n} of 3 above zero`;
+  });
+  $('#resNote').textContent = RES_NOTE[resB] || '';
+  $$('#resSeg button').forEach((x, k) => { x.classList.toggle('on', k === resB); x.setAttribute('aria-pressed', k === resB); });
+}
+function buildRes() {
+  const pd = RES.paired_differences, lab = ['100 labels', '1,000', '10,000', 'All labels'];
+  $('#resSeg').innerHTML = pd.budgets.map((b, k) => `<button aria-pressed="${k === resB}"${k === resB ? ' class="on"' : ''} aria-label="${b === 'Full' ? 'every label' : b + ' labelled pixels per crop'}">${lab[k] || b}</button>`).join('');
+  $$('#resSeg button').forEach((b, k) => b.addEventListener('click', () => { resB = k; renderRes(); }));
+  const ms = RES.missing_scans, f = RES.full_labels_range;
+  $('#resStats').innerHTML = [
+    [`${f[0].toFixed(3)} to ${f[1].toFixed(3)}`, `Macro-F1 of all ${RES.full_labels_models} models trained with every label. With enough labels, pretraining no longer helps.`],
+    [`${sgn(ms.transformers[1])} to ${sgn(ms.transformers[0])}`, `Change in macro-F1 for the transformers with 2 or 3 of the 9 scans missing. LightGBM, trained on complete seasons only, lost ${Math.abs(ms.lightgbm[1]).toFixed(3)} to ${Math.abs(ms.lightgbm[0]).toFixed(3)}.`],
+    [RES.shuffled_label_control.toFixed(3), 'Every model trained on randomly shuffled labels scored exactly chance, so the scores are not coming from a leak.'],
+  ].map(([n, t]) => `<li class="rv"><b>${n}</b><p>${t}</p></li>`).join('');
+  $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); });
+  renderRes();
+}
+fetch(DATA + 'ml/final_results.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { if (d.is_mock !== false) return; RES = d; buildRes(); })
+  .catch((e) => { console.warn('final results unavailable', e); $('#results')?.setAttribute('hidden', ''); });
+
 // ---------------------------------------------------------------- LEARN THE MAP: the story pages, the pins, drag-to-compare
 const card = $('#pinCard');
 let pinOpen = -1, pinZoomed = -1, pinT = 0, pinZoomT = 0;
@@ -695,7 +749,7 @@ const LEGENDS = [
   [['#3f6a2a', 'crops'], ['#8a7a54', 'bare / harvested'], ['#1c3a24', 'wetland / forest'], ['#7a6242', 'river']],
   [['#5ac040', 'crops and forest (HV strong)'], ['#c8e8a0', 'flooded paddies (HH bright)'], ['#3a2466', 'bare fields'], ['#000', 'open water']],
   CLS.map((c) => [c.c, c.name]),
-  [['#5ad1a0', 'State: consistent'], ['#f5b546', 'State: review'], ['#9aa4b2', 'State: insufficient evidence'], ['transparent', 'Rule-based demonstration']],
+  [['#5ad1a0', 'State: consistent'], ['#f5b546', 'State: review'], ['#9aa4b2', 'State: insufficient evidence'], ['transparent', 'Rule-based demonstration'], ['linear-gradient(90deg, rgba(255, 77, 109, .08), #ff4d6d)', '10 km test block: deeper means the model disagreed more with the 2017 to 2019 map']],
 ];
 $('#xClasses').innerHTML = CLS.map((c) => `<button data-k="${c.k}" aria-pressed="false"><i style="background:${c.c}"></i>${c.name}</button>`).join('');
 $$('#xClasses button').forEach((b) => b.addEventListener('click', () => { xCls = b.dataset.k; renderExplore(); }));
@@ -708,7 +762,7 @@ function tweenKm(to) {
 function renderExplore() {
   const d = dates[dateIdx], n = dates.length - 1, t = $('#xTime'), cardEl = $('#xCard'), first = fmt(dates[0], false);
   t.max = n; t.value = dateIdx; t.style.setProperty('--p', `${(dateIdx / n) * 100}%`);
-  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); syncTab();
+  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); syncTab(); syncBlocks();
   if (mode !== 3) $('#xInsp').replaceChildren();
 
   if (cur.route === 'explore') { const u = `url(${DATA}radar_scans/${d}.webp)`, mi = $('#xMiniImg'); if (mi.dataset.u !== u) { mi.dataset.u = u; mi.style.backgroundImage = u; } }      // not downloaded until Explore is open
@@ -762,7 +816,7 @@ function loadSamples() {
   const get = (f) => fetch(`${DATA}samples/${f}`).then((r) => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
   smpReady = Promise.all([get('index.json'), get('region_manifest.json'), get('metrics/E1.json').catch(() => null)]).then(async ([idx, man, e1]) => {
     SMP.idx = idx.locations || []; SMP.man = man; SMP.e1 = e1; SMP.mock = man.is_mock !== false || (e1 != null && e1.is_mock !== false);
-    renderExplore(); await mapShown; addSampleMarkers(); if (cur.route === 'explore' && mode === 3 && !SMP.sel) fitSamples();
+    renderExplore(); await mapShown; addSampleMarkers(); addBlocks(); if (cur.route === 'explore' && mode === 3 && !SMP.sel) fitSamples();
   }).catch((e) => { SMP.err = String(e.message || e); console.warn('sample locations unavailable', e); renderExplore(); });
   return smpReady;
 }
@@ -784,6 +838,35 @@ function fitSamples(ms = 1800) {                   // frame all six points, clea
   const pad = { top: side ? Math.max(innerHeight < 520 ? 44 : 70, lg.bottom + 30) : Math.min(c.bottom + 24, dk.top - 140), bottom: Math.max(40, innerHeight - dk.top + 24), left: side ? c.right + 40 : 30, right: 50 };
   let cam = null; try { cam = map.cameraForBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: pad, bearing: 0, pitch: 0 }); } catch { /* padding larger than the screen */ }
   fly(cam ? { center: cam.center, zoom: Math.min(cam.zoom, 11), pitch: 0, bearing: 0 } : { ...poseFor('explore'), pitch: 0, bearing: 0 }, ms);
+}
+// The 56 ten-kilometre test blocks, tinted by how often the headline model (E1: LightGBM, full labels, out of fold) disagreed with
+// the 2017 to 2019 map inside each: data/sanjiang/ml/E1_blocks.geojson, baked by scripts/bake_block_agreement.py from E1_raw_doy.json.
+// It shows where the model and the old map part ways, not where the map is wrong: neither is 2026 truth.
+let blocksOn = false;
+function addBlocks() {
+  if (!map || map.getSource('blocks')) return;
+  try {
+    map.addSource('blocks', { type: 'geojson', data: `${DATA}ml/E1_blocks.geojson` });
+    const vis = cur.route === 'explore' && mode === 3 ? 'visible' : 'none';
+    map.addLayer({ id: 'blocks-fill', type: 'fill', source: 'blocks', layout: { visibility: vis }, paint: { 'fill-color': '#ff4d6d', 'fill-opacity': ['interpolate', ['linear'], ['get', 'agree'], 0.45, 0.62, 0.75, 0.42, 0.9, 0.16, 1, 0.02] } });
+    map.addLayer({ id: 'blocks-line', type: 'line', source: 'blocks', layout: { visibility: vis }, paint: { 'line-color': 'rgba(255, 255, 255, .5)', 'line-width': 0.8 } });
+    blocksOn = vis === 'visible';
+    map.on('mousemove', 'blocks-fill', (e) => {
+      if (cur.route !== 'explore' || mode !== 3 || TOUCH || e.originalEvent?.target?.closest?.('.smp')) return; const f = e.features?.[0]?.properties; if (!f) return;
+      const pc = (v) => `${Math.round(v * 100)}%`;
+      $('i', probe).style.background = '#ff4d6d'; $('b', probe).textContent = `${pc(f.agree)} agree with the 2017 to 2019 map`;
+      $('small', probe).textContent = `10 km block ${f.block} · map ${pc(f.rice_ref)} rice, model ${pc(f.rice_model)} rice · ${Number(f.n).toLocaleString('en-US')} test pixels`;
+      const w = probe.offsetWidth || 260, hgt = probe.offsetHeight || 50; let x = e.point.x + 18, y = e.point.y + 18;
+      if (x + w > innerWidth - 12) x = e.point.x - w - 14; if (y + hgt > innerHeight - 12) y = e.point.y - hgt - 14;
+      probe.style.left = `${Math.max(12, x)}px`; probe.style.top = `${Math.max(12, y)}px`; probe.classList.add('on');
+    });
+    map.on('mouseleave', 'blocks-fill', () => { if (mode === 3) probe.classList.remove('on'); });
+  } catch (e) { console.warn('block layer unavailable', e); }
+}
+function syncBlocks() {
+  const on = cur.route === 'explore' && mode === 3; if (!map?.getLayer('blocks-fill') || on === blocksOn) return; blocksOn = on;
+  for (const id of ['blocks-fill', 'blocks-line']) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+  if (!on) probe.classList.remove('on');
 }
 function syncSampleSel() { SMP.els.forEach((b, id) => { const on = id === SMP.sel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
 async function openSample(id, go) {
@@ -830,6 +913,7 @@ function sampleChart(d) {                           // HH and HV over the season
 function renderSamples() {
   const box = $('#xInsp'), mock = SMP.mock ? '<p class="x-mock">Development data: these are mock fixtures, not model results.</p>' : '';
   const agree = '<p class="x-fine">Agreement means agreement with the 2017 to 2019 map, not verified 2026 truth.</p>';
+  const blocksNote = '<p class="x-fine">The tinted squares are the 56 test blocks, 10 km across: the deeper the tint, the more often the model disagreed with the 2017 to 2019 map inside it. Point at one for its figures.</p>';
   if (SMP.err) { $('#xTitle').textContent = 'Sample locations'; $('#xMeta').textContent = ''; $('#xBody').textContent = 'The sample location files could not be loaded, so nothing is shown here.'; box.innerHTML = `<p class="x-fine">${esc(SMP.err)}</p>`; return; }
   if (!SMP.idx) { $('#xTitle').textContent = 'Sample locations'; $('#xMeta').textContent = 'Loading the model results…'; $('#xBody').textContent = ''; box.replaceChildren(); return; }
   const sel = SMP.sel && SMP.idx.find((x) => x.id === SMP.sel);
@@ -838,7 +922,7 @@ function renderSamples() {
     $('#xTitle').textContent = 'Six sample locations'; $('#xMeta').textContent = `Real model output · NISAR scans ${fmt(SMP.man.acquisition_dates[0], false)} to ${fmt(SMP.man.acquisition_dates.at(-1), false)}, 2026`;
     $('#xBody').textContent = 'Each point is one 20 m pixel the model was tested on, picked by a fixed random draw for each kind of result, not by hand. Click a point, or one below, to see its radar season, the model score and what the 2017 to 2019 crop map says.';
     box.innerHTML = `${mock}<div class="x-smp-list">${SMP.idx.map((s, k) => `<button data-id="${esc(s.id)}" data-state="${esc(s.state)}"><b>${k + 1}</b><span>${esc(SMP_CAT[s.fixture] || s.fixture)}</span><small>${esc(SMP_STATE[s.state] || s.state)}</small></button>`).join('')}</div>`
-      + (e1 != null ? `<p class="x-fine">Headline model (${esc(SMP.e1.model_version)}): macro-F1 ${e1.toFixed(3)}${ci ? `, 95% interval ${ci[0].toFixed(3)} to ${ci[1].toFixed(3)}` : ''}, over ${SMP.e1.block_count} test blocks.</p>` : '') + agree;
+      + (e1 != null ? `<p class="x-fine">Headline model (${esc(SMP.e1.model_version)}): macro-F1 ${e1.toFixed(3)}${ci ? `, 95% interval ${ci[0].toFixed(3)} to ${ci[1].toFixed(3)}` : ''}, over ${SMP.e1.block_count} test blocks.</p>` : '') + blocksNote + agree;
     $$('.x-smp-list button', box).forEach((b) => b.addEventListener('click', () => openSample(b.dataset.id, true)));
     return;
   }
@@ -1063,7 +1147,7 @@ addEventListener('keydown', (e) => {
   }
 });
 let rzT = 0;
-addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && pinZoomed < 0) map.jumpTo(plainsPose()); placePins(); }, 160); });
+addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); renderRes(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && pinZoomed < 0) map.jumpTo(plainsPose()); placePins(); }, 160); });
 
 // ---------------------------------------------------------------- team
 $('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span></div>`).join('');

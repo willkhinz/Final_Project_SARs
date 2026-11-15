@@ -1,0 +1,30 @@
+{
+  "source": "Sanjiang NISAR: technical report (unreviewed technical report, NASA Space Apps 2026, Nov 14 2026), team Drive. Numbers from out/FINAL/results.md at analysis revision b012249, thermal encoding table, 3 seeds, 56 blocks; missing-scan table from out/E2/e3_table.json.",
+  "is_mock": false,
+  "analysis_revision": "b012249",
+  "metric": "macro-F1 (mean of rice F1 and maize/soy F1), agreement with the 2017-2019 reference map, 5-fold block cross-validation on 56 blocks",
+  "paired_differences": {
+    "what": "Pretrained transformer minus each baseline, macro-F1. lo/hi: range across the three time encodings. above: how many of the three 95% block-bootstrap intervals (2,000 resamples of the 56 blocks) lie above zero.",
+    "budgets": ["100", "1,000", "10,000", "Full"],
+    "rows": [
+      { "name": "LightGBM, same fitting pixels", "cells": [[0.013, 0.023, 3], [0.010, 0.012, 3], [0.005, 0.006, 1], [0.001, 0.003, 0]] },
+      { "name": "LightGBM, all selected labels", "cells": [[0.007, 0.017, 1], [0.007, 0.009, 3], [0.003, 0.004, 0], [-0.001, 0.001, 0]] },
+      { "name": "TempCNN", "cells": [[0.016, 0.026, 3], [0.009, 0.011, 3], [-0.001, 0.000, 0], [-0.002, 0.000, 0]] },
+      { "name": "Same transformer, no pretraining", "cells": [[0.044, 0.058, 3], [0.036, 0.041, 3], [0.004, 0.006, 3], [-0.001, 0.001, 0]] }
+    ],
+    "notes": [
+      "At 1,000 labels per class the pretrained model wins all 15 fold-seed pairs against both LightGBM protocols in every encoding.",
+      "The transformer trained from scratch is the weakest model at 100 and 1,000 labels per class, trailing LightGBM and TempCNN by about 0.03, so its gap overstates the benefit; the rows against LightGBM and TempCNN are the honest size of it.",
+      "Results at 10 labels per class swing by up to 0.07 between seeds for every model and support no ranking."
+    ]
+  },
+  "full_labels_range": [0.856, 0.859],
+  "full_labels_models": 9,
+  "missing_scans": { "what": "Change in macro-F1 with 2 or 3 of 9 scans missing, full-season models, no retraining", "transformers": [-0.066, -0.009], "lightgbm": [-0.187, -0.071] },
+  "shuffled_label_control": 0.5,
+  "within_block_shuffle": 0.717,
+  "pure_blocks": [39, 56],
+  "thermal_minus_doy_e1": [-0.0007, -0.0022, 0.0007],
+  "june23_max_shift_100plus": 0.007,
+  "e1_headline": { "model": "LightGBM, day of year, full labels", "macro_f1": 0.8578, "ci95": [0.8169, 0.8919], "file": "E1_raw_doy.json" }
+}

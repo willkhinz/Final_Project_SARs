@@ -237,6 +237,25 @@
       </div>
     </div>
 
+    <!-- the ML team's final results (data/sanjiang/ml/final_results.json, from their unreviewed technical report, analysis revision b012249) -->
+    <div class="block" id="results">
+      <div class="wrap">
+        <h2 class="h-xl rv">Teach the season first. Then the crops.</h2>
+        <p class="lead-xl rv">We trained models to tell rice from maize and soy, pixel by pixel, from this one NISAR season, using a 2017 to 2019 crop map as the teacher. With 100 to 1,000 labelled pixels per crop, a transformer that first taught itself what a normal NISAR season looks like, from unlabelled radar, was the best model we tested. With every label, all the models end up level.</p>
+        <div class="res rv">
+          <div class="res-head">
+            <div><h3>How much higher the pretrained model scored</h3><p>Macro-F1 difference against each other model, given the same pixels and the same number of labels per crop.</p></div>
+            <div class="seg plain" id="resSeg" role="group" aria-label="Labelled pixels per crop"></div>
+          </div>
+          <svg id="resChart" role="img" aria-label="Range bars of the macro-F1 difference between the pretrained transformer and each other model"></svg>
+          <p class="res-key"><span><i class="solid"></i>All three 95% intervals above zero</span><span><i></i>Not all above zero</span><span>Each bar spans the three ways of telling the model the date</span></p>
+          <p class="res-note" id="resNote"></p>
+        </div>
+        <ul class="res-stats rv-group" id="resStats"></ul>
+        <p class="fine rv">Macro-F1 is the mean of the F1 scores for rice and for maize or soy: 1.0 matches the 2017 to 2019 map exactly, 0.5 is chance. Every score here is agreement with that map, not verified 2026 truth. One region and one season, with 9 scans: June 23 is left out for a scene-wide offset, and putting it back moves no score at 100 labels or more by more than 0.007. Most 10 km blocks are nearly one crop (39 of 56 are over 90%), and shuffling labels within blocks still scores 0.717, so part of any model's skill is knowing which areas grow rice. Telling the model the season as accumulated heat instead of calendar date made no difference here. Transfer to other regions, California and early-season mapping were not tested. Differences are paired block-bootstrap intervals (2,000 resamples of the 56 blocks, 3 seeds). Source: the team's unreviewed technical report, analysis revision b012249.</p>
+      </div>
+    </div>
+
     <!-- the old site's "Fly it yourself": a way into the live map from the middle of the page -->
     <div class="block" id="fly">
       <div class="wrap">

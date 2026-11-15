@@ -645,3 +645,30 @@ body.x-samples[data-route="explore"] .smp:hover, body.x-samples[data-route="expl
   #xInspChart { height: 110px; } .x-score-row b { font-size: 18px; } .x-facts { font-size: 13px; gap: 5px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .smp { transition: none; } }
+/* ---------------------------------------------------------------- Landing: the ML team's final results (#results)
+   A range bar per model: the pretrained transformer's macro-F1 minus that model's, across the three date encodings, at the
+   label budget picked above it. Filled where all three 95% intervals clear zero, outlined where they do not. */
+.res { margin-top: clamp(30px, 3vw, 56px); padding: clamp(20px, 2.4vw, 44px); border-radius: var(--r); background: rgba(255, 255, 255, .055); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.res-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 24px; margin-bottom: clamp(18px, 1.8vw, 30px); }
+.res-head h3 { font: 700 clamp(20px, 1.5vw, 28px)/1.2 var(--font); letter-spacing: -.01em; }
+.res-head p { margin-top: 6px; font-size: 15px; line-height: 1.45; color: var(--ink2); max-width: 640px; }
+#resChart { display: block; width: 100%; overflow: visible; }
+#resChart .grid { stroke: var(--line); } #resChart .grid.zero { stroke: rgba(255, 255, 255, .55); stroke-width: 1.5; }
+#resChart .ax { font: 500 12px var(--font); fill: var(--ink3); font-variant-numeric: tabular-nums; }
+#resChart .nm { font: 600 15px var(--font); fill: #fff; }
+#resChart .val { font: 500 13px var(--font); fill: var(--ink2); font-variant-numeric: tabular-nums; }
+#resChart :is(.nm, .val) { paint-order: stroke; stroke: #181b1b; stroke-width: 5px; stroke-linejoin: round; }      /* the grid lines pass behind the words */
+#resChart .rng { fill: rgba(150, 232, 238, .08); stroke: #96e8ee; stroke-width: 1.5; transition: x .7s var(--ease), width .7s var(--ease), fill .4s; }
+#resChart .rng.solid { fill: #96e8ee; }
+.res-key { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 14px; font-size: 13px; color: var(--ink3); }
+.res-key span { display: inline-flex; align-items: center; gap: 8px; }
+.res-key i { width: 22px; height: 10px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #96e8ee; } .res-key i.solid { background: #96e8ee; }
+.res-note { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--ink); max-width: 900px; min-height: 3em; }
+.res-stats { margin: clamp(18px, 1.8vw, 30px) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(14px, 1.4vw, 26px); }
+.res-stats li { padding: clamp(20px, 1.8vw, 34px); border-radius: var(--r); background: rgba(255, 255, 255, .055); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.res-stats b { display: block; font: 700 clamp(28px, 2.4vw, 46px)/1.05 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.res-stats p { margin-top: 10px; font-size: 15px; line-height: 1.5; color: var(--ink2); text-wrap: pretty; }
+@media (max-width: 900px) { .res-stats { grid-template-columns: 1fr; } }
+@media (max-width: 560px) { .res-head .seg { width: 100%; overflow-x: auto; } .res-head .seg button { flex: none; } }
+/* Explore legend: the block tint swatch is a gradient */
+.x-legend span i[style*="gradient"] { width: 26px; border-radius: 3px; }
