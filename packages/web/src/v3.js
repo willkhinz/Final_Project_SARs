@@ -235,12 +235,13 @@ async function initMap() {
         sources: {
           sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Imagery: Esri World Imagery' },
           dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Elevation: Mapzen Terrarium' },
+          demHill: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 },      // MapLibre wants the hillshade on its own source, not the 3D terrain's
           pm: { type: 'raster', url: 'https://pmtiles.voided.systems/tiles/nisar.json', tileSize: 512, attribution: 'Radar: NISAR L2 GCOV, NASA/ISRO' },
         },
         layers: [
           { id: 'bg', type: 'background', paint: { 'background-color': '#0b0e0e' } },
           { id: 'sat', type: 'raster', source: 'sat' },
-          { id: 'hill', type: 'hillshade', source: 'dem', paint: { 'hillshade-exaggeration': 0.14, 'hillshade-shadow-color': 'rgba(0, 0, 0, .55)', 'hillshade-highlight-color': 'rgba(255, 255, 255, .25)', 'hillshade-accent-color': 'rgba(0, 0, 0, 0)' } },      // a light touch: the photo already has its own shading
+          { id: 'hill', type: 'hillshade', source: 'demHill', paint: { 'hillshade-exaggeration': 0.14, 'hillshade-shadow-color': 'rgba(0, 0, 0, .55)', 'hillshade-highlight-color': 'rgba(255, 255, 255, .25)', 'hillshade-accent-color': 'rgba(0, 0, 0, 0)' } },      // a light touch: the photo already has its own shading
           { id: 'pm', type: 'raster', source: 'pm', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
           { id: 'radar-top', type: 'background', paint: { 'background-opacity': 0 } },        // anchors: scan layers are inserted below these
           { id: 'change-top', type: 'background', paint: { 'background-opacity': 0 } },
