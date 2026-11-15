@@ -252,14 +252,14 @@ async function initMap() {
           pm: { type: 'raster', url: 'https://pmtiles.voided.systems/tiles/nisar.json', tileSize: 512, attribution: 'Radar: NISAR L2 GCOV, NASA/ISRO' },
         },
         layers: [
-          { id: 'bg', type: 'background', paint: { 'background-color': '#0b0e0e' } },
+          { id: 'bg', type: 'background', paint: { 'background-color': '#1e1e1e' } },
           { id: 'sat', type: 'raster', source: 'sat' },
           { id: 'hill', type: 'hillshade', source: 'demHill', paint: { 'hillshade-exaggeration': 0.14, 'hillshade-shadow-color': 'rgba(0, 0, 0, .55)', 'hillshade-highlight-color': 'rgba(255, 255, 255, .25)', 'hillshade-accent-color': 'rgba(0, 0, 0, 0)' } },      // a light touch: the photo already has its own shading
           { id: 'pm', type: 'raster', source: 'pm', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
           { id: 'radar-top', type: 'background', paint: { 'background-opacity': 0 } },        // anchors: scan layers are inserted below these
           { id: 'change-top', type: 'background', paint: { 'background-opacity': 0 } },
         ],
-        sky: { 'sky-color': '#0b0e0e', 'horizon-color': '#2f7f86', 'fog-color': '#3d5f86', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.75, 'fog-ground-blend': 0.35, 'atmosphere-blend': 1 },       // teal glow at the horizon, blue haze over the far ground, as in the Figma hero
+        sky: { 'sky-color': '#1e1e1e', 'horizon-color': '#7a6650', 'fog-color': '#4f463c', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.75, 'fog-ground-blend': 0.35, 'atmosphere-blend': 1 },       // teal glow at the horizon, blue haze over the far ground, as in the Figma hero
       },
     });
     let pmTries = 0;                                  // the regional radar tiles come from a small server that sometimes drops the first request: try again a few times
