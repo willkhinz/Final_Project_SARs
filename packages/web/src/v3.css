@@ -325,7 +325,7 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .title-c { position: absolute; left: 0; right: 0; top: clamp(74px, 8.15vh, 88px); padding: 0 var(--pad); text-align: center; pointer-events: none !important; }
 .title-c .sub { display: inline-flex; align-items: center; gap: .4em; }
 .pin-i { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 3.6; stroke-linejoin: round; }
-.arrows-i { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 3.6; stroke-linejoin: round; }
+.arrows-i { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 2px; stroke-linejoin: round; }
 .title-l { position: absolute; left: calc(var(--pad) + 10px); top: clamp(74px, 8.15vh, 88px); pointer-events: none !important; }
 .title-l .sub { margin-top: clamp(10px, 1.3vw, 25px); }
 .drag-title p { display: flex; align-items: center; gap: .4em; }
