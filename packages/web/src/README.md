@@ -118,7 +118,8 @@ Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/wo
   - `node packages/web/scripts/qa_release.cjs <url>` drives a real browser (Playwright) on desktop and an iPhone 13 viewport: JSON endpoints are JSON, sampled tiles/scans/images/model decode, results panel wording, all six Sanjiang inspectors (location, chart values against the inspector JSON, dB axis, score wording, optical chips and gaps), Map check layers and wording, California's six examples and an injected missing scan, switching between regions, layout, console and network errors on the site's own host. It must end `N/N checks passed`. (`QA_VERBOSE=1` lists the passes.)
   - `python3 packages/web/scripts/verify_samples.py`, the SHA256SUMS in `data/sanjiang/samples/` and `data/sanjiang/ml_layers/`, `scripts/check_layer_alignment.py`, and `scripts/build_ca_samples.py` (a rebuild from the California zip must be byte-identical to `data/sacramento/`).
 - **Previous working release (the rollback target for the 2026-11-15 wording release):** commit `0486567` (Eddy's merge, deploy run #55), which followed `00000ce` (run #54). The release that follows it is recorded below.
-- **Rollback, fastest first (the console steps were not exercised from the build environment):**
+- **Deploy fails with HTTP 429 "exceeded the Hosting storage quota":** each release is about 150 MB and Hosting stores every retained release, so the free-tier cap (10 GB) fills after about 65 releases (it did on 2026-11-15: 77 versions, 10,673 MB). Fix: GitHub Actions, "Prune old Firebase Hosting releases", Run workflow. Run it once with `delete` = false (it lists per-site storage and what it would delete), then with `delete` = true. It never deletes a version any channel is serving, or the newest `keep` (default 5, minimum 3). Then re-run the failed deploy. Better long term: set the number of releases to keep per channel in the Firebase console (https://firebase.google.com/docs/hosting/manage-releases#release-storage-settings), or use the Blaze plan.
+- **Rollback, fastest first (the console steps were not exercised from the build environment; step 1 only works while that release's version still exists, hence the 5 newest are kept):**
   1. GitHub: Actions, "Deploy to Firebase Hosting", open the run for the previous release commit (above), "Re-run all jobs". It rebuilds that commit and publishes it to live in about a minute.
   2. Firebase console: Hosting, site `sar-world-2026`, release history, "Rollback" on the previous release.
   3. Make it stick in git: on a branch, `git revert -m 1 <release merge commit>`, open a PR to `main`, merge. Until then any push to `main` redeploys `main` as it is.
@@ -127,7 +128,7 @@ Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/wo
 
 | Release commit | What | Previous release |
 | --- | --- | --- |
-| _filled in after the deploy below_ | Shuffled-label wording (balanced accuracy), "0.5 is chance" removed, Map check provenance wording, release QA script | `0486567` |
+| `aa59380` (PR #9 merge), live 2026-11-15 15:06 PT | Shuffled-label wording (balanced accuracy), "0.5 is chance" removed, Map check provenance wording, Map check/California panel legibility, release QA script. First deploy attempts (run #56, attempts 1 and 2) failed with the Hosting storage 429 below; attempt 3 succeeded after the old versions were pruned. | `0486567` |
 
 ## Needs the team's input
 
