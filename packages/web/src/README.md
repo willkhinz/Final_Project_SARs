@@ -15,7 +15,7 @@ The page's scripts refer to their shared files as `../data/` and `../vendor/` (t
 | `index.html` | All the markup: the landing page, Explore, Our Team, the menu sheet, the loading screen. |
 | `v3.css` | All the styles. The colours, type and card style come from the Figma file. |
 | `v3.js` | The live map, the page router and transitions, the story pages and pins, Explore, the charts. |
-| `stage3d.js` | The three.js satellite and four-layer scene on the landing page. It is ported from site-b's `stage.js` and loads its textures from `img/` and the model from `models/`. Its HH and HV layers show the real channels: the Polarization page's `pol_hh_red.webp` and `pol_hv_green.webp`, which cover the same 100 km window. |
+| `stage3d.js` | The three.js satellite and four-layer scene on the landing page. It is ported from site-b's `stage.js` and loads its textures from `img/` and the model from `models/`. Its HH and HV layers show the real channels: the Polarization page's `pol_hh_red.webp` and `pol_hv_green.webp`, which cover the same 100 km window. When the four layers close again ("Four layers. One map."), the sheet shows `pol_both.webp`, the HH and HV composite, shaded by the terrain. |
 | `img/` | Pictures: the hero still, the HH, HV and combined polarization views, the aligned radar crop, and the pictures first made for site-b (the gallery's three views, the June vs October comparison, the camera view, the satellite scene's textures and its poster), and `og.jpg`, the 1200 × 630 picture shown when a link to the site is shared. |
 | `models/nisar.glb` | The NISAR satellite model for the satellite scene. |
 
