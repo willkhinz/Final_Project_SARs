@@ -1,6 +1,7 @@
 // The pinned 3D scene of the landing page. One canvas, scrubbed by scroll:
 //   1. NISAR flies over the real radar swath (the whole baked scene, level-2 tiles baked by scripts/bake_site_images.py);
-//      ahead of the beam the ground is a cloudy optical view, behind it the radar image is painted in.
+//      ahead of the beam the ground is a cloudy optical view, behind it the radar image is painted in: the HH and HV
+//      composite (red = HH, green = HV, blue = HH - HV), the Polarization page's pol_both.webp.
 //   2. Close-up of the spacecraft.
 //   3. The swath lifts apart into its four data layers (Sentinel-2 colour, HH, HV, Copernicus terrain), then closes again into one
 //      map: the HH and HV composite, shaded by the terrain.
@@ -34,7 +35,7 @@ const FRAG = /* glsl */`
   precision highp float;
   uniform sampler2D tRadar, tColor, tRelief, tHH, tHV, tBoth;
   uniform int uMode;
-  uniform float uBright, uAlpha, uSweep, uFront, uTime, uRelief, uRim, uCombo;
+  uniform float uBright, uAlpha, uSweep, uFront, uTime, uRelief, uRim;
   uniform vec3 uLight; uniform vec2 uAx;
   varying vec2 vUv; varying vec3 vW;
   float hash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
@@ -53,8 +54,6 @@ const FRAG = /* glsl */`
     vec2 nxy = rl.gb * 2.0 - 1.0;
     vec3 n = normalize(vec3(nxy.x, sqrt(max(1.0 - dot(nxy, nxy), 0.02)), nxy.y));
     float hill = clamp(1.0 + (dot(n, uLight) / uLight.y - 1.0) * uRelief, 0.2, 2.0);
-    float hh = rd.r * 25.0 - 25.0, hv = rd.g * 25.0 - 30.0;
-    float vhh = smoothstep(-10.5, -3.0, hh), vhv = smoothstep(-14.5, -8.6, hv);
     vec3 optical = texture2D(tColor, vUv).rgb, col;
     if (uMode == 0) col = optical * 1.15 * mix(1.0, hill, 0.55);
     // the HH and HV layers are the real channels, each on its own: the Polarization page's pictures (the August 10 scan, same 100 km
@@ -63,12 +62,9 @@ const FRAG = /* glsl */`
     else if (uMode == 2) col = texture2D(tHV, vUv).rgb * mix(1.0, hill, 0.35);
     else if (uMode == 3) col = ramp(rl.r) * hill;
     else {
-      // hero: a two-channel radar composite (warm where HH leads: flooded forest; cool where HV leads), relief-shaded
-      float lum = pow(mix(vhh, vhv, 0.5), 1.7);
-      vec3 radar = lum * mix(vec3(0.74, 0.90, 1.0), vec3(0.72, 0.62, 1.0), smoothstep(-0.06, 0.2, vhh - vhv)) * mix(1.0, hill, 0.7) * 1.08;
-      // once the four layers have closed again ("Four layers. One map."), the sheet shows HH and HV together: the Polarization page's
-      // composite (red = HH, green = HV, blue = HH - HV), shaded by the terrain
-      if (uCombo > 0.0) radar = mix(radar, texture2D(tBoth, vUv).rgb * mix(1.0, hill, 0.55) * 1.1, uCombo);
+      // hero: behind the beam, and again once the four layers close ("Four layers. One map."), the sheet shows HH and HV together:
+      // the Polarization page's composite (red = HH, green = HV, blue = HH - HV), shaded by the terrain
+      vec3 radar = texture2D(tBoth, vUv).rgb * mix(1.0, hill, 0.55) * 1.1;
       float s = dot(vW.xz, uAx), behind = 1.0 - smoothstep(uSweep - 0.06, uSweep + 0.06, s);
       float cl = smoothstep(0.36, 0.7, fbm(vW.xz * 0.42 + vec2(uTime * 0.02, uTime * 0.007)));
       vec3 opt = mix(optical * 0.55, vec3(0.78, 0.81, 0.86) * (0.62 + 0.5 * fbm(vW.xz * 1.5 + 3.0 - uTime * 0.02)), cl * 0.95) * 0.82;
@@ -203,7 +199,7 @@ export function createStage(canvas, { reduced = false, onFrame = () => {}, onPas
   const sheet = (mode, disp, relief) => {
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide,
-      uniforms: { ...tex, uMode: { value: mode }, uDisp: { value: disp }, uRelief: { value: relief }, uBright: { value: 1 }, uAlpha: { value: 1 }, uSweep: { value: -99 }, uFront: { value: 1 }, uTime: { value: 0 }, uRim: { value: 0.55 }, uCombo: { value: 0 }, uLight: { value: LIGHT }, uAx: { value: AX } },
+      uniforms: { ...tex, uMode: { value: mode }, uDisp: { value: disp }, uRelief: { value: relief }, uBright: { value: 1 }, uAlpha: { value: 1 }, uSweep: { value: -99 }, uFront: { value: 1 }, uTime: { value: 0 }, uRim: { value: 0.55 }, uLight: { value: LIGHT }, uAx: { value: AX } },
     }));
     m.frustumCulled = false; world.add(m); return m;
   };
@@ -283,7 +279,6 @@ export function createStage(canvas, { reduced = false, onFrame = () => {}, onPas
     hero.visible = e < 0.999; hero.material.uniforms.uAlpha.value = 1 - smooth(0.02, 0.2, e);
     hero.material.uniforms.uSweep.value = lerp(sLoop, 30, park); hero.material.uniforms.uFront.value = (1 - park) * beam.material.uniforms.uAlpha.value;
     hero.material.uniforms.uTime.value = time; hero.material.uniforms.uRim.value = 0.55 * (1 - e);
-    hero.material.uniforms.uCombo.value = smooth(0.6, 0.85, p);          // switched while the hero sheet is hidden behind the open stack
     layers.forEach((l, i) => {
       const act = acts[LAYERS - 1 - i];                         // beat 0 = colour = top sheet
       l.visible = e > 0.001; l.position.y = i * GAP * e + i * 0.004 + act * 0.12;
