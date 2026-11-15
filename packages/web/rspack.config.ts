@@ -65,9 +65,6 @@ export default {
 		}),
 		new rspack.CopyRspackPlugin({
 			patterns: [
-				{ from: "src/data", to: "../../dist/public/data" },
-        { from: "src/img", to: "../../dist/public/img" },
-        { from: "src/models", to: "../../dist/public/models" },
         {
           from: '../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
           to: '../../dist/public/maplibre-gl-worker.mjs',
@@ -76,6 +73,11 @@ export default {
           from: '../../node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs',
           to: '../../dist/public/maplibre-gl-shared.mjs',
         },
+				// URL contract: the page fetches /data/..., /img/..., /models/... (v3.js DATA/DATA_CA, stage3d.js IMG/MODELS, index.html).
+				// `to` is relative to output.path (dist/public); scripts/check_dist.mjs fails the build if the layout drifts.
+				{ from: "src/data", to: "data" },
+				{ from: "src/img", to: "img" },
+				{ from: "src/models", to: "models" }
 			],
 		})
   ],

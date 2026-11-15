@@ -1,0 +1,420 @@
+{
+ "region_id": "sacramento",
+ "is_mock": false,
+ "region": "Sacramento Valley, California (Colusa/Glenn rice belt)",
+ "radar": {
+  "source": "NASA/ISRO NISAR L2 GCOV (provisional) via ASF DAAC",
+  "track": 34,
+  "frame": 22,
+  "direction": "ascending",
+  "dates": [
+   "2026-06-04",
+   "2026-06-16",
+   "2026-06-28",
+   "2026-07-10",
+   "2026-07-22",
+   "2026-08-15",
+   "2026-08-27",
+   "2026-09-08",
+   "2026-09-20",
+   "2026-10-02",
+   "2026-10-14",
+   "2026-10-26"
+  ],
+  "units": "gamma0 dB (Sanjiang preprocessing)",
+  "per_date": [
+   {
+    "date": "2026-06-04",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_022_034_A_022_4005_DHDH_A_20260604T131008_20260604T131043_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "e8e0cfb429f65c6201f3b85da67f6aaaf06b5b4be632e81357714647233f5e52"
+   },
+   {
+    "date": "2026-06-16",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_023_034_A_022_4005_DHDH_A_20260616T131007_20260616T131042_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "a26877b2b16c4dec3cb2edeb4c09a458124fac1d391693c59b941bd956f19f81"
+   },
+   {
+    "date": "2026-06-28",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_024_034_A_022_4005_DHDH_A_20260628T131007_20260628T131042_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "db2b8c1117ceba7981bcee282f3ca09975616542fa5a4e4f5945079b617a5ca9"
+   },
+   {
+    "date": "2026-07-10",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_025_034_A_022_4005_DHDH_A_20260710T131006_20260710T131041_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "70b54fd6c1a2e8c59ac4edb74296ab2d97c2e8c9dab70d0687b2eca7cef7e4c8"
+   },
+   {
+    "date": "2026-07-22",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_026_034_A_022_4005_DHDH_A_20260722T131005_20260722T131040_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "ed4912a2da10a65c97dc0f63f969e42c109a6dcf48dd6ade183bf67d96072ce4"
+   },
+   {
+    "date": "2026-08-15",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_028_034_A_022_4005_DHDH_A_20260815T131004_20260815T131039_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "fa06b328614e713a1a0925571d19cbf2c15d45a1c7bb90f7b9c763bfff9e84da"
+   },
+   {
+    "date": "2026-08-27",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_029_034_A_022_4005_DHDH_A_20260827T131004_20260827T131039_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "3fcf518ed997a2d3d7617ae3f2b60051ba63b7a6bd3bfc79decea9f3664f5a22"
+   },
+   {
+    "date": "2026-09-08",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_030_034_A_022_4005_DHDH_A_20260908T131004_20260908T131039_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "be4c6cee80f662f16cfed1676aa5e8da39190e542f3a34a4dd162580e8a25414"
+   },
+   {
+    "date": "2026-09-20",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_031_034_A_022_4005_DHDH_A_20260920T131004_20260920T131039_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "2bde1e91f3484ba9efc35837d508dac0ed1eb175c667d33349ca516ed1899ba6"
+   },
+   {
+    "date": "2026-10-02",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_032_034_A_022_4005_DHDH_A_20261002T131004_20261002T131039_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "277e2625842d62f74a6501bf2a9ff375f8bed38c5e39a153fea0666c0bd313a3"
+   },
+   {
+    "date": "2026-10-14",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_033_034_A_022_4005_DHDH_A_20261014T131004_20261014T131039_P05023_N_F_J_001",
+    "crid": "P05023",
+    "productVersion": "1.0.11",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "9246319037acf5bfb8fce7ecb726bcedbe615b3d51222cf52793ced97111cb66"
+   },
+   {
+    "date": "2026-10-26",
+    "status": "extracted",
+    "granule": "NISAR_L2_PR_GCOV_034_034_A_022_4005_DHDH_A_20261026T131004_20261026T131039_P05036_N_F_J_001",
+    "crid": "P05036",
+    "productVersion": "1.0.20",
+    "source_spacing": 10.0,
+    "aggregation_factor": 2,
+    "valid_fraction": 1.0,
+    "preprocessing": "Sanjiang rule: gamma0 -> dB, clip [-40, 10], valid = finite & >0 & mask 1..254 & exception 0 & looks > 0; 2x2 linear mean to 20 m",
+    "sha256": "68da215495588ccd114ab1e33f25f175445119198a5d53c624f853e8485e84a9"
+   }
+  ],
+  "not_extracted_dates": [],
+  "catalogue": {
+   "query": {
+    "centre": [
+     -121.92,
+     39.5
+    ],
+    "start": "2026-06-01T00:00:00Z",
+    "end": "2026-11-01T00:00:00Z"
+   },
+   "queried_utc": "2026-11-15T19:35:35.285518",
+   "gcov_granules_over_point": 39,
+   "this_track_frame": 12,
+   "selected_dates": 12,
+   "superseded_versions": [],
+   "note": "Only dates published in the ASF catalogue at query time are counted. Unpublished or failed acquisitions are not visible here."
+  },
+  "quality_codes": {
+   "ok": "valid under the Sanjiang rule",
+   "no_data": "outside the granule footprint",
+   "masked": "GCOV mask outside 1..254",
+   "input_exception": "inputDataExceptionMask set",
+   "no_looks_or_nonpositive": "numberOfLooks missing or power not positive",
+   "scan_not_extracted": "granule is in the catalogue but its extraction did not finish"
+  },
+  "series_note": "June to October 2026 NISAR series. California rice is planted around late April to May, so this is not the full crop season."
+ },
+ "reference": {
+  "source": "USDA NASS Cropland Data Layer 2025",
+  "meaning": "historical reference map, not 2026 truth"
+ },
+ "code_revision": "09add54fe1d5d6d623473f4a802dd97c3ee61f96",
+ "grid": {
+  "epsg": 32610,
+  "spacing": 20.0,
+  "x0": 574860.0,
+  "y0": 4390820.0,
+  "width": 1800,
+  "height": 1800,
+  "centre_lonlat": [
+   -121.92,
+   39.5
+  ],
+  "source_spacing": 10.0
+ },
+ "sampling": {
+  "_note": "Declared before any California radar was extracted or any frozen model was scored. Do not edit after running `ca.py infer`; changes need a new file and a stated reason.",
+  "series": "June to October 2026 NISAR series (track 34, frame 22, ascending). California rice is planted around late April to May, so this is not the full crop season.",
+  "reference": "USDA NASS Cropland Data Layer 2025 (historical reference, not 2026 truth)",
+  "classes": {
+   "rice": 3,
+   "primary_negative": [
+    1,
+    5,
+    6,
+    54
+   ],
+   "primary_negative_names": [
+    "Corn",
+    "Soybeans",
+    "Sunflower",
+    "Tomatoes"
+   ],
+   "why_primary": "Sanjiang models separate rice from maize and soybean. California has little soybean, so the primary negatives are the summer annual field crops that are in season over the same window. Corn alone is reported in the per-class table."
+  },
+  "sample_per_class": {
+   "3": 3000,
+   "1": 1000,
+   "5": 500,
+   "6": 1000,
+   "54": 1000,
+   "36": 500,
+   "61": 500,
+   "75": 300,
+   "76": 300,
+   "176": 300,
+   "195": 500,
+   "111": 200
+  },
+  "seed": 0,
+  "block_px": 100,
+  "max_per_class_per_block": 50,
+  "min_valid_fraction": 0.75,
+  "min_dates": 6,
+  "scan_windows": {
+   "calendar_matched": [
+    "2026-06-29",
+    "2026-10-27"
+   ],
+   "all_june_october": [
+    "2026-06-01",
+    "2026-10-31"
+   ]
+  },
+  "scan_window_note": "calendar_matched is the Sanjiang primary span (2026-07-05 to 2026-10-21) widened by half a 12-day revisit on each side. It is the primary window.",
+  "encodings": [
+   "doy",
+   "days_since_anchor",
+   "thermal"
+  ],
+  "inits": [
+   "pretrained",
+   "scratch"
+  ],
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "checkpoints": "E2/<encoding>/<init>/bfull_s<seed>_f<fold>.pt, folds 0 to 4, scores averaged over the 5 fold models, macro-F1 averaged over seeds",
+  "standardisation": "each checkpoint's own Sanjiang stats; no refitting on California",
+  "threshold": 0.5,
+  "bootstrap": {
+   "n": 2000,
+   "seed": 0,
+   "unit": "2 km block"
+  },
+  "comparisons": {
+   "thermal_minus_doy_pretrained": [
+    "thermal/pretrained",
+    "doy/pretrained"
+   ],
+   "thermal_minus_doy_scratch": [
+    "thermal/scratch",
+    "doy/scratch"
+   ],
+   "pretrained_minus_scratch_doy": [
+    "doy/pretrained",
+    "doy/scratch"
+   ],
+   "pretrained_minus_scratch_days_since_anchor": [
+    "days_since_anchor/pretrained",
+    "days_since_anchor/scratch"
+   ],
+   "pretrained_minus_scratch_thermal": [
+    "thermal/pretrained",
+    "thermal/scratch"
+   ]
+  },
+  "interpretation_limits": [
+   "This is a zero-shot check of frozen Sanjiang models on a different region, sensor geometry and year of labels. It is not a California accuracy claim.",
+   "A model accepting a sequence of a different length or span does not show that it transfers.",
+   "LightGBM is not run here. Its fixed 12-node grid needs a matched span, so absence of a LightGBM row says nothing about whether it transfers.",
+   "CDL 2025 can disagree with what was planted in 2026."
+  ],
+  "acceptance": {
+   "min_window_scans": 6,
+   "min_point_scans": 6,
+   "nonfinite_scores": "any non-finite score on an accepted point stops the run; no metrics are reported",
+   "note": "Points with fewer valid scans than min_point_scans in a window are excluded from that window's metrics and counted per CDL class."
+  },
+  "adaptation": {
+   "_note": "Declared before any California radar was extracted. NEW TRAINING on California only; Sanjiang checkpoints are read, never written.",
+   "question": "With few California labels, does starting from Sanjiang (self-supervised or supervised) beat training from scratch and LightGBM?",
+   "rice": 3,
+   "negatives": [
+    1,
+    5,
+    6,
+    54
+   ],
+   "task": "rice vs summer field crops (corn, soybeans, sunflower, tomatoes), CDL 2025 labels",
+   "per_class": {
+    "3": 15000,
+    "1": 4000,
+    "5": 4000,
+    "6": 4000,
+    "54": 4000
+   },
+   "seed": 1,
+   "max_per_class_per_2km_block": 150,
+   "min_valid_fraction": 0.75,
+   "min_scans": 6,
+   "scans": "all extracted June to October 2026 scans",
+   "fold_block_px": 300,
+   "fold_seed": 0,
+   "folds": "5 spatial folds of 6 km blocks; every pixel is evaluated once, by models that never saw its block",
+   "budgets": [
+    10,
+    50,
+    200,
+    1000,
+    "full"
+   ],
+   "seeds": [
+    0,
+    1,
+    2
+   ],
+   "encodings": [
+    "doy",
+    "days_since_anchor",
+    "thermal"
+   ],
+   "e2": {
+    "d": 96,
+    "layers": 3,
+    "heads": 4,
+    "lr": 0.0003,
+    "batch": 1024,
+    "epochs": 40,
+    "patience": 6,
+    "early_stopping": "20% of training blocks held out, as in Sanjiang E2"
+   },
+   "lgbm": "E1 raw_doy features and repo params, 300 rounds, trained on all selected pixels (no early-stopping holdout)",
+   "inits": {
+    "sj_pretrained": "E2/<enc>/pretrain/f0.pt",
+    "sj_supervised": "E2/<enc>/pretrained/bfull_s0_f0.pt"
+   },
+   "contrasts": [
+    [
+     "sj_pretrained",
+     "scratch"
+    ],
+    [
+     "sj_supervised",
+     "scratch"
+    ],
+    [
+     "sj_supervised",
+     "sj_pretrained"
+    ],
+    [
+     "sj_pretrained",
+     "lgbm"
+    ],
+    [
+     "sj_supervised",
+     "lgbm"
+    ],
+    [
+     "scratch",
+     "lgbm"
+    ]
+   ],
+   "bootstrap": {
+    "n": 2000,
+    "seed": 0,
+    "unit": "6 km fold block"
+   },
+   "limits": [
+    "CDL 2025 is a historical reference, not 2026 truth.",
+    "Results are agreement with CDL inside a 36 km window and one year; they say nothing about other regions.",
+    "No multiplicity adjustment across budgets and encodings."
+   ]
+  }
+ },
+ "n_points": 7473,
+ "created_utc": "2026-11-15T20:00:55.762458"
+}
