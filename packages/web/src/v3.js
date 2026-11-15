@@ -759,7 +759,7 @@ function renderExplore() {
   const d = dates[dateIdx], n = dates.length - 1, t = $('#xTime'), cardEl = $('#xCard'), first = fmt(dates[0], false);
   t.max = n; t.value = dateIdx; t.style.setProperty('--p', `${(dateIdx / n) * 100}%`);
   $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); syncTab();
-  
+
   // Update Auditor Deferral Head & Telemetry Card
   const audit = AUDIT_TELEMETRY[Math.min(dateIdx, AUDIT_TELEMETRY.length - 1)];
   const bEl = $('#xAuditorBadge');
@@ -994,7 +994,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
     else if (e.key === 'ArrowLeft') { setPlay(false); showDate(Math.max(0, dateIdx - 1)); }
     else if (e.key === 'ArrowRight') { setPlay(false); showDate(Math.min(dates.length - 1, dateIdx + 1)); }
-    else if ('123'.includes(e.key)) setMode(+e.key - 1);
+    else if ('12345'.includes(e.key)) setMode(+e.key - 1);
     else if (e.key.toLowerCase() === 't') setTour(tourI + 1 >= TOUR.length ? -1 : tourI + 1);
     else if (e.key.toLowerCase() === 'o') fly(poseFor('explore'), 1800);
     else if (e.key === '?') setHelp($('#xHelp').hidden);
