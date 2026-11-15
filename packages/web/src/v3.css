@@ -588,6 +588,8 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 /* Polarization page only: a larger title, set a little lower */
 [data-story="polarization"] .title-c { top: clamp(96px, 13vh, 150px); }
 [data-story="polarization"] .h-page { font-size: clamp(44px, 5.8vw, 112px); }
+/* Explore, Map check and California: the rice score is white where it is low (and California's dots are dense), so the panel, legend, timeline and view buttons get a dark fill back (the glass line stays), as on the Polarization page */
+body:is(.x-mapcheck, .x-ca)[data-route="explore"] :is(.x-card, .x-legend, .x-time, .seg, .x-mini) { background: rgba(11, 14, 14, .66) !important; }      /* California: its dense dots sit behind the panel text */
 /* Explore: the change panel stays clear, except a dark backing just behind its chart so the line reads over the map */
 #xSpark { background: rgba(11, 14, 14, .62); border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
 /* phones: with four views (Satellite, Radar, Change, Sample locations) the view buttons no longer fit across, so that row

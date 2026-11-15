@@ -94,7 +94,7 @@ const MODE_LOOK = [
   { pm: 0, radar: 0, change: 0 },         // California: the satellite photo under the sampled locations (no Sanjiang layers there)
 ];
 const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
-let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
+let map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
 const look = { pm: 0, radar: 0, change: 0 }, shown = { radar: null, change: null };
 let mapShownDone = () => {}; const mapShown = new Promise((r) => { mapShownDone = r; });      // resolves when the map has drawn its first picture, or cannot
 const op = new Map(), fades = new Map(), dateLayers = new Map();
@@ -608,7 +608,7 @@ function buildRes() {
   $('#resStats').innerHTML = [
     [`${f[0].toFixed(3)} to ${f[1].toFixed(3)}`, `Macro-F1 of all ${RES.full_labels_models} per-pixel models trained with every label. At full label budget, the evaluated per-pixel models achieved similar reference-map agreement.`],
     [`${sgn(ms.transformers[1])} to ${sgn(ms.transformers[0])}`, `Change in macro-F1 for the transformers with 2 or 3 of the 9 scans missing. LightGBM, trained on complete seasons only, lost ${Math.abs(ms.lightgbm[1]).toFixed(3)} to ${Math.abs(ms.lightgbm[0]).toFixed(3)}.`],
-    [RES.shuffled_label_control.toFixed(3), 'Every model trained on randomly shuffled labels scored exactly chance, so the scores are not coming from a leak.'],
+    [RES.shuffled_label_control.toFixed(3), 'Models trained on randomly shuffled labels scored 0.5 balanced accuracy, which is chance; these controls did not reveal label-predictive leakage.'],
     ...(sv ? [[sv.pretrained.toFixed(3), `SegViT, the one spatial model (3 seeds), ${sgn(sv.minus_e1[0])} over LightGBM (95% interval ${sgn(sv.minus_e1[1])} to ${sgn(sv.minus_e1[2])}) on the same evaluation pixels. Unequal training pools: it sees spatial neighbourhoods and trains on every labelled pixel of its training blocks, not the shared sample of ${sv.shared_sample_px.toLocaleString('en-US')} pixels per crop per block, so the gain cannot be put down to either. Pretrained minus scratch ${sg4(sv.pretrain_minus_scratch[0])} (${sg4(sv.pretrain_minus_scratch[1])} to ${sg4(sv.pretrain_minus_scratch[2])}): no established full-budget pretraining benefit.`]] : []),
   ].map(([n, t]) => `<li class="rv"><b>${n}</b><p>${t}</p></li>`).join('');
   $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); glintIO?.observe(el); });
@@ -1042,7 +1042,7 @@ function renderMC() {
   if (!MC.man) { $('#xMeta').textContent = 'Loading the layer manifest…'; $('#xBody').textContent = ''; box.replaceChildren(); loadMC(); return; }
   const L = MC.man.layers.find((l) => l.id === MC.layer), cov = L.coverage, sc = MC.man.layers.find((l) => l.id === 'rice_score_2026');
   const cv = (sc.provenance.cross_validation_agreement.match(/[\d.]+(?:, [\d.]+){4}/) || [''])[0];
-  $('#xMeta').textContent = 'Exploratory U-Net, not SegViT, E1 or E2 · out-of-fold model scores, not a deployed model';
+  $('#xMeta').textContent = 'Exploratory U-Net, not SegViT, E1 or E2 · reported out-of-fold model scores, not a deployed model';
   $('#xBody').textContent = 'These two layers come from the exploratory U-Net, not from SegViT, E1 or E2. Everything is agreement or disagreement with the 2017 to 2019 map, not validated 2026 land cover.';
   const tab = (id, name) => `<button data-l="${id}" aria-pressed="${MC.layer === id}"${MC.layer === id ? ' class="on"' : ''}>${name}</button>`;
   const detail = MC.layer === 'review_state_2026'
@@ -1050,7 +1050,7 @@ function renderMC() {
        <p class="x-fine">The 0.2 cut-off is a fixed operating point, not tuned or validated: the flagged share is 2.5% at 0.05, 4.8% at 0.2 and 7.0% at 0.5. Small patches can drop out when zoomed out.</p>`
     : `<p class="x-fine"><b>Rice score, 0 to 100.</b> Higher means the 2026 radar season looks more like rice. Not a calibrated probability and not a probability of being correct. ${(cov.valid_area_km2).toLocaleString('en-US', { maximumFractionDigits: 0 })} km² covered; ${cov.nodata_px} pixels without a full radar season are left blank.</p>`;
   box.innerHTML = `<div class="x-mc-tabs" role="group" aria-label="Map-check layer">${tab('rice_score_2026', 'Rice score')}${tab('review_state_2026', 'Review flags')}</div>${detail}
-    <p class="x-fine">Each pixel's score comes from the fold model that did not train on its 10 km block, or, in the 34 blocks never used in training, the mean of all five. The U-Net used its own folds (they include the contract's frozen test blocks), whole-scene normalisation and all ten scans, so its fold agreement${cv ? ` (macro-F1 ${esc(cv)})` : ''} is exploratory and not comparable to SegViT, E1 or E2.</p>
+    <p class="x-fine">Reported provenance, not independently verified here: each pixel's score comes from the fold model that did not train on its 10 km block, or, in the 34 blocks never used in training, the mean of all five (the code that wrote the scores is not in the repository, and one check the team notes would close the question has not been run). The model is a three-class U-Net (rice, dryland crop, non-crop) on HH and HV for all ten scans including Jun 23, so it is not the rice versus maize or soy study. It used its own folds (they include the contract's frozen test blocks), and whole-scene normalisation, so its fold agreement${cv ? ` (macro-F1 ${esc(cv)})` : ''} is exploratory and not comparable to SegViT, E1 or E2.</p>
     <p class="x-fine">2023 map check: inconclusive. Hand check: 0 of 300 points labelled. Full season, all scans through ${dmy(dates.at(-1))}.</p>`;
   $$('.x-mc-tabs button', box).forEach((b) => b.addEventListener('click', () => { MC.layer = b.dataset.l; syncMC(); renderExplore(); }));
 }
