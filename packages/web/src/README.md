@@ -16,7 +16,7 @@ The page's scripts refer to their shared files as `../data/` and `../vendor/` (t
 | `v3.css` | All the styles. The colours, type and card style come from the Figma file. |
 | `v3.js` | The live map, the page router and transitions, the story pages and pins, Explore, the charts. |
 | `stage3d.js` | The three.js satellite and four-layer scene on the landing page. It is ported from site-b's `stage.js` and loads its textures from `img/` and the model from `models/`. |
-| `img/` | Pictures: the hero still, the HH, HV and combined polarization views, the aligned radar crop, and the pictures first made for site-b (the gallery's three views, the June vs October comparison, the camera view, the satellite scene's textures and its poster). |
+| `img/` | Pictures: the hero still, the HH, HV and combined polarization views, the aligned radar crop, and the pictures first made for site-b (the gallery's three views, the June vs October comparison, the camera view, the satellite scene's textures and its poster), and `og.jpg`, the 1200 × 630 picture shown when a link to the site is shared. |
 | `models/nisar.glb` | The NISAR satellite model for the satellite scene. |
 
 Shared files it reads:
@@ -26,7 +26,7 @@ Shared files it reads:
 
 The change map on the map itself comes from `change_tiles/<date>/<z>/<x>/<y>.webp`: standard map tiles, zoom 5 to 12 (about 26 m a pixel at zoom 12), baked from the full-resolution radar tiles by `scripts/bake_change_tiles.py` with the same change rules as `scripts/bake_site_images.py`. The map fetches only the tiles on screen, so the change map stays sharp close up. The change readout reads the same zoom-12 tiles, so its label names exactly the colour under the pointer. The single 1280 px `change_masks` pictures (80 m a pixel) are used for the first scan and by the teammate map in `sar-world/index.html`. To rebake after the data changes, run `python3 scripts/bake_change_tiles.py` in the NASA_Space_Apps_2026 repository (about 40 seconds, needs the dated scan folders, which git ignores).
 
-The Polarization page's three pictures (`img/pol_hh.webp`, `pol_hv.webp`, `pol_both.webp`) are the NISAR scan of August 10, 2026, baked by `scripts/bake_pol_images.py` in the NASA_Space_Apps_2026 repository the standard way: HH and HV in grey, linear in dB (HH −18 to 0 dB, HV −21 to −8 dB, each starting just below open water), and the usual dual-pol composite with red and blue = HH, green = HV. No tints or curves. The page shows the date and each scale.
+The Polarization page's three pictures (`img/pol_hh_red.webp`, `pol_hv_green.webp`, `pol_both.webp`) are the NISAR scan of August 10, 2026, baked by `scripts/bake_pol_images.py` in the NASA_Space_Apps_2026 repository. Each channel is shown in its composite colour, linear in dB over a stated range: HH from black at −18 dB through red to white at 0 dB, HV from black at −21 dB through green to white at −8 dB. The composite is red = HH, green = HV, blue = the HH/HV ratio (HH − HV, 0 to 15 dB). The cards show each range.
 
 ## Pages
 
@@ -53,9 +53,11 @@ The landing page scrolls through these sections in order:
 
 Explore has five views (Satellite, Radar, Change, Probability, Disagree with Map), a date slider with playback, a guided tour, 3D terrain, a top-down minimap and a full-screen button (key <kbd>F</kbd>; hidden in browsers that can't go full screen, such as Safari on iPhone). In Change view, a small label follows the pointer (or appears for a moment where you tap, on touch screens) and names the change class under it. With the keyboard, focus the map and pan with the arrow keys: a ring marks the map centre, the label names the change there, and screen readers hear it. The label reads the colour of the change-map tiles for the date on screen (about 26 m a pixel), so it describes exactly what the map shows at that spot. The totals in the panel come from `changes.json`. So does the panel's "Biggest jump" line, the largest rise between two scans in a row for the chosen class, which is also shaded on the panel's chart. The pin cards on The Sanjiang Plains page have the same line for their 6 km block, from `events.json`; it stands in for the Figma card's "Highest change in ..." line.
 
-The **Radar Map Auditor** panel and the Probability and Disagree with Map views are placeholders for now: their map layers are drawn in `v3.js` (`makeSyntheticLayer`) and the panel's per-scan figures are written into `AUDIT_TELEMETRY`, not read from the scan data or a model. Replace both with real model output before relying on them.
+On The Sanjiang Plains page, hovering a pin (or focusing it with the keyboard) shows its card. Clicking or tapping the pin zooms the map in around it, keeping the pin where it is on screen, and shows the full-resolution radar or, for a change pin, the change map at the scan where it peaked. A second click, a click elsewhere or <kbd>Esc</kbd> zooms back out. All the pins are plain white.
 
-Once you are on Explore, every scan of the layers on screen loads in the background, nearest date first. A quick drag along the date slider then uses short fades, so the picture keeps up. When you leave Explore, the scans more than two dates from the current one are dropped again.
+The **Radar Map Auditor** panel and the Probability and Disagree with Map views are placeholders for now: their map layers are drawn in `v3.js` (`makeSyntheticLayer`) and the panel's per-scan figures are written into `AUDIT_TELEMETRY`, not read from the scan data or a model. Replace both with real model output before relying on them. On screens under 500 px tall the panel shows only its title and verdict.
+
+Once you are on Explore, every scan of the layers on screen loads in the background, nearest date first. A quick drag along the date slider then uses short fades, so the picture keeps up. When you leave Explore, the scans more than two dates from the current one are dropped again. On Explore only the menu button stays at the top; the menu it opens has every page link. Switching views brings the panel and the legend in with a short rise while the map cross-fades. Hovering a hotspot dot in Change view switches the panel to its change class and the map to the scan where that class peaked; clicking flies there.
 
 There is one map, fixed behind every page. Pages move its camera rather than loading a new one. On the landing page, the hero, The Sanjiang Plains page and the closing section are see-through windows onto it. Everything between them is opaque, and the camera is switched while it is out of sight.
 
@@ -79,7 +81,7 @@ The page loads these at runtime, so it needs a network connection:
 - Google Fonts (League Spartan).
 - Esri World Imagery.
 - Mapzen Terrarium elevation tiles on AWS.
-- The regional radar tiles at `pmtiles.voided.systems`. This server often drops the first request; `v3.js` retries up to three times.
+- The regional radar tiles at `pmtiles.voided.systems`, used only for a pin's close-up on The Sanjiang Plains page (they cover far more ground than the scene, so they stay off elsewhere). This server often drops the first request; `v3.js` retries up to three times.
 
 ## Run it locally
 
@@ -107,4 +109,3 @@ Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/wo
 - **River name.** The river pin says "most likely the Heilong Jiang (Amur)". Please confirm.
 - **Team roster.** `TEAM` in `v3.js` is empty, so Our Team shows credits only. Add `{ name, role }` entries.
 - **Late crop-growth hotspot.** One hotspot (`canopy_gain-1`) shows almost no change until October 21, then 4.9 km² at once. Its card says the cause is not established.
-- **Social preview image.** `og:image` is a relative path. Give it an absolute URL now that the site has a fixed address.
