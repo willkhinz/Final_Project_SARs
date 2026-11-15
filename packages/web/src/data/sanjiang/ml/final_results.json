@@ -22,6 +22,7 @@
   "full_labels_models": 9,
   "missing_scans": { "what": "Change in macro-F1 with 2 or 3 of 9 scans missing, full-season models, no retraining", "transformers": [-0.066, -0.009], "lightgbm": [-0.187, -0.071] },
   "shuffled_label_control": 0.5,
+  "shuffled_label_control_metric": "balanced accuracy (not macro-F1: the control predicts the majority class everywhere, macro-F1 0.405). Source: sanjiang-ml/slurm/gate.py (gate [0.45, 0.55]), CONTRACT.md (E1 4 rows x 3 seeds, E2 encoder, TempCNN, CoV), closeout.py. Value unchanged.",
   "within_block_shuffle": 0.717,
   "pure_blocks": [39, 56],
   "thermal_minus_doy_e1": [-0.0007, -0.0022, 0.0007],
