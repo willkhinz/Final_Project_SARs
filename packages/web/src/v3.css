@@ -299,7 +299,11 @@ kbd { display: inline-block; min-width: 24px; padding: 3px 7px; border-radius: 7
 .story-page:not(.see-through) { will-change: transform; background: #050707; transform: scale(var(--sc, 1)); transform-origin: 50% 30%; border-radius: var(--rt, 0px) var(--rt, 0px) var(--rb, 0px) var(--rb, 0px); box-shadow: 0 -30px 90px rgba(0, 0, 0, .6); }
 .see-through::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 34vh; z-index: 1; background: linear-gradient(180deg, var(--bg), rgba(11, 14, 14, 0)); opacity: var(--fade, 0); pointer-events: none; }      /* a soft top edge while the map window opens */
 .story-shade { position: absolute; inset: 0; z-index: 8; background: var(--bg); opacity: var(--shade, 0); pointer-events: none; }
-.pins { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* The pins (and their card) are fixed to the screen, like the map they mark, so the browser keeps them on their places while the page
+   scrolls. Placed inside the scrolling page, they had to be moved back by script a frame after every scroll step, and jittered. The page
+   clips them (clip-path also clips fixed descendants, overflow does not), so they show only through the page's own window. */
+.see-through { clip-path: inset(0); }
+.pins { position: fixed; inset: 0; z-index: 2; pointer-events: none; }
 .pin-pos { position: absolute; left: -24px; top: -48px; width: 48px; height: 48px; }
 .pin-card { z-index: 4; }
 .story-cue { z-index: 3; }
@@ -335,7 +339,17 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
   .story-page.moving .info { -webkit-backdrop-filter: none; backdrop-filter: none; background-color: rgba(11, 14, 14, .55); }
 }
 @media (min-width: 901px) {       /* as in the Figma frame, each card sits at the left edge of its own panel, and moves with the divider */
-  .info-row { display: block; left: 0; right: 0; height: 0; --w: min(466px, 27vw); --g: 16px; --e: clamp(14px, 1.72vw, 33px); --l2: clamp(calc(var(--e) + var(--w) + var(--g)), calc(var(--x, 33.333%) + var(--e) + 10px), calc(100% - 2 * var(--w) - var(--g) - var(--e))); }
+  /* The cards scale as a whole with the screen. --u is 1vw on a 16:9 screen and follows the height on a wider or shorter one, so the
+     cards grow on a large screen and stay clear of the title on a short one. At 1920 x 1080 they are the Figma sizes: 466 px wide,
+     36 px headings, 20 px text. */
+  .info-row { --u: min(1vw, 1.778vh); }
+  .info-row .info { padding: clamp(14px, calc(1.4 * var(--u)), 36px) clamp(16px, calc(1.56 * var(--u)), 40px) clamp(16px, calc(1.6 * var(--u)), 40px); }
+  .info-row .info h3 { font-size: clamp(18px, calc(1.875 * var(--u)), 46px); margin-bottom: clamp(8px, calc(1.1 * var(--u)), 26px); }
+  .info-row .info p { font-size: clamp(14px, calc(1.04 * var(--u)), 25px); }
+  .info-row .info p.pol-scale { margin-top: clamp(8px, calc(.55 * var(--u)), 14px); font-size: clamp(11px, calc(.625 * var(--u)), 16px); }
+  .info-row .pol-scale i { height: clamp(6px, calc(.42 * var(--u)), 11px); }
+  .info-row .pol-scale.rgb b { width: clamp(10px, calc(.625 * var(--u)), 16px); height: clamp(10px, calc(.625 * var(--u)), 16px); }
+  .info-row { display: block; left: 0; right: 0; height: 0; --w: clamp(232px, calc(24.27 * var(--u)), 720px); --g: 16px; --e: clamp(14px, 1.72vw, 33px); --l2: clamp(calc(var(--e) + var(--w) + var(--g)), calc(var(--x, 33.333%) + var(--e) + 10px), calc(100% - 2 * var(--w) - var(--g) - var(--e))); }
   .info-row .info { position: absolute; bottom: 0; width: var(--w); max-width: none; }
   .info-row .info:nth-child(1) { left: var(--e); } .info-row .info:nth-child(2) { left: var(--l2); }
   .info-row .info:nth-child(3) { left: min(max(calc(var(--y, 66.667%) + var(--e) + 10px), calc(var(--l2) + var(--w) + var(--g))), calc(100% - var(--w) - var(--e))); }
@@ -347,7 +361,7 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .pin::before { content: ""; position: absolute; left: 50%; top: 86%; width: 12px; height: 12px; margin: -6px; border-radius: 50%; box-shadow: 0 0 0 0 rgba(255, 255, 255, .7); animation: ping 2.6s ease-out infinite; animation-delay: calc(var(--i, 0) * .5s); }
 .pin:hover svg, .pin.on svg, .pin:focus-visible svg { transform: scale(1.22); fill: #fff; } .pin:hover svg circle, .pin.on svg circle { stroke: #0b0e0e; }
 @keyframes ping { 70%, 100% { box-shadow: 0 0 0 22px rgba(255, 255, 255, 0); } }
-.pin-card { position: absolute; left: 0; top: 0; width: min(578px, calc(100vw - 32px)); opacity: 0; transform: translateY(14px) scale(.97); transform-origin: 0 0; pointer-events: none !important; transition: opacity .3s var(--ease), transform .45s var(--ease); }
+.pin-card { position: fixed; left: 0; top: 0; width: min(578px, calc(100vw - 32px)); opacity: 0; transform: translateY(14px) scale(.97); transform-origin: 0 0; pointer-events: none !important; transition: opacity .3s var(--ease), transform .45s var(--ease); }
 .pin-card.on { opacity: 1; transform: none; }
 .pin-spark { width: 100%; height: 54px; margin-top: 14px; overflow: visible; } .pin-spark:empty, .pin-spark:empty + .spark-cap { display: none; }
 .pin-spark path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; } .pin-spark .area { stroke: none; opacity: .16; } .pin-spark .peak { opacity: .2; }
@@ -552,7 +566,7 @@ html:not(.can-fs) #xFs, html:not(.can-fs) .fs-only { display: none; }
 .hot { position: relative; display: block; width: 18px; height: 18px; padding: 0; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 3px rgba(255, 255, 255, .9), 0 2px 14px rgba(0, 0, 0, .6); opacity: 0; pointer-events: none; transition: opacity .4s var(--ease), box-shadow .25s var(--ease); cursor: pointer; }      /* no transform here: MapLibre positions the marker with one */
 .hot::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: 0 0 0 0 var(--c); animation: ping2 2.4s ease-out infinite; }
 @keyframes ping2 { 70%, 100% { box-shadow: 0 0 0 18px transparent; } }
-body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } body.x-change[data-route="explore"] .hot:hover { box-shadow: 0 0 0 6px #fff, 0 2px 18px rgba(0, 0, 0, .7); }
+body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } body.x-change[data-route="explore"] .hot:hover, body.x-change[data-route="explore"] .hot.on { box-shadow: 0 0 0 6px #fff, 0 2px 18px rgba(0, 0, 0, .7); }
 @media (prefers-reduced-motion: reduce) { .hot::after { animation: none; } }
 @media (max-width: 760px) {
   body[data-route="explore"] .links { display: none; } body[data-route="explore"] .nav-bar { padding: 0 18px; }

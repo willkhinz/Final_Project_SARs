@@ -31,7 +31,7 @@ const VERT = /* glsl */`
   }`;
 const FRAG = /* glsl */`
   precision highp float;
-  uniform sampler2D tRadar, tColor, tRelief;
+  uniform sampler2D tRadar, tColor, tRelief, tHH, tHV;
   uniform int uMode;
   uniform float uBright, uAlpha, uSweep, uFront, uTime, uRelief, uRim;
   uniform vec3 uLight; uniform vec2 uAx;
@@ -56,8 +56,10 @@ const FRAG = /* glsl */`
     float vhh = smoothstep(-10.5, -3.0, hh), vhv = smoothstep(-14.5, -8.6, hv);
     vec3 optical = texture2D(tColor, vUv).rgb, col;
     if (uMode == 0) col = optical * 1.15 * mix(1.0, hill, 0.55);
-    else if (uMode == 1) col = mix(vec3(0.012, 0.016, 0.024), vec3(0.9, 0.95, 1.0), pow(vhh, 1.8)) * mix(1.0, hill, 0.45);
-    else if (uMode == 2) col = mix(vec3(0.008, 0.02, 0.016), vec3(0.76, 1.0, 0.85), pow(vhv, 1.8)) * mix(1.0, hill, 0.45);
+    // the HH and HV layers are the real channels, each on its own: the Polarization page's pictures (the August 10 scan, same 100 km
+    // window), HH from black at -18 dB through red to white at 0 dB, HV from black at -21 dB through green to white at -8 dB
+    else if (uMode == 1) col = texture2D(tHH, vUv).rgb * mix(1.0, hill, 0.35);
+    else if (uMode == 2) col = texture2D(tHV, vUv).rgb * mix(1.0, hill, 0.35);
     else if (uMode == 3) col = ramp(rl.r) * hill;
     else {
       // hero: a two-channel radar composite (warm where HH leads: flooded forest; cool where HV leads), relief-shaded
@@ -193,7 +195,7 @@ export function createStage(canvas, { reduced = false, onFrame = () => {}, onPas
   // ---- the swath: one hero sheet + four layer sheets, all cut from the same three textures
   const world = new THREE.Group(); scene.add(world);
   const geo = new THREE.PlaneGeometry(W, D, 288, 280).rotateX(-Math.PI / 2);
-  const tex = { tRadar: { value: null }, tColor: { value: null }, tRelief: { value: null } };
+  const tex = { tRadar: { value: null }, tColor: { value: null }, tRelief: { value: null }, tHH: { value: null }, tHV: { value: null } };
   const sheet = (mode, disp, relief) => {
     const m = new THREE.Mesh(geo, new THREE.ShaderMaterial({
       vertexShader: VERT, fragmentShader: FRAG, transparent: true, side: THREE.DoubleSide,
@@ -300,9 +302,9 @@ export function createStage(canvas, { reduced = false, onFrame = () => {}, onPas
   addEventListener('resize', resize); resize();
 
   const model = loadSatelliteModel(renderer).catch((e) => { console.warn('satellite model unavailable, using the stand-in', e); return buildSatellite(); });
-  Promise.all([loadTexture('stage_radar.webp', renderer), loadTexture('stage_color.webp', renderer), loadTexture('stage_relief.webp', renderer), model]).then(([r, c, rl, m]) => {
+  Promise.all([loadTexture('stage_radar.webp', renderer), loadTexture('stage_color.webp', renderer), loadTexture('stage_relief.webp', renderer), loadTexture('pol_hh_red.webp', renderer), loadTexture('pol_hv_green.webp', renderer), model]).then(([r, c, rl, hh, hv, m]) => {
     setSatellite(m);
-    tex.tRadar.value = r; tex.tColor.value = c; tex.tRelief.value = rl; ready = true;
+    tex.tRadar.value = r; tex.tColor.value = c; tex.tRelief.value = rl; tex.tHH.value = hh; tex.tHV.value = hv; ready = true;
     if (reduced) sLoop = S_END;
     onReady(); if (running) { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); }
   });

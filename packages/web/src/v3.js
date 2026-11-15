@@ -114,6 +114,20 @@ function fly(pose, ms = 2300) {
   if (reduced) map.jumpTo(pose); else map.flyTo({ ...pose, duration: ms, essential: true, curve: 1.1 });
 }
 function setInteractive(on) { if (map) HANDLERS.forEach((h) => map[h]?.[on ? 'enable' : 'disable']()); }
+// Explore keeps the camera on the scene: the centre of the view stays over the 100 km data square (a little margin past it), the zoom
+// runs from somewhat wider than the opening view down to close field level (the change tiles are about 26 m a pixel at zoom 12), and the
+// tilt stops short of the horizon. Not maxBounds: that keeps the whole screen inside the box, which on a wide screen would force the zoom
+// in past the opening view. The landing page's camera shots are not held to any of this.
+const X_LIM = { w: CHANGE_BOUNDS[0] - 0.06, s: CHANGE_BOUNDS[1] - 0.04, e: CHANGE_BOUNDS[2] + 0.06, n: CHANGE_BOUNDS[3] + 0.04, maxZoom: 14.5, maxPitch: 72 };
+const xMinZoom = () => poseFor('explore').zoom - 1.2;
+const xConstrain = (c, z) => ({ center: new ML.LngLat(clamp(c.lng, X_LIM.w, X_LIM.e), clamp(c.lat, X_LIM.s, X_LIM.n)), zoom: clamp(z, xMinZoom(), X_LIM.maxZoom) });
+let limT = 0;
+function setLimits(on, wait = 0) {                  // wait: until the camera has flown in from a landing-page shot, which may sit outside the limits
+  clearTimeout(limT); if (!map?.setTransformConstrain) return;
+  if (!on) { map.setTransformConstrain(null); map.setMaxPitch(85); return; }
+  const apply = () => { if (cur.route === 'explore') { map.setTransformConstrain(xConstrain); map.setMaxPitch(X_LIM.maxPitch); } };
+  if (wait) limT = setTimeout(apply, wait); else apply();
+}
 function syncTab() {                                // pins, hotspot dots and the map itself are reachable by keyboard only on the page that shows them
   $$('.hot').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 2 ? 0 : -1; });
   const cv = map?.getCanvas(); if (cv) cv.tabIndex = cur.route === 'explore' ? 0 : -1;
@@ -291,6 +305,7 @@ async function initMap() {
     setInteractive(cur.route === 'explore'); eventsReady.then(addPins); initProbe();
     if (startHome) { driftT = 0; flyUntil = performance.now() + 4700; m.easeTo({ ...poseFor('home'), duration: 4500, easing: easeOut }); }
     else m.jumpTo(cur.route === 'home' ? winPose() : poseFor(cur.route));
+    if (cur.route === 'explore') setLimits(true);
     applyLook(lookFor(cur.route), 1400).then(preloadScans);
     const ready =() => { body.classList.add('map-ready'); mapShownDone(); }; m.once('idle', ready); setTimeout(ready, 2600);
     const attrib = $('#map .maplibregl-ctrl-attrib'); if (attrib && innerWidth < 900) { attrib.classList.remove('maplibregl-compact-show'); attrib.removeAttribute('open'); }      // small screens: credits start folded behind the (i)
@@ -346,14 +361,14 @@ function enter(route, first) {
     else setTimeout(initStage, 300);
   } else { setProgress(0, 0); homeWin = null; inStories = false; body.classList.remove('scrolled', 'win-plains', 'in-stories'); }
   navState();
-  if (map) { tileVis('pm'); if (!first) fly(route === 'home' ? winPose() : poseFor(route), route === 'explore' ? 2600 : 2200); applyLook(lookFor(route), 1200).then(preloadScans); }
+  if (map) { tileVis('pm'); if (!first) fly(route === 'home' ? winPose() : poseFor(route), route === 'explore' ? 2600 : 2200); applyLook(lookFor(route), 1200).then(preloadScans); if (route === 'explore') setLimits(true, first ? 0 : 2900); }
   if (route === 'explore') { renderExplore(); requestAnimationFrame(placeSeg); clearTimeout(tourT); if (cur.tour) tourT = setTimeout(() => { if (cur.route === 'explore' && tourI < 0) setTour(0); }, first ? 3500 : 3000); }      // #/explore/tour: the tour starts once the camera has arrived
   if (route === 'team') pages.team.scrollTop = 0;
   if (route !== 'home') ctaOn = false;
   syncStage();
 }
 function leave(route) {
-  if (route === 'explore') { clearTimeout(tourT); probeAt = null; hideProbe(); preReq++; setTimeout(evict, 2500); setPlay(false); setHelp(false); if (tourI >= 0) setTour(-1); if (!is3D) set3D(true, false); }
+  if (route === 'explore') { setLimits(false); clearTimeout(tourT); probeAt = null; hideProbe(); preReq++; setTimeout(evict, 2500); setPlay(false); setHelp(false); if (tourI >= 0) setTour(-1); if (!is3D) set3D(true, false); }
   if (route === 'home') closePin(true, true);
 }
 async function onRoute() {      // also called directly when a link to the current address is clicked
@@ -379,10 +394,24 @@ document.addEventListener('click', (e) => {          // a link to where the addr
   const a = e.target.closest?.('a[href^="#/"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   if (a.getAttribute('href') === location.hash) { e.preventDefault(); onRoute(); }
 });
+// A story page's pictures are large (1250 px squares, three on the Polarization page) and load lazily and decode off the main thread. A
+// jump by the story dots crosses a whole page in about half a second, so on a slower or memory-pressed device (which also drops the
+// decoded pictures of a page while another covers it) the page arrived blank and its pictures popped in: a flicker, most of all between
+// Synthetic Aperture Radar and Polarization. So the dots get the destination's pictures ready first: one not downloaded yet is fetched and
+// decoded before the scroll starts (waiting a moment at most), and one already in is asked to decode at once, without holding the scroll.
+function warmStory(id) {
+  const pg = id && $(`[data-story="${id}"]`); if (!pg) return Promise.resolve();
+  const waits = [];
+  for (const im of $$('img', pg)) {
+    const loaded = im.complete && im.naturalWidth > 0; im.loading = 'eager';
+    const d = im.decode().catch(() => {}); if (!loaded) waits.push(d);
+  }
+  return waits.length ? Promise.race([Promise.all(waits), wait(450)]) : Promise.resolve();
+}
 async function goStory(id) {                        // within the landing page: to a story page, or (null) to the top
   const top = id ? storyTop(id) : 0;
-  if (reduced || Math.abs(home.scrollTop - top) < home.clientHeight * 3.6) { home.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' }); return; }      // near (say, from one story page to the next): scroll, so the pages visibly slide
-  const cov = $('#cover'); cov.classList.add('on'); sweep(); await wait(300);      // a long way: cover, jump, uncover, while the sweep crosses
+  if (reduced || Math.abs(home.scrollTop - top) < home.clientHeight * 3.6) { await warmStory(id); home.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' }); return; }      // near (say, from one story page to the next): scroll, so the pages visibly slide
+  const cov = $('#cover'); cov.classList.add('on'); sweep(); await Promise.all([wait(300), warmStory(id)]);      // a long way: cover, jump, uncover, while the sweep crosses
   home.scrollTop = top; onHomeScroll(); await wait(80); cov.classList.remove('on');
 }
 
@@ -480,7 +509,7 @@ function syncStage() {
 async function initStage() {
   if (stageTried) return; stageTried = true;
   try {
-    const { createStage } = await import('./stage3d.js?v=1');
+    const { createStage } = await import('./stage3d.js?v=2');
     stage = createStage($('#scene3d'), { reduced, onFrame: paintBeats, onPass: setHud, onReady: () => orbit.classList.add('ready') });
     stage.setProgress(orbitP()); syncStage();
   } catch (e) { console.warn('3D scene unavailable, showing the still image', e); orbit.classList.add('no-webgl'); paintBeats({ p: orbitP() }); }
@@ -496,7 +525,7 @@ function onHomeScroll() {
   ctaNear = y > $('#cta').offsetTop - vh * 1.1;
   if (ins !== inStories) { inStories = ins; body.classList.toggle('in-stories', ins); navState(); }
   if (!stageTried && y > vh * 0.3) initStage();
-  const p = orbitP(); stage?.setProgress(p); if (!stage) paintBeats({ p }); syncStage(); paintStatement(); paintGallery(); paintStories(); placePins(false);
+  const p = orbitP(); stage?.setProgress(p); if (!stage) paintBeats({ p }); syncStage(); paintStatement(); paintGallery(); paintStories();
 }
 home.addEventListener('scroll', () => { if (!homeTick) { homeTick = true; requestAnimationFrame(onHomeScroll); } }, { passive: true });
 document.addEventListener('visibilitychange', syncStage);
@@ -554,7 +583,7 @@ const card = $('#pinCard');
 let pinOpen = -1, pinZoomed = -1, pinT = 0, pinZoomT = 0;
 // Positions come from the scene grid (events.json, EPSG:32653). Figures are from changes.json / events.json.
 const PINS = [
-  { at: [133.2861, 47.8663], bearing: 24, hot: 'water_loss-3', title: 'Rice fields', meta: 'Paddy water → crop · 28.9 km² of this block by Sep 27',
+  { at: [133.2861, 47.8663], bearing: 24, cls: 'water_loss', hot: 'water_loss-3', title: 'Rice fields', meta: 'Paddy water → crop · 28.9 km² of this block by Sep 27',
     body: 'In June these paddies are flooded and the radar reads them as open water. By September 27 rice has grown up through the water on 28.9 km² of this 6 by 6 km block. The HV return climbs with it, and the change map marks the fields violet.' },
   { at: [133.6727, 47.7915], bearing: -32, title: 'Honghe wetland reserve', meta: 'Natural marsh, never drained',
     body: 'A piece of the marsh that covered the plain before it was drained for farming. There is no field grid and there are no straight canals. On the radar it stands out as one dark, unbroken patch among the checkerboard of fields, and it stays that way through the season.' },
@@ -576,20 +605,14 @@ function addPins() {
   const C = [[132.408488, 48.386279], [133.758709, 48.408777], [133.780075, 47.509260], [132.453048, 47.487456]], mix = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t)];
   Object.values(hot).forEach((h) => {
     const cls = CLS.find((c) => c.k === h.cls); if (!cls) return; const u = (h.x + 50000) / 100000, v = (h.z + 50000) / 100000, at = mix(mix(C[0], C[1], u), mix(C[3], C[2], u), v);
-    const b = document.createElement('button'); b.className = 'hot'; b.style.setProperty('--c', cls.c); b.setAttribute('aria-label', `${cls.name}: fly to this hotspot`); b.title = cls.name;
-    b.addEventListener('click', (e) => {
-      e.stopPropagation(); if (tourI >= 0) setTour(-1); setPlay(false); xCls = h.cls; const v2 = h.series.map((s) => s.km2), pk = dates.indexOf(h.series[v2.indexOf(Math.max(...v2))].date);
-      fly({ center: at, zoom: 11.6, pitch: is3D ? 58 : 0, bearing: map.getBearing() + 25 }, 2200); showDate(pk > 0 ? pk : dateIdx);
-    });
-    b.removeAttribute('title');      // the hover label below replaces the browser's tooltip
-    b.addEventListener('pointerenter', (e) => { if (e.pointerType !== 'touch') { hotOver = true; showHot(h, cls, b); } });
-    b.addEventListener('pointerleave', () => { hotOver = false; hideProbe(); });
+    const b = document.createElement('button'); b.className = 'hot'; b.style.setProperty('--c', cls.c); b.setAttribute('aria-label', `${cls.name}: show this hotspot`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); openHot(h, cls, b, at); });
     const wrap = document.createElement('div'); wrap.className = 'hot-wrap'; wrap.append(b);      // MapLibre writes transform and opacity on the marker element itself, so the dot is a child
     new ML.Marker({ element: wrap }).setLngLat(at).addTo(map);
   });
   syncTab();
 }
-function buildPins() {                            // the pins live in the plains page, so they scroll and stack with it; placePins() lays them over the map
+function buildPins() {                            // the pins live in the plains page, so they stack with it and show only through it; placePins() lays them over the map
   PINS.forEach((p, i) => {
     const wrap = document.createElement('div'); wrap.className = 'pin-pos'; p.pos = wrap;
     wrap.innerHTML = `<button class="pin" style="--i:${i}" aria-label="${p.title}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 44s14-12.6 14-24a14 14 0 1 0-28 0c0 11.4 14 24 14 24z"/><circle cx="24" cy="20" r="5"/></svg></button>`;
@@ -607,17 +630,16 @@ function buildPins() {                            // the pins live in the plains
     $('#pins').append(wrap);
   });
 }
-let pinsAt = null;
-function placePins(force = true) {                  // from the scroll handler (force false) only when the page itself has moved
+// The pins and the card are fixed to the screen, as the map is (see v3.css), so they only move when the map does: scrolling the page
+// never needs to touch them.
+function placePins() {
   if (!map || homeWin !== 'plains' || cur.route !== 'home') return;
-  const r = plainsEl.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-  if (!force && r.top === pinsAt) return; pinsAt = r.top;
-  PINS.forEach((p) => { const pt = map.project(p.at); p.pos.style.transform = `translate(${(pt.x - r.left).toFixed(1)}px, ${(pt.y - r.top).toFixed(1)}px)`; });
+  PINS.forEach((p) => { const pt = map.project(p.at); p.pos.style.transform = `translate(${pt.x.toFixed(1)}px, ${pt.y.toFixed(1)}px)`; });
   if (pinOpen >= 0) placeCard();
 }
-function placeCard() {
+function placeCard() {                              // in screen pixels, within the plains page as it stands at the top of the screen
   const p = PINS[pinOpen]; if (!p || !map) return;
-  const r = plainsEl.getBoundingClientRect(), pt = map.project(p.at), x0 = pt.x - r.left, y0 = pt.y - r.top, W = r.width, H = r.height, w = card.offsetWidth, h = card.offsetHeight;
+  const pt = map.project(p.at), x0 = pt.x, y0 = pt.y, W = plainsEl.clientWidth, H = plainsEl.clientHeight, w = card.offsetWidth, h = card.offsetHeight;
   if (W < 700) { card.style.left = `${(W - w) / 2}px`; card.style.top = `${H - h - 20}px`; return; }
   let x = x0 + 36; if (x + w > W - 16) x = x0 - 36 - w;
   card.style.left = `${clamp(x, 16, W - w - 16)}px`; card.style.top = `${clamp(y0 - 70, 96, H - h - 24)}px`;
@@ -827,26 +849,37 @@ function classAt(im, cx, cy) {
 }
 let probeT = 0, probeAt = null, kbdNav = false;
 const aim = $('#xAim'), live = $('#xLive');
-function hideProbe() { probe.classList.remove('on'); aim.classList.remove('on'); }
-// Hovering a hotspot dot shows what clicking it shows, without the flight: the panel switches to its change class and the map to the
-// scan where that class peaked in its 6 km block, and the label beside the dot names the class and the peak instead of the change under it.
-let hotOver = false;
-function showHot(h, cls, b) {
-  const v = h.series.map((x) => x.km2), top = Math.max(...v), pk = dates.indexOf(h.series[v.indexOf(top)].date);
-  if (tourI < 0 && (xCls !== h.cls || (pk > 0 && dateIdx !== pk))) { setPlay(false); xCls = h.cls; showDate(pk > 0 ? pk : dateIdx); }
+// Clicking a hotspot dot opens its card beside the dot: the class and its peak in the dot's 6 km block. The panel switches to that change
+// class, the map to the scan where it peaked, and the camera flies to the dot, with the card following it. A click anywhere else, Esc, or
+// leaving Change view closes the card. While it is open, the readout of the change under the pointer waits.
+let hotSel = null;                                  // { b: the dot, ... } of the open card
+function hideProbe() { probe.classList.remove('on'); aim.classList.remove('on'); if (hotSel) { hotSel.b.classList.remove('on'); hotSel.b.setAttribute('aria-expanded', 'false'); hotSel = null; } }
+const hideReadout = () => { if (!hotSel) hideProbe(); };      // the passing pointer readout only, never an open hotspot card
+function openHot(h, cls, b, at) {
+  hideProbe(); probeAt = null; if (tourI >= 0) setTour(-1); setPlay(false); xCls = h.cls;
+  const v = h.series.map((x) => x.km2), top = Math.max(...v), peak = h.series[v.indexOf(top)].date, pk = dates.indexOf(peak);
+  hotSel = { b }; b.classList.add('on'); b.setAttribute('aria-expanded', 'true');
   $('i', probe).style.background = cls.c; $('b', probe).textContent = `${cls.name} hotspot`;
-  $('small', probe).textContent = `Peak ${top.toFixed(1)} km² on ${fmt(h.series[v.indexOf(top)].date, false)} in this 6 km block`;
-  const r = b.getBoundingClientRect(), w = probe.offsetWidth || 240, hgt = probe.offsetHeight || 50;
-  let x = r.right + 14, y = r.top - 8; if (x + w > innerWidth - 12) x = r.left - w - 14; if (y + hgt > innerHeight - 12) y = innerHeight - hgt - 12;
-  probe.style.left = `${Math.max(12, x)}px`; probe.style.top = `${Math.max(12, y)}px`; probe.classList.add('on');
+  $('small', probe).textContent = `Peak ${top.toFixed(1)} km² on ${fmt(peak, false)} in this 6 km block`;
+  live.textContent = `${cls.name} hotspot: peak ${top.toFixed(1)} square kilometres on ${fmt(peak)}, in this 6 km block.`;
+  probe.classList.add('on'); placeHot();
+  fly({ center: at, zoom: 11.6, pitch: is3D ? 58 : 0, bearing: map.getBearing() + 25 }, 2200); showDate(pk > 0 ? pk : dateIdx);
 }
+function placeHot() {                               // beside the dot; flipped to its other side near an edge
+  if (!hotSel) return; const r = hotSel.b.getBoundingClientRect(), w = probe.offsetWidth || 240, hgt = probe.offsetHeight || 50;
+  let x = r.right + 14, y = r.top - 8; if (x + w > innerWidth - 12) x = r.left - w - 14; if (y + hgt > innerHeight - 12) y = innerHeight - hgt - 12;
+  probe.style.left = `${Math.max(12, x)}px`; probe.style.top = `${Math.max(12, y)}px`;
+}
+document.addEventListener('click', (e) => {         // a click anywhere else closes the card (on the map itself, MapLibre's click below decides, so a drag does not)
+  if (hotSel && !e.target.closest?.('.hot, .maplibregl-canvas')) hideProbe();
+});
 function probeCentre() {                            // keyboard: the map was panned with the arrow keys, so read the change at its centre
-  if (!map || !kbdNav || cur.route !== 'explore' || mode !== 2 || document.activeElement !== map.getCanvas()) return;
+  if (!map || !kbdNav || hotSel || cur.route !== 'explore' || mode !== 2 || document.activeElement !== map.getCanvas()) return;
   const c = map.getContainer(), pt = { x: c.clientWidth / 2, y: c.clientHeight / 2 };
   queueProbe({ point: pt, lngLat: map.unproject([pt.x, pt.y]), kbd: true });
 }
 function runProbe() {
-  probeT = 0; const e = probeAt; if (!e || cur.route !== 'explore' || mode !== 2 || dateIdx === 0 || map.isMoving()) { hideProbe(); return; }
+  probeT = 0; if (hotSel) return; const e = probeAt; if (!e || cur.route !== 'explore' || mode !== 2 || dateIdx === 0 || map.isMoving()) { hideProbe(); return; }
   const d = dates[dateIdx], at = tileAt(e.lngLat.lng, e.lngLat.lat), t = at && probeTile(d, at.tx, at.ty);
   if (t?.loading) { t.loading.then(() => { if (probeAt === e) queueProbe(e); }); return; }
   const k = t ? classAt(t.im, at.px, at.py) : null, c = CLS.find((x) => x.k === k);
@@ -859,14 +892,16 @@ function runProbe() {
 }
 function queueProbe(e) { probeAt = e; if (!probeT) probeT = requestAnimationFrame(runProbe); }
 function initProbe() {
-  map.on('mousemove', (e) => { if (cur.route === 'explore' && mode === 2 && !hotOver) { aim.classList.remove('on'); queueProbe(e); } });
-  map.on('mouseout', () => { probeAt = null; hideProbe(); });
-  map.on('movestart', hideProbe);
+  map.on('mousemove', (e) => { if (cur.route === 'explore' && mode === 2 && !hotSel) { aim.classList.remove('on'); queueProbe(e); } });
+  map.on('mouseout', () => { probeAt = null; hideReadout(); });
+  map.on('movestart', hideReadout);
+  map.on('move', placeHot);                         // an open hotspot card rides along with its dot
   map.on('moveend', probeCentre);
   const cv = map.getCanvas();                       // only keyboard moves get the centre readout, not a drag with the mouse
-  cv.addEventListener('keydown', () => { kbdNav = true; }); cv.addEventListener('pointerdown', () => { kbdNav = false; }); cv.addEventListener('blur', hideProbe);
-  map.on('click', (e) => {                          // touch has no hover: a tap shows it for a moment
-    if (!TOUCH || cur.route !== 'explore' || mode !== 2) return; queueProbe(e); clearTimeout(initProbe.t); initProbe.t = setTimeout(hideProbe, 2600);
+  cv.addEventListener('keydown', () => { kbdNav = true; }); cv.addEventListener('pointerdown', () => { kbdNav = false; }); cv.addEventListener('blur', hideReadout);
+  map.on('click', (e) => {                          // a click on the map closes an open hotspot card; on touch, which has no hover, a tap shows the readout for a moment
+    if (hotSel) { hideProbe(); return; }
+    if (!TOUCH || cur.route !== 'explore' || mode !== 2) return; queueProbe(e); clearTimeout(initProbe.t); initProbe.t = setTimeout(hideReadout, 2600);
   });
 }
 $('#xMiniImg').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); if (tourI >= 0) setTour(-1); fly({ center: llOf((e.clientX - r.left) / r.width / 1.024, (e.clientY - r.top) / r.height / 1.024) }, 1500); });
@@ -935,6 +970,7 @@ let tourI = -1;
 function setTour(i) {
   tourI = i; const on = i >= 0, b = $('#xTourBtn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('#xTour').hidden = !on; $('#xCard').classList.toggle('touring', on);
   if (!on) { renderExplore(); return; }
+  hideProbe();
   const s = TOUR[i]; setPlay(false); if (s.cls) xCls = s.cls; const di = s.date ? dates.indexOf(s.date) : -1;
   mode = s.mode; if (di >= 0) dateIdx = di; else if (mode === 2 && dateIdx === 0) dateIdx = dates.length - 1;
   renderExplore(); placeSeg(); fly(s.pose(), 3000); applyLook(MODE_LOOK[mode], 1200);
@@ -946,7 +982,7 @@ $('#xTourEnd').addEventListener('click', () => { setTour(-1); fly(poseFor('explo
 
 // ---------------------------------------------------------------- keys, resize
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!sheet.hidden) openSheet(false); else if (!$('#xHelp').hidden) setHelp(false); else closePin(true); return; }
+  if (e.key === 'Escape') { if (!sheet.hidden) openSheet(false); else if (!$('#xHelp').hidden) setHelp(false); else if (hotSel) hideProbe(); else closePin(true); return; }
   if (e.target.closest('input, .bar') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (cur.route === 'explore' && !e.target.closest('.maplibregl-canvas')) {
     if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
