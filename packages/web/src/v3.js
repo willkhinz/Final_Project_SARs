@@ -282,7 +282,10 @@ async function initMap() {
         } catch (err) { console.warn('map: could not re-add the regional radar layer', err); }
       }, 2000 * ++pmTries);
     });
-    await new Promise((res) => m.once('load', res));
+    // 'style.load', not 'load': MapLibre fires 'load' only once every source and every tile in view has arrived, so a single stalled
+    // satellite or elevation tile, or a hanging request to the regional radar server, held the whole map back (the canvas stayed hidden
+    // over the still image) for minutes. The style is all this code needs before it can add terrain and layers; tiles fill in as they come.
+    await new Promise((res) => m.once('style.load', res));
     m.setTerrain({ source: 'dem', exaggeration: RELIEF });
     map = m; op.set('pm', 0); visNow.set('pm', 'none'); tileVis('pm');
     setInteractive(cur.route === 'explore'); eventsReady.then(addPins); initProbe();
