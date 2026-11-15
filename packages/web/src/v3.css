@@ -413,109 +413,6 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .x-tour button.go { background: #fff; color: #0b0e0e; }
 .x-card.touring .x-num, .x-card.touring #xSpark, .x-card.touring .x-classes, .x-card.touring .x-peak { display: none; }
 
-/* Radar Map Auditor: Tri-state Deferral Head & Per-Scan Telemetry */
-.x-auditor {
-  background: var(--glass);
-  border-radius: var(--r);
-  box-shadow: var(--card-shadow);
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  padding: 12px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, .6);
-  transition: opacity .3s var(--ease), transform .3s var(--ease);
-}
-.x-auditor-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-.x-auditor-brand {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-.x-auditor-pulse {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #34d399;
-  box-shadow: 0 0 10px #34d399;
-  animation: radar-pulse 2s infinite ease-in-out;
-}
-@keyframes radar-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: .45; transform: scale(1.3); }
-}
-.x-auditor-title {
-  font: 700 13px/1 var(--font);
-  letter-spacing: .06em;
-  text-transform: uppercase;
-  color: #fff;
-}
-.x-auditor-sub {
-  font: 500 12px/1 var(--font);
-  color: var(--ink2);
-  margin-left: 4px;
-}
-.x-auditor-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font: 700 12px/1 var(--font);
-  letter-spacing: .02em;
-  transition: all .25s var(--ease);
-}
-.x-auditor-badge.state-agree {
-  background: rgba(16, 185, 129, 0.22);
-  color: #34d399;
-  border: 1px solid rgba(52, 211, 153, 0.45);
-}
-.x-auditor-badge.state-disagree {
-  background: rgba(239, 68, 68, 0.22);
-  color: #f87171;
-  border: 1px solid rgba(248, 113, 113, 0.45);
-}
-.x-auditor-badge.state-wait {
-  background: rgba(99, 102, 241, 0.22);
-  color: #818cf8;
-  border: 1px solid rgba(129, 140, 248, 0.45);
-}
-.x-auditor-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 8px 18px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
-}
-.x-auditor-col {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.x-auditor-label {
-  font: 600 11px/1 var(--font);
-  color: var(--ink2);
-  text-transform: uppercase;
-  letter-spacing: .04em;
-}
-.x-auditor-val {
-  font: 500 13px/1.3 var(--font);
-  color: #f3f4f6;
-  font-variant-numeric: tabular-nums;
-}
-@media (max-width: 640px) {
-  .x-auditor { padding: 9px 12px; }
-  .x-auditor-grid { grid-template-columns: 1fr; gap: 6px; }
-  .x-auditor-sub { display: none; }
-}
-
 .x-dock { position: absolute; left: 0; right: 0; margin-inline: auto; bottom: clamp(14px, 2.4vh, 28px); width: min(860px, calc(100vw - 24px)); display: grid; gap: 10px; }
 /* clear glass: a soft shadow keeps the labels on these panels readable over bright ground */
 .x-time, .seg, .x-legend, .x-mini, .hud, .rail, body[data-route="explore"] .nav-bar, .x-probe { text-shadow: 0 1px 3px rgba(0, 0, 0, .55); }
@@ -679,10 +576,10 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 [data-story="polarization"] .h-page { font-size: clamp(44px, 5.8vw, 112px); }
 /* Explore: the change panel stays clear, except a dark backing just behind its chart so the line reads over the map */
 #xSpark { background: rgba(11, 14, 14, .62); border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); }
-/* phones: with five views (Satellite, Radar, Change, Probability, Disagree with Map) the view buttons no longer fit across, so that row
-   scrolls sideways instead of widening the dock; the timeline and the Auditor panel keep to the screen width */
+/* phones: with four views (Satellite, Radar, Change, Sample locations) the view buttons no longer fit across, so that row
+   scrolls sideways instead of widening the dock; the timeline keeps to the screen width */
 @media (max-width: 760px) {
-  .x-dock > *, .x-dock .x-row, .x-dock .x-time, .x-auditor { min-width: 0; max-width: 100%; }
+  .x-dock > *, .x-dock .x-row, .x-dock .x-time { min-width: 0; max-width: 100%; }
   .x-dock .x-row > .seg:not(.tools) { max-width: 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
   .x-dock .x-row > .seg:not(.tools)::-webkit-scrollbar { display: none; }
   .x-dock .x-row > .seg:not(.tools) button { flex: none; }
@@ -698,9 +595,53 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 .pol-scale.rgb b { width: 12px; height: 12px; border-radius: 3px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .25); }
 /* Explore: only the menu button stays at the top; the logo and the page links live in the menu sheet it opens */
 body[data-route="explore"] .nav-bar { display: none !important; }
-/* short screens (phones on their side): the Auditor panel keeps only its header line and verdict, so it no longer covers the
-   Explore panel above the timeline */
-@media (max-height: 500px) {
-  .x-auditor-grid, .x-auditor-sub { display: none; }
-  .x-auditor { padding-top: 8px; padding-bottom: 8px; }
+/* ---------------------------------------------------------------- Explore: Sample locations (the ML team's export, real model output)
+   Six numbered points on the map; the Explore panel becomes the inspector for the one clicked. The ring colour is the rule-based state. */
+.x-card:not([data-mode="3"]) .x-insp, .x-insp:empty { display: none; }
+.x-card[data-mode="3"] { max-height: calc(100vh - clamp(92px, 7.24vw, 139px) - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+body.x-samples .x-mini { display: none; }      /* the inspector needs the left side down to the dock; the six points are framed for you anyway */
+.x-insp { margin-top: 8px; }
+.smp-wrap { width: 30px; height: 30px; }
+.smp { --r: #9aa4b2; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; background: #fff; color: #0b0e0e; font: 700 14px/1 var(--font); box-shadow: 0 0 0 4px var(--r), 0 3px 16px rgba(0, 0, 0, .65); opacity: 0; pointer-events: none; transform: scale(.6); transition: opacity .4s var(--ease), transform .35s var(--ease), box-shadow .25s var(--ease); cursor: pointer; }
+.smp[data-state="consistent"], .x-smp-list [data-state="consistent"] { --r: #5ad1a0; } .smp[data-state="review"], .x-smp-list [data-state="review"] { --r: #f5b546; }
+body.x-samples[data-route="explore"] .smp { opacity: 1; pointer-events: auto; transform: none; }
+body.x-samples[data-route="explore"] .smp:hover, body.x-samples[data-route="explore"] .smp.on { box-shadow: 0 0 0 4px var(--r), 0 0 0 9px rgba(255, 255, 255, .85), 0 3px 18px rgba(0, 0, 0, .7); transform: scale(1.12); }
+.x-smp-list { display: grid; gap: 6px; }
+.x-smp-list button { --r: #9aa4b2; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; min-height: 40px; padding: 6px 12px 6px 7px; border-radius: 11px; background: rgba(11, 14, 14, .55); text-align: left; font: 500 14px/1.25 var(--font); transition: background-color .2s, transform .2s var(--ease); }
+.x-smp-list button:hover { background: rgba(40, 46, 46, .8); } .x-smp-list button:active { transform: scale(.98); }
+.x-smp-list b { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #fff; color: #0b0e0e; font: 700 13px/1 var(--font); box-shadow: 0 0 0 3px var(--r); }
+.x-smp-list small { font: 600 12px/1 var(--font); color: var(--r); }
+.x-fine { margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--ink); }
+.x-mock { margin-bottom: 10px; padding: 8px 12px; border-radius: 10px; background: #7a1f1f; color: #fff; font: 700 13px/1.3 var(--font); }
+.x-chart-key { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; font: 500 12px/1.3 var(--font); color: var(--ink); }
+.x-chart-key .hh, .x-chart-key .hv { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; }
+.x-chart-key .hh::before, .x-chart-key .hv::before { content: ""; width: 14px; height: 3px; border-radius: 2px; background: #ff7a6b; } .x-chart-key .hv::before { background: #7be38a; }
+.excl-key { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; border-radius: 2px; background: rgba(255, 255, 255, .18); }
+#xInspChart { display: block; width: 100%; height: clamp(104px, 14vh, 150px); margin-top: 8px; background: rgba(11, 14, 14, .62); border-radius: 10px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .08); overflow: visible; }
+#xInspChart .grid { stroke: rgba(255, 255, 255, .1); } #xInspChart .ax { fill: rgba(255, 255, 255, .75); font: 500 11px/1 var(--font); text-shadow: none; }
+#xInspChart .excl { fill: rgba(255, 255, 255, .1); } #xInspChart .cur { stroke: rgba(255, 255, 255, .45); stroke-dasharray: 3 3; }
+#xInspChart path { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; } #xInspChart path.hh { stroke: #ff7a6b; } #xInspChart path.hv { stroke: #7be38a; }
+#xInspChart circle { stroke: #0b0e0e; stroke-width: 1.5; } #xInspChart circle.hh { fill: #ff7a6b; } #xInspChart circle.hv { fill: #7be38a; }
+#xInspChart circle.off { fill: #8a9090; stroke: #d0d4d4; stroke-dasharray: 2 1.5; }
+.x-score { margin-top: 10px; }
+.x-score-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; } .x-score-row b { font: 700 22px/1.1 var(--font); font-variant-numeric: tabular-nums; } .x-score-row span { font: 400 13px/1.3 var(--font); }
+.x-score-scale { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; margin-top: 8px; font: 500 11px/1 var(--font); white-space: nowrap; }
+.x-score-bar { position: relative; height: 8px; border-radius: 4px; background: linear-gradient(90deg, rgba(255, 255, 255, .22), rgba(255, 255, 255, .22) 49.6%, rgba(255, 255, 255, .6) 49.6%, rgba(255, 255, 255, .6) 50.4%, rgba(255, 255, 255, .22) 50.4%); }
+.x-score-bar i { position: absolute; top: 50%; left: var(--s); width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(11, 14, 14, .85); }
+.x-facts { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 10px 0 0; font: 500 14px/1.3 var(--font); }
+.x-facts dt { font: 600 11px/1.6 var(--font); letter-spacing: .04em; text-transform: uppercase; color: var(--ink2); } .x-facts dd { margin: 0; }
+.x-facts dd small { display: block; margin-top: 2px; font: 400 12px/1.3 var(--font); color: var(--ink); }
+.x-facts dd[data-state]::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 50%; background: #9aa4b2; }
+.x-facts dd[data-state="consistent"]::before { background: #5ad1a0; } .x-facts dd[data-state="review"]::before { background: #f5b546; }
+.x-smp-back { margin: 0 0 10px; height: 32px; padding: 0 14px; border-radius: 11px; font: 700 14px/1 var(--font); background: rgba(255, 255, 255, .12); transition: background-color .2s, transform .2s var(--ease); }
+.x-smp-back:hover { background: rgba(255, 255, 255, .22); } .x-smp-back:active { transform: scale(.96); }
+.x-legend span i[hidden] { display: none; }
+@media (max-width: 760px) {
+  .x-card[data-mode="3"] { max-height: 46vh; }      /* the map keeps the space between it and the dock (the intro paragraph stays hidden, as on the other views) */
+  .x-smp-list button { min-height: 34px; padding: 4px 10px 4px 6px; font-size: 13px; } .x-smp-list { gap: 4px; }
 }
+@media (max-height: 520px) {
+  .x-card[data-mode="3"] { max-height: calc(100vh - 78px - 112px); width: min(42vw, 380px); }
+  #xInspChart { height: 110px; } .x-score-row b { font-size: 18px; } .x-facts { font-size: 13px; gap: 5px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { .smp { transition: none; } }

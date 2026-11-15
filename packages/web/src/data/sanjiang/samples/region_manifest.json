@@ -1,0 +1,46 @@
+{
+ "schema_version": "0.1",
+ "region_id": "sanjiang",
+ "is_mock": false,
+ "model_version": "E1 raw_doy LightGBM",
+ "code_commit": "b51a2b42d481da8e87f024f08378d950d6e7f671",
+ "data_manifest_hash": "d35407bc2c80cd7d/4debc1cae9e247ac",
+ "task": "rice_vs_dryland",
+ "class_names": {
+  "1": "rice",
+  "0": "dryland (maize or soybean)"
+ },
+ "states": [
+  "consistent",
+  "review",
+  "insufficient_evidence"
+ ],
+ "acquisition_dates": [
+  "2026-06-23",
+  "2026-07-05",
+  "2026-07-17",
+  "2026-08-10",
+  "2026-08-22",
+  "2026-09-03",
+  "2026-09-15",
+  "2026-09-27",
+  "2026-10-09",
+  "2026-10-21"
+ ],
+ "excluded_dates": {
+  "2026-06-23": "scene-wide offset; shown, not used by the model"
+ },
+ "grid": {
+  "epsg": 32653,
+  "spacing_m": 20.0,
+  "x0": 308140.0,
+  "y0": 5362480.0,
+  "width": 5000,
+  "height": 5000
+ },
+ "reference_map_source": "You et al. 2021, Northeast China crop maps",
+ "reference_map_year": "2017-2019 (stable pixels only)",
+ "available_layers": [],
+ "locations": "index.json",
+ "notes": "Curated locations only; no full-scene raster layers exported. Scores are full-season."
+}

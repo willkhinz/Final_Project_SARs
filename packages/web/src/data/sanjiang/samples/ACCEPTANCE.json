@@ -1,0 +1,16 @@
+{
+ "is_mock_false": true,
+ "out_of_fold": true,
+ "score_in_0_1": true,
+ "nulls_not_zeros": true,
+ "e1_reproduced": true,
+ "locations": 6,
+ "missing_categories": [
+  "missing_scans"
+ ],
+ "evaluation_population": true,
+ "coordinates_round_trip": true,
+ "secondary_encoder_score": "E2 thermal pretrained, full budget, seed 0, fold model",
+ "e1_macro_f1": 0.8578,
+ "export_dir": "export_b51a2b4_20261114_234429"
+}

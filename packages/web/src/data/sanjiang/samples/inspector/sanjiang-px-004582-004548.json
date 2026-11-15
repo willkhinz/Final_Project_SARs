@@ -1,0 +1,132 @@
+{
+ "schema_version": "0.1",
+ "is_mock": false,
+ "fixture": "agree_rice",
+ "region_id": "sanjiang",
+ "location": {
+  "id": "sanjiang-px-004582-004548",
+  "kind": "sample_location",
+  "support": "one 20 m pixel; not a field and not a surveyed boundary",
+  "row": 4582,
+  "col": 4548,
+  "block": 99,
+  "lonlat": [
+   133.658271,
+   47.583034
+  ],
+  "xy_epsg32653": [
+   399110.0,
+   5270830.0
+  ],
+  "pixel_size_m": 20,
+  "xy_is": "pixel centre",
+  "crs": "EPSG:32653"
+ },
+ "selection": {
+  "rule": "random draw (seed 0) among 556010 evaluation pixels in category 'agree_rice'",
+  "category": "agree_rice",
+  "representative": false,
+  "label": "Curated example selected reproducibly to illustrate a model/reference relationship; not an accuracy sample"
+ },
+ "radar": {
+  "dates": [
+   "2026-06-23",
+   "2026-07-05",
+   "2026-07-17",
+   "2026-08-10",
+   "2026-08-22",
+   "2026-09-03",
+   "2026-09-15",
+   "2026-09-27",
+   "2026-10-09",
+   "2026-10-21"
+  ],
+  "hh_db": [
+   -15.906,
+   -14.867,
+   -16.172,
+   -9.977,
+   -12.766,
+   -8.828,
+   -11.047,
+   -12.695,
+   -12.836,
+   -2.186
+  ],
+  "hv_db": [
+   -23.172,
+   -22.156,
+   -21.656,
+   -20.281,
+   -20.438,
+   -15.812,
+   -17.969,
+   -18.328,
+   -18.594,
+   -15.586
+  ],
+  "valid": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "used_by_model": [
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "units": "dB (gamma0)"
+ },
+ "reference_map": {
+  "source": "You et al. 2021, Northeast China crop maps",
+  "year": "2017-2019 (stable pixels)",
+  "label": "rice"
+ },
+ "model": {
+  "version": "E1 raw_doy LightGBM (train.PARAMS, 300 rounds)",
+  "code_commit": "b51a2b42d481da8e87f024f08378d950d6e7f671",
+  "score_identity": "fold models retrained deterministically on E1's exact training set and settings; their pooled predictions reproduce E1's per-block confusions. E1 saved no per-pixel scores, so per-location identity rests on this determinism, not a direct comparison",
+  "score_rice": 0.9932,
+  "score_kind": "model score for rice, not a calibrated probability",
+  "fold": 0,
+  "out_of_fold": true,
+  "prediction_basis": "full season, observations through 2026-10-21",
+  "observations_used": 9,
+  "secondary": {
+   "version": "E2 thermal pretrained, full budget, seed 0, fold model",
+   "score_rice": 0.9955
+  }
+ },
+ "decision": {
+  "state": "consistent",
+  "reason_codes": [
+   "model_agrees_with_reference"
+  ],
+  "kind": "rule-based demonstration, not a validated output",
+  "applicability": "not assessed (no applicability check implemented)",
+  "caveat": "the scan-count and margin thresholds are unvalidated; E3 shows which scans are missing matters, not only how many",
+  "agreement_means": "agreement with the 2017-2019 reference map, not confirmed 2026 truth",
+  "rule": "insufficient if < 7 primary scans or |score-0.5| < 0.2; else consistent if the thresholded score matches the reference label, otherwise review"
+ },
+ "evidence": [],
+ "evidence_note": "no dated optical evidence exported yet",
+ "provenance": {
+  "samples_digest": "d35407bc2c80cd7d/4debc1cae9e247ac",
+  "sample_manifest": "out/samples/manifest.json",
+  "data_commit_export": "417d278"
+ }
+}

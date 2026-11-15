@@ -78,15 +78,14 @@ const BOUNDS = [[132.41, 47.49], [133.78, 48.41]], CENTER = [133.10, 47.95];
 const CHANGE_BOUNDS = [132.408488, 47.487456, 133.780075, 48.408777];      // change_tiles/index.json: the 100 km data grid
 const RELIEF = 1.5;                                  // terrain height exaggeration: enough to read the hills, not so much that the photo smears down their sides
 const MODE_LOOK = [
-  { pm: 0, radar: 0, change: 0, prob: 0, audit: 0 },
-  { pm: 0, radar: 0.95, change: 0, prob: 0, audit: 0 },      // the regional radar tiles stay off on Explore: they cover far more than the scene
-  { pm: 0, radar: 0.35, change: 0.98, prob: 0, audit: 0 },
-  { pm: 0, radar: 0.45, change: 0, prob: 0.95, audit: 0 },
-  { pm: 0, radar: 0.45, change: 0, prob: 0, audit: 0.95 }
+  { pm: 0, radar: 0, change: 0 },
+  { pm: 0, radar: 0.95, change: 0 },      // the regional radar tiles stay off on Explore: they cover far more than the scene
+  { pm: 0, radar: 0.35, change: 0.98 },
+  { pm: 0, radar: 0.7, change: 0 },       // Sample locations: the radar, a little see-through so the fields under each point show
 ];
 const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
 let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
-const look = { pm: 0, radar: 0, change: 0, prob: 0, audit: 0 }, shown = { radar: null, change: null, prob: null, audit: null };
+const look = { pm: 0, radar: 0, change: 0 }, shown = { radar: null, change: null };
 let mapShownDone = () => {}; const mapShown = new Promise((r) => { mapShownDone = r; });      // resolves when the map has drawn its first picture, or cannot
 const op = new Map(), fades = new Map(), dateLayers = new Map();
 
@@ -119,7 +118,7 @@ function setInteractive(on) { if (map) HANDLERS.forEach((h) => map[h]?.[on ? 'en
 // tilt stops short of the horizon. Not maxBounds: that keeps the whole screen inside the box, which on a wide screen would force the zoom
 // in past the opening view. The landing page's camera shots are not held to any of this.
 const X_LIM = { w: CHANGE_BOUNDS[0] - 0.06, s: CHANGE_BOUNDS[1] - 0.04, e: CHANGE_BOUNDS[2] + 0.06, n: CHANGE_BOUNDS[3] + 0.04, maxZoom: 14.5, maxPitch: 72 };
-const xMinZoom = () => poseFor('explore').zoom - 1.2;
+const xMinZoom = () => poseFor('explore').zoom - 2;      // room to frame all six sample locations beside the panel on a 1024 px screen
 const xConstrain = (c, z) => ({ center: new ML.LngLat(clamp(c.lng, X_LIM.w, X_LIM.e), clamp(c.lat, X_LIM.s, X_LIM.n)), zoom: clamp(z, xMinZoom(), X_LIM.maxZoom) });
 let limT = 0;
 function setLimits(on, wait = 0) {                  // wait: until the camera has flown in from a landing-page shot, which may sit outside the limits
@@ -130,6 +129,7 @@ function setLimits(on, wait = 0) {                  // wait: until the camera ha
 }
 function syncTab() {                                // pins, hotspot dots and the map itself are reachable by keyboard only on the page that shows them
   $$('.hot').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 2 ? 0 : -1; });
+  $$('.smp').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 3 ? 0 : -1; });
   const cv = map?.getCanvas(); if (cv) cv.tabIndex = cur.route === 'explore' ? 0 : -1;
 }
 
@@ -155,45 +155,12 @@ function fadeTo(id, to, ms = 700) {                 // opacity tween for one lay
     fades.set(id, cancel); raf = requestAnimationFrame(step);
   });
 }
-function makeSyntheticLayer(kind, i) {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const ctx = c.getContext('2d');
-  if (kind === 'prob') {
-    const p = Math.min(0.96, 0.60 + i * 0.038);
-    const grad = ctx.createRadialGradient(240, 240, 20, 256, 256, 290);
-    grad.addColorStop(0, `rgba(16, 185, 129, ${p})`);
-    grad.addColorStop(0.55, `rgba(16, 185, 129, ${p * 0.82})`);
-    grad.addColorStop(0.78, `rgba(245, 158, 11, ${p * 0.55})`);
-    grad.addColorStop(0.95, 'rgba(99, 102, 241, 0.25)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
-    ctx.lineWidth = 1;
-    for (let x = 32; x < 512; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 512); ctx.stroke(); }
-    for (let y = 32; y < 512; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke(); }
-  } else if (kind === 'audit') {
-    ctx.fillStyle = 'rgba(16, 185, 129, 0.58)';
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.fillStyle = 'rgba(239, 68, 68, 0.78)';
-    ctx.fillRect(64, 96, 96, 64); ctx.fillRect(288, 320, 80, 112); ctx.fillRect(352, 128, 64, 48);
-    ctx.fillStyle = 'rgba(6, 182, 212, 0.72)';
-    ctx.fillRect(192, 160, 64, 80); ctx.fillRect(128, 384, 80, 48);
-    ctx.fillStyle = 'rgba(100, 116, 139, 0.65)';
-    ctx.fillRect(0, 0, 512, 40); ctx.fillRect(0, 472, 512, 40);
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
-    ctx.lineWidth = 1.2;
-    ctx.strokeRect(64, 96, 96, 64); ctx.strokeRect(288, 320, 80, 112);
-  }
-  return c.toDataURL();
-}
 function ensure(kind, i) {                          // add the image layer for one scan (radar picture or change mask); resolves once its image is in
   const id = `${kind}-${dates[i]}`;
   if (!dateLayers.has(id)) dateLayers.set(id, new Promise((res) => {
     // the change map comes as full-resolution map tiles (scripts/bake_change_tiles.py, ~26 m a pixel at z12), so it stays sharp
     // close up; the first scan has no change, and the radar scans are single pictures
-    const url = (kind === 'prob' || kind === 'audit')
-      ? makeSyntheticLayer(kind, i)
-      : (kind === 'radar' ? `${DATA}radar_scans/${dates[i]}.webp` : `${DATA}change_masks/${dates[i]}.webp`);
+    const url = kind === 'radar' ? `${DATA}radar_scans/${dates[i]}.webp` : `${DATA}change_masks/${dates[i]}.webp`;
     map.addSource(id, kind === 'change' && i > 0
       ? { type: 'raster', tiles: [`${DATA}change_tiles/${dates[i]}/{z}/{x}/{y}.webp`], tileSize: 256, minzoom: 5, maxzoom: 12, bounds: CHANGE_BOUNDS }
       : { type: 'image', url, coordinates: COORDS });
@@ -228,17 +195,15 @@ function evict() {                                  // keep the textures of the 
 }
 function applyLook(l, ms = 1000) {
   Object.assign(look, l); if (!map) return Promise.resolve();
-  return Promise.all([fadeTo('pm', look.pm, ms), swap('radar', dateIdx, ms), swap('change', dateIdx, ms), swap('prob', dateIdx, ms), swap('audit', dateIdx, ms)]);
+  return Promise.all([fadeTo('pm', look.pm, ms), swap('radar', dateIdx, ms), swap('change', dateIdx, ms)]);
 }
 async function showDate(i, ms = 700) {              // step the map (and the Explore panel) to scan i
   dateIdx = i; renderExplore(); if (!map) return; dateLayers.forEach((_, id) => tileVis(id));
   const my = ++dateReq, jobs = [];
   if (look.radar > 0) jobs.push(ensure('radar', i));
   if (look.change > 0) jobs.push(ensure('change', i));
-  if (look.prob > 0) jobs.push(ensure('prob', i));
-  if (look.audit > 0) jobs.push(ensure('audit', i));
   await Promise.all(jobs); if (my !== dateReq) return;                     // a newer request overtook this one while the image loaded
-  await Promise.all([swap('radar', i, ms), swap('change', i, ms), swap('prob', i, ms), swap('audit', i, ms)]);
+  await Promise.all([swap('radar', i, ms), swap('change', i, ms)]);
   if (my === dateReq) evict();
 }
 // On Explore, load every scan of the layers on screen, nearest date first and one at a time, so dragging the slider never waits for a
@@ -278,8 +243,6 @@ async function initMap() {
           { id: 'pm', type: 'raster', source: 'pm', layout: { visibility: 'none' }, paint: { 'raster-opacity': 0, 'raster-opacity-transition': { duration: 0 }, 'raster-fade-duration': 150 } },
           { id: 'radar-top', type: 'background', paint: { 'background-opacity': 0 } },        // anchors: scan layers are inserted below these
           { id: 'change-top', type: 'background', paint: { 'background-opacity': 0 } },
-          { id: 'prob-top', type: 'background', paint: { 'background-opacity': 0 } },
-          { id: 'audit-top', type: 'background', paint: { 'background-opacity': 0 } },
         ],
         sky: { 'sky-color': '#0b0e0e', 'horizon-color': '#2f7f86', 'fog-color': '#3d5f86', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.75, 'fog-ground-blend': 0.35, 'atmosphere-blend': 1 },       // teal glow at the horizon, blue haze over the far ground, as in the Figma hero
       },
@@ -728,24 +691,11 @@ storyEls.forEach((el) => storyIO.observe(el));
 
 // ---------------------------------------------------------------- EXPLORE
 let xCls = 'water_loss', playing = false, playT = 0, kmNow = 0, kmRaf = 0;
-const AUDIT_TELEMETRY = [
-  { obs: 'HH: -16.4 dB · HV: -24.8 dB · Low specular return (inundated fields)', inf: 'Standing water / early stem double-bounce · P(rice) = 0.72', state: 'Insufficient evidence', badge: 'state-wait', detail: 'Wait · Scan 1 of 10 (Early-season flood baseline; needs subsequent scans to confirm crop)' },
-  { obs: 'HH: -13.8 dB · HV: -22.1 dB · Double-bounce stem return rising', inf: 'Emergent rice shoots above flood layer · P(rice) = 0.81', state: 'Insufficient evidence', badge: 'state-wait', detail: 'Wait · Emergent stem return detected; deferring final classification until canopy closure' },
-  { obs: 'HH: -11.9 dB · HV: -19.4 dB · HV +2.7 dB vegetative growth', inf: 'Rapid canopy expansion / tillering · P(rice) = 0.89', state: 'Consistent with old map', badge: 'state-agree', detail: 'Classify · Phenology trajectory confirms historical rice classification' },
-  { obs: 'HH: -9.8 dB · HV: -16.8 dB · Strong cross-pol volume scattering', inf: 'Closed vegetative canopy / panicle formation · P(rice) = 0.94', state: 'Consistent with old map', badge: 'state-agree', detail: 'Classify · Volumetric scattering envelope matches historical baseline' },
-  { obs: 'HH: -9.1 dB · HV: -15.9 dB · Peak biomass scattering saturation', inf: 'Heading & grain filling · P(rice) = 0.96', state: 'Consistent with old map', badge: 'state-agree', detail: 'Classify · Peak GDD accumulation confirms stable rice footprint' },
-  { obs: 'HH: -9.5 dB · HV: -16.3 dB · Stable high backscatter across paddies', inf: 'Ripening / early senescence · P(rice) = 0.95', state: 'Consistent with old map', badge: 'state-agree', detail: 'Classify · Thermal time reached 1,840 GDD; matches historical maturity timeline' },
-  { obs: 'HH: -11.2 dB · HV: -18.7 dB · Localized drops on early blocks', inf: 'Pre-harvest drainage & earliest plot harvests · P(rice) = 0.91', state: 'Potential disagreement, review this', badge: 'state-disagree', detail: 'Review · 14.2% of fields drained 12 days earlier than baseline envelope; flagged for review' },
-  { obs: 'HH: -13.6 dB · HV: -21.4 dB · Sharp HV drop over 42 km²', inf: 'Active combine harvest / field shifts · P(rice) = 0.88', state: 'Potential disagreement, review this', badge: 'state-disagree', detail: 'Review · 28 km² classified historically as rice shows soy/maize dryland rotation pattern' },
-  { obs: 'HH: -15.1 dB · HV: -23.5 dB · Extensive bare field surface return', inf: 'Post-harvest stubble & tilled soil · P(rice) = 0.85', state: 'Consistent with old map', badge: 'state-agree', detail: 'Classify · Harvest trajectory completed; conforms to seasonal paddy cycle' },
-  { obs: 'HH: -14.8 dB · HV: -23.1 dB · Season complete end-state', inf: 'Full season audit complete · Net 91.8% validated', state: 'Consistent with old map', badge: 'state-agree', detail: 'Classify · Season audit verdict: 87.4% persistent rice, 8.2% crop shift (flagged), 4.4% deferred' }
-];
 const LEGENDS = [
   [['#3f6a2a', 'crops'], ['#8a7a54', 'bare / harvested'], ['#1c3a24', 'wetland / forest'], ['#7a6242', 'river']],
   [['#5ac040', 'crops and forest (HV strong)'], ['#c8e8a0', 'flooded paddies (HH bright)'], ['#3a2466', 'bare fields'], ['#000', 'open water']],
   CLS.map((c) => [c.c, c.name]),
-  [['#10b981', 'Rice confident (P > 0.85)'], ['#f59e0b', 'Unsure / transition (0.40–0.85)'], ['#6366f1', 'Non-rice dryland (P < 0.40)'], ['#000', 'Water / urban / masked']],
-  [['#10b981', 'Consistent with old map'], ['#ef4444', 'Crop shift: rice lost'], ['#06b6d4', 'Crop shift: rice added'], ['#64748b', 'Insufficient evidence (defer)']]
+  [['#5ad1a0', 'State: consistent'], ['#f5b546', 'State: review'], ['#9aa4b2', 'State: insufficient evidence'], ['transparent', 'Rule-based demonstration']],
 ];
 $('#xClasses').innerHTML = CLS.map((c) => `<button data-k="${c.k}" aria-pressed="false"><i style="background:${c.c}"></i>${c.name}</button>`).join('');
 $$('#xClasses button').forEach((b) => b.addEventListener('click', () => { xCls = b.dataset.k; renderExplore(); }));
@@ -758,23 +708,13 @@ function tweenKm(to) {
 function renderExplore() {
   const d = dates[dateIdx], n = dates.length - 1, t = $('#xTime'), cardEl = $('#xCard'), first = fmt(dates[0], false);
   t.max = n; t.value = dateIdx; t.style.setProperty('--p', `${(dateIdx / n) * 100}%`);
-  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); syncTab();
-
-  // Update Auditor Deferral Head & Telemetry Card
-  const audit = AUDIT_TELEMETRY[Math.min(dateIdx, AUDIT_TELEMETRY.length - 1)];
-  const bEl = $('#xAuditorBadge');
-  if (bEl && audit) {
-    bEl.className = `x-auditor-badge ${audit.badge}`;
-    bEl.textContent = audit.state === 'Consistent with old map' ? '✓ Consistent with old map' : audit.state === 'Potential disagreement, review this' ? '⚠ Potential disagreement' : '⏳ Insufficient evidence';
-    if ($('#xAuditorObserved')) $('#xAuditorObserved').textContent = audit.obs;
-    if ($('#xAuditorInferred')) $('#xAuditorInferred').textContent = audit.inf;
-    if ($('#xAuditorStatus')) $('#xAuditorStatus').textContent = audit.detail;
-  }
+  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); syncTab();
+  if (mode !== 3) $('#xInsp').replaceChildren();
 
   if (cur.route === 'explore') { const u = `url(${DATA}radar_scans/${d}.webp)`, mi = $('#xMiniImg'); if (mi.dataset.u !== u) { mi.dataset.u = u; mi.style.backgroundImage = u; } }      // not downloaded until Explore is open
   paintMini();
   $$('#xModes button').forEach((b) => { const on = +b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('#xLegend').innerHTML = LEGENDS[mode].map(([c, name]) => `<span><i style="background:${c}"></i>${name}</span>`).join('');
+  $('#xLegend').innerHTML = LEGENDS[mode].map(([c, name]) => `<span><i style="background:${c}"${c === 'transparent' ? ' hidden' : ''}></i>${name}</span>`).join('');
   if (tourI >= 0) {
     const s = TOUR[tourI]; $('#xTitle').textContent = s.title; $('#xMeta').textContent = mode === 2 ? `Change map · ${fmt(d, false)} compared with ${first}` : `Radar · scan of ${fmt(d)}`; $('#xBody').textContent = s.text;
     $('#xTourN').textContent = `Stop ${tourI + 1} of ${TOUR.length}`; $('#xTourPrev').disabled = tourI === 0; $('#xTourNext').textContent = tourI === TOUR.length - 1 ? 'Finish' : 'Next stop';
@@ -785,11 +725,7 @@ function renderExplore() {
     $('#xTitle').textContent = 'What the radar shows'; $('#xMeta').textContent = `NISAR scan of ${fmt(d)} · scan ${dateIdx + 1} of ${dates.length}`;
     $('#xBody').textContent = 'Every field returns the radar differently. Leafy crops and forest are green, where HV is strong. Bare or harvested fields are purple. Flooded paddies are pale and bright, where HH is strong. Open water is black.';
   } else if (mode === 3) {
-    $('#xTitle').textContent = 'Model Probability P(rice)'; $('#xMeta').textContent = `Temporal SAR classifier · scan of ${fmt(d)}`;
-    $('#xBody').textContent = 'Continuous predicted probability of paddy rice from multi-temporal SAR signatures. High confidence (>0.85, emerald) marks persistent paddy basins. Moderate values (0.4–0.7, yellow/amber) reflect transition zones, field borders, and late-planted crops.';
-  } else if (mode === 4) {
-    $('#xTitle').textContent = 'Radar Map Auditor: Disagreements'; $('#xMeta').textContent = `2026 NISAR radar season vs Historical Crop Map · scan of ${fmt(d)}`;
-    $('#xBody').textContent = 'Audits whether the 2026 radar season confirms the historical baseline. Green confirms historical map holding. Red/amber highlights fields historically mapped as rice that shifted to dryland or fallow. Cyan marks new rice expansions. Slate denotes areas where the model deferral head abstains.';
+    renderSamples();
   } else {
     const c = CLS.find((x) => x.k === xCls), vals = rows.map((r) => r[xCls] || 0), max = Math.max(1, ...vals);
     $('#xTitle').textContent = c.name; $('#xMeta').textContent = dateIdx ? `${fmt(d, false)} compared with ${first}, ${dayOf(dateIdx)} days apart · changes over ${thr} dB` : `${first} is the first scan, the reference. Step forward to see what changed.`;
@@ -805,6 +741,130 @@ function renderExplore() {
     const band = jump > 0 ? `<rect class="peak" fill="${c.c}" x="${X(pk - 1).toFixed(1)}" width="${(X(pk) - X(pk - 1)).toFixed(1)}" y="0" height="${B}" rx="4"/>` : '';
     sv.innerHTML = vals.length ? `${band}<path class="area" fill="${c.c}" d="${line}L${X(n).toFixed(1)} ${B}L${X(0).toFixed(1)} ${B}Z"/><path stroke="${c.c}" d="${line}"/><circle r="5" fill="${c.c}" cx="${X(dateIdx).toFixed(1)}" cy="${Y(vals[dateIdx]).toFixed(1)}"/>` : '';
   }
+}
+// ---------------------------------------------------------------- EXPLORE: sample locations (real model output)
+// The ML team's export (data/sanjiang/samples, unpacked from export_b51a2b4_20261114_234429.tgz; see its README.md): six sample
+// locations, each one 20 m pixel of the model's evaluation set, drawn at random (fixed seed) per kind of result, not hand-picked. Every
+// figure on the panel is read from those files: the HH and HV season, the model score, the 2017 to 2019 map's label and the rule-based
+// state. The wording follows the build handoff exactly: "Model score" (never probability or confidence), "Sample location (one 20 m
+// pixel)", the full-season note on every date, and agreement meaning agreement with the old map, not 2026 truth. Nothing here is
+// invented: if the files fail to load, the panel says so, and files marked is_mock get a visible development banner.
+const SMP = { idx: null, man: null, e1: null, insp: new Map(), sel: null, els: new Map(), mock: false, err: null };
+const SMP_CAT = { agree_rice: 'Map and model agree: rice', agree_dryland: 'Map and model agree: maize or soy', review_map_rice_model_dryland: 'Map says rice, model says maize or soy', review_map_dryland_model_rice: 'Map says maize or soy, model says rice', low_margin: 'Score close to the middle', mixed_block: 'In a mixed block' };
+const SMP_STATE = { consistent: 'consistent', review: 'review', insufficient_evidence: 'insufficient evidence' };
+const SMP_REASON = { model_disagrees_with_reference: 'the model disagrees with the 2017 to 2019 map', model_agrees_with_reference: 'the model agrees with the 2017 to 2019 map', low_score_margin: 'the score is within 0.2 of the middle (0.5)', low_margin: 'the score is within 0.2 of the middle (0.5)', too_few_scans: 'fewer than 7 usable scans' };
+const refName = (l) => (/rice/i.test(l || '') && !/maize|soy|dry/i.test(l || '') ? 'rice' : 'maize or soy');
+const dmy = (iso) => { const t = new Date(iso + 'T00:00:00Z'); return `${t.getUTCDate()} ${t.toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })} ${t.getUTCFullYear()}`; };
+const esc = (x) => String(x ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+let smpReady = null;
+function loadSamples() {
+  if (smpReady) return smpReady;
+  const get = (f) => fetch(`${DATA}samples/${f}`).then((r) => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
+  smpReady = Promise.all([get('index.json'), get('region_manifest.json'), get('metrics/E1.json').catch(() => null)]).then(async ([idx, man, e1]) => {
+    SMP.idx = idx.locations || []; SMP.man = man; SMP.e1 = e1; SMP.mock = man.is_mock !== false || (e1 != null && e1.is_mock !== false);
+    renderExplore(); await mapShown; addSampleMarkers(); if (cur.route === 'explore' && mode === 3 && !SMP.sel) fitSamples();
+  }).catch((e) => { SMP.err = String(e.message || e); console.warn('sample locations unavailable', e); renderExplore(); });
+  return smpReady;
+}
+function addSampleMarkers() {
+  if (!map || !ML || SMP.els.size || !SMP.idx) return;
+  SMP.idx.forEach((s, k) => {
+    const b = document.createElement('button'); b.className = 'smp'; b.dataset.state = s.state; b.textContent = k + 1; b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `Sample location ${k + 1}, ${SMP_CAT[s.fixture] || s.fixture}: show its radar season and model score`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (SMP.sel === s.id) closeSample(); else openSample(s.id, true); });
+    const wrap = document.createElement('div'); wrap.className = 'smp-wrap'; wrap.append(b);      // MapLibre writes its transform on the wrapper, so the button can scale
+    new ML.Marker({ element: wrap }).setLngLat(s.lonlat).addTo(map); SMP.els.set(s.id, b);
+  });
+  syncSampleSel(); syncTab();
+}
+const sideBySide = () => innerWidth > 900 || innerWidth > innerHeight * 1.4;      // panel on the left and the points to its right (wide or landscape screens)
+function fitSamples(ms = 1800) {                   // frame all six points, clear of the panel on the left (or above, on a phone) and the dock below
+  if (!map || !SMP.idx?.length) return; const lo = SMP.idx.map((s) => s.lonlat[0]), la = SMP.idx.map((s) => s.lonlat[1]);
+  const c = $('#xCard').getBoundingClientRect(), dk = $('.x-dock').getBoundingClientRect(), lg = $('#xLegend').getBoundingClientRect(), side = sideBySide();
+  const pad = { top: side ? Math.max(innerHeight < 520 ? 44 : 70, lg.bottom + 30) : Math.min(c.bottom + 24, dk.top - 140), bottom: Math.max(40, innerHeight - dk.top + 24), left: side ? c.right + 40 : 30, right: 50 };
+  let cam = null; try { cam = map.cameraForBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: pad, bearing: 0, pitch: 0 }); } catch { /* padding larger than the screen */ }
+  fly(cam ? { center: cam.center, zoom: Math.min(cam.zoom, 11), pitch: 0, bearing: 0 } : { ...poseFor('explore'), pitch: 0, bearing: 0 }, ms);
+}
+function syncSampleSel() { SMP.els.forEach((b, id) => { const on = id === SMP.sel; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+async function openSample(id, go) {
+  const s = SMP.idx?.find((x) => x.id === id); if (!s) return;
+  if (tourI >= 0) setTour(-1); setPlay(false); if (mode !== 3) setMode(3);
+  SMP.sel = id; syncSampleSel();
+  if (go && map) {                                  // the point lands in the open map: right of the panel on a wide screen, between the panel and the dock on a phone
+    const c = $('#xCard').getBoundingClientRect(), dk = $('.x-dock').getBoundingClientRect(), side = sideBySide();
+    const offset = side ? [Math.round(c.right / 2), Math.round(-(innerHeight - dk.top) / 2 + 20)] : [0, Math.round((Math.min(c.top + innerHeight * 0.46, c.bottom) + dk.top) / 2 - innerHeight / 2)];
+    fly({ center: s.lonlat, zoom: 12.6, pitch: is3D ? 45 : 0, bearing: map.getBearing(), offset }, 2000);
+  }
+  if (!SMP.insp.has(id)) {
+    renderExplore();
+    try { const r = await fetch(`${DATA}samples/${s.file}`); if (!r.ok) throw new Error(`HTTP ${r.status}`); const d = await r.json(); if (d.is_mock !== false) SMP.mock = true; SMP.insp.set(id, d); }
+    catch (e) { SMP.insp.set(id, { err: String(e.message || e) }); }
+  }
+  if (SMP.sel !== id) return;
+  renderExplore(); const d = SMP.insp.get(id);
+  if (d && !d.err) live.textContent = `Sample location ${SMP.idx.indexOf(s) + 1}: model score ${d.model.score_rice.toFixed(2)}, 2017 to 2019 map ${refName(d.reference_map.label)}, state ${SMP_STATE[d.decision.state] || d.decision.state}.`;
+}
+function closeSample() { SMP.sel = null; syncSampleSel(); renderExplore(); fitSamples(1600); }
+function sampleChart(d) {                           // HH and HV over the season, in dB, spaced by date. A missing value is a gap, never a zero.
+  const r = d.radar, n = r.dates.length, sv = $('#xInspChart'); if (!sv) return;
+  const W = Math.round(sv.clientWidth) || 400, H = Math.round(sv.clientHeight) || 150, L = 34, R = 10, T = 10, B = H - 22;
+  const day = (iso) => Date.parse(iso + 'T00:00:00Z') / 864e5, d0 = day(r.dates[0]), d1 = day(r.dates[n - 1]);
+  const ok = (k, i) => r.valid?.[i] !== false && r[k]?.[i] != null && Number.isFinite(r[k][i]);
+  const vals = ['hh_db', 'hv_db'].flatMap((k) => r[k].filter((_, i) => ok(k, i)));
+  const lo = Math.floor((Math.min(...vals) - 1) / 5) * 5, hi = Math.ceil((Math.max(...vals) + 1) / 5) * 5;
+  const X = (i) => L + (W - L - R) * (day(r.dates[i]) - d0) / (d1 - d0), Y = (v) => T + (B - T) * (hi - v) / (hi - lo);
+  let g = '';
+  for (let v = lo; v <= hi; v += 5) g += `<line class="grid" x1="${L}" x2="${W - R}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}"/><text class="ax" x="${L - 6}" y="${(Y(v) + 4).toFixed(1)}" text-anchor="end">${v}</text>`;
+  r.dates.forEach((dt, i) => { if (r.used_by_model?.[i] === false) g += `<rect class="excl" x="${(X(i) - 9).toFixed(1)}" y="${T}" width="18" height="${B - T}" rx="4"/>`; });
+  if (dates.length) { const ci = r.dates.indexOf(dates[dateIdx]); if (ci >= 0) g += `<line class="cur" x1="${X(ci).toFixed(1)}" x2="${X(ci).toFixed(1)}" y1="${T}" y2="${B}"/>`; }
+  for (const [k, cls] of [['hh_db', 'hh'], ['hv_db', 'hv']]) {
+    let path = '', pen = false;
+    r.dates.forEach((_, i) => { if (!ok(k, i)) { pen = false; return; } path += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${Y(r[k][i]).toFixed(1)}`; pen = true; });
+    g += `<path class="${cls}" d="${path}"/>`;
+    r.dates.forEach((_, i) => { if (ok(k, i)) g += `<circle class="${cls}${r.used_by_model?.[i] === false ? ' off' : ''}" cx="${X(i).toFixed(1)}" cy="${Y(r[k][i]).toFixed(1)}" r="3.6"/>`; });
+  }
+  const lab = (i, a) => `<text class="ax" x="${X(i).toFixed(1)}" y="${H - 6}" text-anchor="${a}">${fmt(r.dates[i], false)}</text>`;
+  g += lab(0, 'start') + lab(Math.round((n - 1) / 2), 'middle') + lab(n - 1, 'end') + `<text class="ax" x="4" y="${T + 4}">dB</text>`;
+  sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = g;
+}
+function renderSamples() {
+  const box = $('#xInsp'), mock = SMP.mock ? '<p class="x-mock">Development data: these are mock fixtures, not model results.</p>' : '';
+  const agree = '<p class="x-fine">Agreement means agreement with the 2017 to 2019 map, not verified 2026 truth.</p>';
+  if (SMP.err) { $('#xTitle').textContent = 'Sample locations'; $('#xMeta').textContent = ''; $('#xBody').textContent = 'The sample location files could not be loaded, so nothing is shown here.'; box.innerHTML = `<p class="x-fine">${esc(SMP.err)}</p>`; return; }
+  if (!SMP.idx) { $('#xTitle').textContent = 'Sample locations'; $('#xMeta').textContent = 'Loading the model results…'; $('#xBody').textContent = ''; box.replaceChildren(); return; }
+  const sel = SMP.sel && SMP.idx.find((x) => x.id === SMP.sel);
+  if (!sel) {
+    const e1 = SMP.e1?.metrics?.macro_f1, ci = SMP.e1?.intervals?.macro_f1_ci95;
+    $('#xTitle').textContent = 'Six sample locations'; $('#xMeta').textContent = `Real model output · NISAR scans ${fmt(SMP.man.acquisition_dates[0], false)} to ${fmt(SMP.man.acquisition_dates.at(-1), false)}, 2026`;
+    $('#xBody').textContent = 'Each point is one 20 m pixel the model was tested on, picked by a fixed random draw for each kind of result, not by hand. Click a point, or one below, to see its radar season, the model score and what the 2017 to 2019 crop map says.';
+    box.innerHTML = `${mock}<div class="x-smp-list">${SMP.idx.map((s, k) => `<button data-id="${esc(s.id)}" data-state="${esc(s.state)}"><b>${k + 1}</b><span>${esc(SMP_CAT[s.fixture] || s.fixture)}</span><small>${esc(SMP_STATE[s.state] || s.state)}</small></button>`).join('')}</div>`
+      + (e1 != null ? `<p class="x-fine">Headline model (${esc(SMP.e1.model_version)}): macro-F1 ${e1.toFixed(3)}${ci ? `, 95% interval ${ci[0].toFixed(3)} to ${ci[1].toFixed(3)}` : ''}, over ${SMP.e1.block_count} test blocks.</p>` : '') + agree;
+    $$('.x-smp-list button', box).forEach((b) => b.addEventListener('click', () => openSample(b.dataset.id, true)));
+    return;
+  }
+  const k = SMP.idx.indexOf(sel), d = SMP.insp.get(sel.id), [lng, lat] = sel.lonlat;
+  $('#xTitle').textContent = 'Sample location (one 20 m pixel)';
+  $('#xMeta').textContent = `Point ${k + 1} · ${SMP_CAT[sel.fixture] || sel.fixture} · ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
+  $('#xBody').textContent = '';
+  const back = '<button class="x-smp-back" id="xSmpBack" aria-label="Back to all six sample locations">← All six locations</button>';
+  if (!d) { box.innerHTML = `${mock}<p class="x-fine">Loading this location…</p>${back}`; $('#xSmpBack').addEventListener('click', closeSample); return; }
+  if (d.err) { box.innerHTML = `${mock}<p class="x-fine">This location's file could not be loaded (${esc(d.err)}).</p>${back}`; $('#xSmpBack').addEventListener('click', closeSample); return; }
+  const m = d.model, dec = d.decision, sc = m.score_rice, thru = (m.prediction_basis || '').match(/\d{4}-\d{2}-\d{2}/)?.[0] || d.radar.dates.at(-1);
+  const exIdx = d.radar.used_by_model?.findIndex((u) => u === false), why = SMP.man?.excluded_dates?.[d.radar.dates[exIdx]];
+  const reasons = (dec.reason_codes || []).map((c) => SMP_REASON[c] || c.replace(/_/g, ' ')).join('; ');
+  box.innerHTML = `${mock}${back}
+    <div class="x-chart-key"><span class="hh">HH</span><span class="hv">HV</span><span>radar brightness, dB${exIdx >= 0 ? ` · <i class="excl-key"></i><span title="${esc(why || '')}">${fmt(d.radar.dates[exIdx], false)}: shown, not used by the model</span>` : ''}</span></div>
+    <svg id="xInspChart" aria-label="HH and HV radar brightness in dB at this location for the ${d.radar.dates.length} scans" role="img"></svg>
+    <div class="x-score"><div class="x-score-row"><b>Model score: ${sc.toFixed(2)}</b><span>(not a calibrated probability)</span></div>
+      <div class="x-score-scale"><span>0 · maize or soy-like</span><div class="x-score-bar" style="--s:${(sc * 100).toFixed(1)}%"><i></i></div><span>1 · rice-like</span></div>
+      <p class="x-fine">Full-season result, using scans through ${dmy(thru)}${m.secondary ? `. Second model (pretrained transformer) score: ${m.secondary.score_rice.toFixed(2)}` : ''}</p></div>
+    <dl class="x-facts">
+      <dt>Old map</dt><dd>2017 to 2019 map: ${refName(d.reference_map.label)}</dd>
+      <dt>State</dt><dd data-state="${esc(dec.state)}">State: ${esc(SMP_STATE[dec.state] || dec.state)} (rule-based demonstration)${reasons ? `<small>${esc(reasons)}</small>` : ''}</dd>
+      <dt>Applicability</dt><dd>Applicability: not assessed</dd>
+      <dt>Evidence</dt><dd>${d.evidence?.length ? `${d.evidence.length} dated optical image${d.evidence.length > 1 ? 's' : ''}` : 'No dated optical evidence supplied'}</dd>
+    </dl>${agree}`;
+  $('#xSmpBack').addEventListener('click', closeSample); sampleChart(d);
 }
 // the minimap: scene picture <-> lng/lat by interpolating between the picture's four corners
 function uvOf(lng, lat) { let u = 0.5, v = 0.5; for (let k = 0; k < 3; k++) { const t = lerp(COORDS[0][1], COORDS[1][1], u), b = lerp(COORDS[3][1], COORDS[2][1], u); v = (t - lat) / (t - b); const l = lerp(COORDS[0][0], COORDS[3][0], v), r = lerp(COORDS[1][0], COORDS[2][0], v); u = (lng - l) / (r - l); } return [u, v]; }
@@ -915,6 +975,7 @@ function placeSeg() { const b = $('#xModes button.on'), pill = $('#xModes .seg-p
 function setMode(m) {
   if (tourI >= 0) { tourI = -1; $('#xTourBtn').classList.remove('on'); $('#xTour').hidden = true; $('#xCard').classList.remove('touring'); }
   const was = mode; mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
+  if (m === 3) { loadSamples(); if (was !== 3 && SMP.idx && !SMP.sel) fitSamples(); }
   if (m !== 2) hideProbe(); else loadMask(dates[dateIdx]);
   renderExplore(); placeSeg();
   if (was !== m && !reduced && cur.route === 'explore') {      // the panel's words and the legend rise in with the new view, while the map cross-fades
@@ -988,13 +1049,13 @@ $('#xTourEnd').addEventListener('click', () => { setTour(-1); fly(poseFor('explo
 
 // ---------------------------------------------------------------- keys, resize
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!sheet.hidden) openSheet(false); else if (!$('#xHelp').hidden) setHelp(false); else if (hotSel) hideProbe(); else closePin(true); return; }
+  if (e.key === 'Escape') { if (!sheet.hidden) openSheet(false); else if (!$('#xHelp').hidden) setHelp(false); else if (hotSel) hideProbe(); else if (cur.route === 'explore' && mode === 3 && SMP.sel) closeSample(); else closePin(true); return; }
   if (e.target.closest('input, .bar') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (cur.route === 'explore' && !e.target.closest('.maplibregl-canvas')) {
     if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
     else if (e.key === 'ArrowLeft') { setPlay(false); showDate(Math.max(0, dateIdx - 1)); }
     else if (e.key === 'ArrowRight') { setPlay(false); showDate(Math.min(dates.length - 1, dateIdx + 1)); }
-    else if ('12345'.includes(e.key)) setMode(+e.key - 1);
+    else if ('1234'.includes(e.key)) setMode(+e.key - 1);
     else if (e.key.toLowerCase() === 't') setTour(tourI + 1 >= TOUR.length ? -1 : tourI + 1);
     else if (e.key.toLowerCase() === 'o') fly(poseFor('explore'), 1800);
     else if (e.key === '?') setHelp($('#xHelp').hidden);

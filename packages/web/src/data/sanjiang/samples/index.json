@@ -1,0 +1,79 @@
+{
+ "locations": [
+  {
+   "id": "sanjiang-px-004582-004548",
+   "fixture": "agree_rice",
+   "state": "consistent",
+   "score_rice": 0.9932,
+   "reference": "rice",
+   "lonlat": [
+    133.658271,
+    47.583034
+   ],
+   "file": "inspector/sanjiang-px-004582-004548.json"
+  },
+  {
+   "id": "sanjiang-px-003230-001290",
+   "fixture": "agree_dryland",
+   "state": "consistent",
+   "score_rice": 0.1905,
+   "reference": "dryland (maize or soybean)",
+   "lonlat": [
+    132.781955,
+    47.812745
+   ],
+   "file": "inspector/sanjiang-px-003230-001290.json"
+  },
+  {
+   "id": "sanjiang-px-003981-001530",
+   "fixture": "review_map_rice_model_dryland",
+   "state": "review",
+   "score_rice": 0.1634,
+   "reference": "rice",
+   "lonlat": [
+    132.851592,
+    47.678917
+   ],
+   "file": "inspector/sanjiang-px-003981-001530.json"
+  },
+  {
+   "id": "sanjiang-px-002392-004553",
+   "fixture": "review_map_dryland_model_rice",
+   "state": "review",
+   "score_rice": 0.852,
+   "reference": "dryland (maize or soybean)",
+   "lonlat": [
+    133.649433,
+    47.977032
+   ],
+   "file": "inspector/sanjiang-px-002392-004553.json"
+  },
+  {
+   "id": "sanjiang-px-002966-004196",
+   "fixture": "low_margin",
+   "state": "insufficient_evidence",
+   "score_rice": 0.5118,
+   "reference": "rice",
+   "lonlat": [
+    133.556665,
+    47.872611
+   ],
+   "file": "inspector/sanjiang-px-002966-004196.json"
+  },
+  {
+   "id": "sanjiang-px-002059-004786",
+   "fixture": "mixed_block",
+   "state": "review",
+   "score_rice": 0.2814,
+   "reference": "rice",
+   "lonlat": [
+    133.710366,
+    48.037655
+   ],
+   "file": "inspector/sanjiang-px-002059-004786.json"
+  }
+ ],
+ "missing_categories": [
+  "missing_scans"
+ ]
+}
