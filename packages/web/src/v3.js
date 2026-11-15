@@ -1059,7 +1059,7 @@ function renderMC() {
 // What it is: June to October 2026 NISAR radar at sampled 20 m locations, with the USDA CDL 2025 class at each as a historical
 // reference label. No model output is shown. CDL 2025 is not 2026 ground truth, and a mismatch between the two is not a finding.
 // HH/HV are already in dB; a scan marked invalid stays a gap (never 0, never interpolated).
-const DATA_CA = new URL('../data/sacramento/', import.meta.url).href;
+const DATA_CA = new URL('/data/sacramento/', import.meta.url).href;      // absolute, like DATA: rspack leaves /data/ URLs alone (externals)
 const CA = { idx: null, ex: null, src: null, man: null, err: null, sel: null, pts: new Map(), shards: new Map(), els: new Map(), added: false, loading: null };
 const CA_COL = { 'Rice': '#4fc3f7', 'Corn': '#f5b546', 'Tomatoes': '#ff6b6b', 'Fallow/Idle Cropland': '#d8c08a', 'Herbaceous Wetlands': '#5ad1a0', 'Almonds': '#c79bff' }, CA_OTHER = '#9aa4b2';
 const caCol = (c) => CA_COL[c] || CA_OTHER;
