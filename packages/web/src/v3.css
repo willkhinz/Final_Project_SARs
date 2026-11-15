@@ -572,7 +572,8 @@ body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } b
 #sheet { position: fixed; inset: 0; z-index: 40; display: grid; align-content: center; padding: 0 var(--pad); background: rgba(11, 14, 14, .9); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); opacity: 0; transition: opacity .35s ease; }
 #sheet.on { opacity: 1; } #sheet[hidden] { display: none; }
 #sheet nav { display: grid; gap: clamp(6px, 1.4vh, 16px); }
-#sheet a { display: flex; align-items: baseline; gap: 18px; font: 700 clamp(34px, 6vw, 80px)/1.1 var(--font); letter-spacing: 0; opacity: 0; transform: translateX(-40px); transition: opacity .5s var(--ease), transform .7s var(--ease), color .2s; transition-delay: calc(var(--i, 0) * 55ms); color: rgba(255, 255, 255, .78); }
+#sheet a { display: flex; flex-direction: column; align-items: baseline; font: 700 clamp(34px, 6vw, 80px)/1.1 var(--font); letter-spacing: 0; opacity: 0; transform: translateX(-40px); transition: opacity .5s var(--ease), transform .7s var(--ease), color .2s; transition-delay: calc(var(--i, 0) * 55ms); color: rgba(255, 255, 255, .78); }
+#sheet a .sub-l { margin-left: 4px; }
 #sheet.on a { opacity: 1; transform: none; } #sheet a:hover { color: #fff; }
 #sheet small { font: 400 clamp(13px, 1.1vw, 20px)/1 var(--logo); text-transform: none; letter-spacing: 0; color: var(--ink3); }
 #sheet a.sub-l { margin-top: -6px; padding-left: 4px; }
