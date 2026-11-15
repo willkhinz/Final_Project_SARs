@@ -75,6 +75,7 @@ const J = (p) => boot.evaluate((u) => fetch(u).then((r) => { if (!r.ok) throw ne
     // ---------- Explore: Sanjiang inspectors
     await p.goto(BASE + '?timerframes#/explore', { waitUntil: 'load' }); await settle(5000);
     const openSanjiang = async (k) => {
+      await p.waitForSelector('.smp:not(.ca-smp)', { state: 'attached', timeout: 40000 }).catch(() => {});      // the markers arrive after the sample files and the map, slower on a remote site
       await p.evaluate((i) => document.querySelectorAll('.smp:not(.ca-smp)')[i].click(), k);
       await p.waitForFunction(() => /Model score: \d\.\d\d/.test(document.querySelector('#xInsp').innerText), null, { timeout: 15000 }).catch(() => {});
       await p.$$eval('#xInsp .x-ev img', (l) => l.forEach((i) => { i.loading = 'eager'; })); await settle(1400);
@@ -117,7 +118,8 @@ const J = (p) => boot.evaluate((u) => fetch(u).then((r) => { if (!r.ok) throw ne
     rec(own.tiles.ok > 0 && own.bad.filter((u) => u.includes('ml_layers')).length === 0, T(`map check: ${own.tiles.ok} layer tiles requested by the map, all 200`), own.bad.filter((u) => u.includes('ml_layers')).join(','));
 
     // ---------- California: six examples + injected gap
-    const caOpen = async (k) => { if (!(await p.$('.x-insp .x-smp-list button'))) { await click('#xCaBack'); await p.waitForSelector('.x-insp .x-smp-list button', { timeout: 8000 }).catch(() => {}); }      // a returning visit restores the last open point
+    const caOpen = async (k) => { await p.waitForSelector('.x-insp .x-smp-list button, #xCaBack', { timeout: 40000 }).catch(() => {});
+      if (!(await p.$('.x-insp .x-smp-list button'))) { await click('#xCaBack'); await p.waitForSelector('.x-insp .x-smp-list button', { timeout: 8000 }).catch(() => {}); }      // a returning visit restores the last open point
       await p.evaluate((i) => document.querySelectorAll('.x-insp .x-smp-list button')[i].click(), k); await p.waitForSelector('#xInspChart circle', { timeout: 15000 }).catch(() => {}); await settle(500); };
     const caBack = async () => { await click('#xCaBack'); await p.waitForSelector('.x-insp .x-smp-list button', { timeout: 8000 }).catch(() => {}); };
     await click('#xModes button[data-mode="5"]'); await settle(4500);
