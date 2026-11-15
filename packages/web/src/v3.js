@@ -82,6 +82,7 @@ const MODE_LOOK = [
   { pm: 0, radar: 0.95, change: 0 },      // the regional radar tiles stay off on Explore: they cover far more than the scene
   { pm: 0, radar: 0.35, change: 0.98 },
   { pm: 0, radar: 0.7, change: 0 },       // Sample locations: the radar, a little see-through so the fields under each point show
+  { pm: 0, radar: 0.6, change: 0 },       // Map check: the radar under the ML layer, to judge alignment
 ];
 const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
 let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
@@ -131,6 +132,7 @@ function syncTab() {                                // pins, hotspot dots and th
   $$('.hot').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 2 ? 0 : -1; });
   $$('.smp').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 3 ? 0 : -1; });
   syncBlocks();                                     // the 10 km evaluation-block (out-of-fold) layer shows only on Explore's Sample locations view
+  syncMC();                                         // the map-check layers show only on Explore's Map check view
   const cv = map?.getCanvas(); if (cv) cv.tabIndex = cur.route === 'explore' ? 0 : -1;
 }
 
@@ -765,13 +767,13 @@ function tweenKm(to) {
 function renderExplore() {
   const d = dates[dateIdx], n = dates.length - 1, t = $('#xTime'), cardEl = $('#xCard'), first = fmt(dates[0], false);
   t.max = n; t.value = dateIdx; t.style.setProperty('--p', `${(dateIdx / n) * 100}%`);
-  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); syncTab(); syncBlocks();
-  if (mode !== 3) $('#xInsp').replaceChildren();
+  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); body.classList.toggle('x-mapcheck', mode === 4); syncTab(); syncBlocks();
+  if (mode !== 3 && mode !== 4) $('#xInsp').replaceChildren();
 
   if (cur.route === 'explore') { const u = `url(${DATA}radar_scans/${d}.webp)`, mi = $('#xMiniImg'); if (mi.dataset.u !== u) { mi.dataset.u = u; mi.style.backgroundImage = u; } }      // not downloaded until Explore is open
   paintMini();
   $$('#xModes button').forEach((b) => { const on = +b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('#xLegend').innerHTML = LEGENDS[mode].map(([c, name]) => `<span><i style="background:${c}"${c === 'transparent' ? ' hidden' : ''}></i>${name}</span>`).join('');
+  $('#xLegend').innerHTML = (mode === 4 ? mcLegend() : LEGENDS[mode]).map(([c, name]) => `<span><i style="background:${c}"${c === 'transparent' ? ' hidden' : ''}></i>${name}</span>`).join('');
   if (tourI >= 0) {
     const s = TOUR[tourI]; $('#xTitle').textContent = s.title; $('#xMeta').textContent = mode === 2 ? `Change map · ${fmt(d, false)} compared with ${first}` : `Radar · scan of ${fmt(d)}`; $('#xBody').textContent = s.text;
     $('#xTourN').textContent = `Stop ${tourI + 1} of ${TOUR.length}`; $('#xTourPrev').disabled = tourI === 0; $('#xTourNext').textContent = tourI === TOUR.length - 1 ? 'Finish' : 'Next stop';
@@ -783,6 +785,8 @@ function renderExplore() {
     $('#xBody').textContent = 'Every field returns the radar differently. Leafy crops and forest are green, where HV is strong. Bare or harvested fields are purple. Flooded paddies are pale and bright, where HH is strong. Open water is black.';
   } else if (mode === 3) {
     renderSamples();
+  } else if (mode === 4) {
+    renderMC();
   } else {
     const c = CLS.find((x) => x.k === xCls), vals = rows.map((r) => r[xCls] || 0), max = Math.max(1, ...vals);
     $('#xTitle').textContent = c.name; $('#xMeta').textContent = dateIdx ? `${fmt(d, false)} compared with ${first}, ${dayOf(dateIdx)} days apart · changes over ${thr} dB` : `${first} is the first scan, the reference. Step forward to see what changed.`;
@@ -973,6 +977,64 @@ function evidenceHTML(d) {
     ${gaps.length ? `<p class="x-ev-sub">No clear optical pass</p><ul class="x-ev-gaps">${gaps.map((g) => `<li><b>${dmy(g.radar_date)}</b> ${esc(g.reason || '')}</li>`).join('')}</ul>` : ''}
     <p class="x-fine">${esc(d.evidence_note || 'Optical chips are context for a human viewer, not validation and not 2026 truth.')} False colour: growing crops green, bare or harvested soil pink, open water dark. Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer.</p></section>`;
 }
+// ---------------------------------------------------------------- EXPLORE: Map check (mode 4)
+// Naman's layer hand-off (NASA_Space_Apps_2026 PR #20, merge 7bc4838; sanjiang-ml/app_layers/), copied unchanged into
+// data/sanjiang/ml_layers/ and checked against its SHA256SUMS. Two XYZ tile sets on the same grid and scheme as change_tiles:
+// the rice score and the rule-based review state on old rice. Both come from the EXPLORATORY U-Net (its own folds, which include
+// the contract's frozen test blocks, whole-scene normalisation, all ten dates), not from SegViT, E1 or E2: stitched out-of-fold
+// model scores, not a deployed model. Scores are not calibrated probabilities; review flags are rule-based and unvalidated. The
+// wording and every number shown come from layers_manifest.json; if it is missing or not real data, the view says so and shows nothing.
+const MC = { man: null, err: null, layer: 'rice_score_2026', added: false, tiles: null };
+const MC_EMPTY = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII='), (c) => c.charCodeAt(0));      // 1 px, transparent
+const MC_PAINT = { rice_score_2026: 0.85, review_state_2026: 0.95 };
+function loadMC() {
+  if (MC.man || MC.err || MC.loading) return MC.loading;
+  const get = (f, as) => fetch(`${DATA}ml_layers/${f}`).then((r) => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r[as](); });
+  MC.loading = Promise.all([get('layers_manifest.json', 'json'), get('SHA256SUMS', 'text')])
+    .then(([m, sums]) => { if (m.is_mock !== false) throw new Error('not real data'); MC.tiles = new Set(sums.split('\n').map((l) => l.split(/\s+/)[1]).filter(Boolean)); MC.man = m; })
+    .catch((e) => { MC.err = String(e.message || e); })
+    .finally(() => { MC.loading = null; addMCLayers(); if (mode === 4) renderExplore(); });
+  return MC.loading;
+}
+function addMCLayers() {
+  if (!MC.man || MC.added) return;
+  if (!map) { if (!MC.waiting) { MC.waiting = true; mapShown.then(() => { if (map) addMCLayers(); }); } return; }      // the map may come up after the manifest
+  MC.added = true;
+  ML.addProtocol('mctile', async (params, ac) => {      // listed tiles from the package, a transparent pixel for tiles it left out as empty
+    const path = params.url.slice('mctile://'.length); if (!MC.tiles.has(path)) return { data: MC_EMPTY.slice().buffer };
+    const r = await fetch(`${DATA}ml_layers/${path}`, { signal: ac.signal }); if (!r.ok) throw new Error(`${path}: HTTP ${r.status}`); return { data: await r.arrayBuffer() };
+  });
+  for (const L of MC.man.layers) {
+    map.addSource(`mc-${L.id}`, { type: 'raster', tiles: [`mctile://${L.files.tiles}`], tileSize: 256, minzoom: 5, maxzoom: 12, bounds: CHANGE_BOUNDS, attribution: 'Map check: exploratory U-Net, out-of-fold' });
+    map.addLayer({ id: `mc-${L.id}`, type: 'raster', source: `mc-${L.id}`, layout: { visibility: 'none' }, paint: { 'raster-opacity': MC_PAINT[L.id] ?? 0.9, 'raster-fade-duration': 150, 'raster-resampling': 'nearest' } });
+  }
+  syncMC();
+}
+function syncMC() {                                 // only the chosen layer, only on Explore's Map check view (hidden layers fetch no tiles)
+  if (!MC.added) return;
+  for (const L of MC.man.layers) { const v = cur.route === 'explore' && mode === 4 && MC.layer === L.id ? 'visible' : 'none'; if (map.getLayoutProperty(`mc-${L.id}`, 'visibility') !== v) map.setLayoutProperty(`mc-${L.id}`, 'visibility', v); }
+}
+const mcLegend = () => MC.layer === 'review_state_2026'
+  ? [['#e66101', 'Review: rule-based flag, not validated'], ['#7896be', 'Old rice (2017 to 2019 map), not flagged']]
+  : [['linear-gradient(90deg, #fff, #0b5d1e)', 'Rice score 0 to 100 (not a calibrated probability)']];
+function renderMC() {
+  const box = $('#xInsp'); $('#xTitle').textContent = 'Map check';
+  if (MC.err) { $('#xMeta').textContent = ''; $('#xBody').textContent = `The map-check layers could not be loaded (${MC.err}), so nothing is shown.`; box.replaceChildren(); return; }
+  if (!MC.man) { $('#xMeta').textContent = 'Loading the layer manifest…'; $('#xBody').textContent = ''; box.replaceChildren(); loadMC(); return; }
+  const L = MC.man.layers.find((l) => l.id === MC.layer), cov = L.coverage, sc = MC.man.layers.find((l) => l.id === 'rice_score_2026');
+  const cv = (sc.provenance.cross_validation_agreement.match(/[\d.]+(?:, [\d.]+){4}/) || [''])[0];
+  $('#xMeta').textContent = 'Exploratory U-Net, not SegViT, E1 or E2 · out-of-fold model scores, not a deployed model';
+  $('#xBody').textContent = 'These two layers come from the exploratory U-Net, not from SegViT, E1 or E2. Everything is agreement or disagreement with the 2017 to 2019 map, not validated 2026 land cover.';
+  const tab = (id, name) => `<button data-l="${id}" aria-pressed="${MC.layer === id}"${MC.layer === id ? ' class="on"' : ''}>${name}</button>`;
+  const detail = MC.layer === 'review_state_2026'
+    ? `<p class="x-fine"><b>Review flag (rule-based, not validated).</b> Rice on the 2017 to 2019 map in all three years, but a 2026 rice score below 0.2, in a patch of at least 1 ha. It marks a place to inspect, not a finding that rice stopped. ${cov.review_area_km2.toLocaleString('en-US')} km² flagged, ${esc(cov.review_share_of_eligible)} of ${Math.round(cov.eligible_area_km2).toLocaleString('en-US')} km² of old rice in the 66 labelled 10 km blocks.</p>
+       <p class="x-fine">The 0.2 cut-off is a fixed operating point, not tuned or validated: the flagged share is 2.5% at 0.05, 4.8% at 0.2 and 7.0% at 0.5. Small patches can drop out when zoomed out.</p>`
+    : `<p class="x-fine"><b>Rice score, 0 to 100.</b> Higher means the 2026 radar season looks more like rice. Not a calibrated probability and not a probability of being correct. ${(cov.valid_area_km2).toLocaleString('en-US', { maximumFractionDigits: 0 })} km² covered; ${cov.nodata_px} pixels without a full radar season are left blank.</p>`;
+  box.innerHTML = `<div class="x-mc-tabs" role="group" aria-label="Map-check layer">${tab('rice_score_2026', 'Rice score')}${tab('review_state_2026', 'Review flags')}</div>${detail}
+    <p class="x-fine">Each pixel's score comes from the fold model that did not train on its 10 km block, or, in the 34 blocks never used in training, the mean of all five. The U-Net used its own folds (they include the contract's frozen test blocks), whole-scene normalisation and all ten scans, so its fold agreement${cv ? ` (macro-F1 ${esc(cv)})` : ''} is exploratory and not comparable to SegViT, E1 or E2.</p>
+    <p class="x-fine">2023 map check: inconclusive. Hand check: 0 of 300 points labelled. Full season, all scans through ${dmy(dates.at(-1))}.</p>`;
+  $$('.x-mc-tabs button', box).forEach((b) => b.addEventListener('click', () => { MC.layer = b.dataset.l; syncMC(); renderExplore(); }));
+}
 // the minimap: scene picture <-> lng/lat by interpolating between the picture's four corners
 function uvOf(lng, lat) { let u = 0.5, v = 0.5; for (let k = 0; k < 3; k++) { const t = lerp(COORDS[0][1], COORDS[1][1], u), b = lerp(COORDS[3][1], COORDS[2][1], u); v = (t - lat) / (t - b); const l = lerp(COORDS[0][0], COORDS[3][0], v), r = lerp(COORDS[1][0], COORDS[2][0], v); u = (lng - l) / (r - l); } return [u, v]; }
 function llOf(u, v) { return [lerp(lerp(COORDS[0][0], COORDS[1][0], u), lerp(COORDS[3][0], COORDS[2][0], u), v), lerp(lerp(COORDS[0][1], COORDS[1][1], u), lerp(COORDS[3][1], COORDS[2][1], u), v)]; }
@@ -1078,11 +1140,15 @@ function initProbe() {
   });
 }
 $('#xMiniImg').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); if (tourI >= 0) setTour(-1); fly({ center: llOf((e.clientX - r.left) / r.width / 1.024, (e.clientY - r.top) / r.height / 1.024) }, 1500); });
-function placeSeg() { const b = $('#xModes button.on'), pill = $('#xModes .seg-pill'); if (b) { pill.style.left = `${b.offsetLeft}px`; pill.style.width = `${b.offsetWidth}px`; } }
+function placeSeg() {
+  const seg = $('#xModes'), b = $('#xModes button.on'), pill = $('#xModes .seg-pill'); if (!b) return; pill.style.left = `${b.offsetLeft}px`; pill.style.width = `${b.offsetWidth}px`;
+  if (seg.scrollWidth > seg.clientWidth) seg.scrollTo({ left: clamp(b.offsetLeft - (seg.clientWidth - b.offsetWidth) / 2, 0, seg.scrollWidth - seg.clientWidth), behavior: reduced ? 'auto' : 'smooth' });      // phones: five views scroll sideways
+}
 function setMode(m) {
   if (tourI >= 0) { tourI = -1; $('#xTourBtn').classList.remove('on'); $('#xTour').hidden = true; $('#xCard').classList.remove('touring'); }
   const was = mode; mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
   if (m === 3) { loadSamples(); if (was !== 3 && SMP.idx && !SMP.sel) fitSamples(); }
+  if (m === 4) loadMC();
   if (m !== 2) hideProbe(); else loadMask(dates[dateIdx]);
   renderExplore(); placeSeg();
   if (was !== m && !reduced && cur.route === 'explore') {      // the panel's words and the legend rise in with the new view, while the map cross-fades
@@ -1162,7 +1228,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
     else if (e.key === 'ArrowLeft') { setPlay(false); showDate(Math.max(0, dateIdx - 1)); }
     else if (e.key === 'ArrowRight') { setPlay(false); showDate(Math.min(dates.length - 1, dateIdx + 1)); }
-    else if ('1234'.includes(e.key)) setMode(+e.key - 1);
+    else if ('12345'.includes(e.key)) setMode(+e.key - 1);
     else if (e.key.toLowerCase() === 't') setTour(tourI + 1 >= TOUR.length ? -1 : tourI + 1);
     else if (e.key.toLowerCase() === 'o') fly(poseFor('explore'), 1800);
     else if (e.key === '?') setHelp($('#xHelp').hidden);

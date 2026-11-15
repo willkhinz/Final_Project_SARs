@@ -597,7 +597,9 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 body[data-route="explore"] .nav-bar { display: none !important; }
 /* ---------------------------------------------------------------- Explore: Sample locations (the ML team's export, real model output)
    Six numbered points on the map; the Explore panel becomes the inspector for the one clicked. The ring colour is the rule-based state. */
-.x-card:not([data-mode="3"]) .x-insp, .x-insp:empty { display: none; }
+.x-card:not([data-mode="3"]):not([data-mode="4"]) .x-insp, .x-insp:empty { display: none; }
+.x-card[data-mode="4"] { max-height: calc(100vh - clamp(92px, 7.24vw, 139px) - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+.x-mc-tabs { display: flex; gap: 6px; margin: 4px 0 8px; } .x-mc-tabs button { font: 600 13px/1 var(--font); color: var(--ink); background: rgba(255, 255, 255, .08); border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer; } .x-mc-tabs button.on { background: #fff; color: #0b0e0e; }
 .x-card[data-mode="3"] { max-height: calc(100vh - clamp(92px, 7.24vw, 139px) - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 body.x-samples .x-mini { display: none; }      /* the inspector needs the left side down to the dock; the six points are framed for you anyway */
 .x-insp { margin-top: 8px; }
@@ -645,11 +647,12 @@ body.x-samples[data-route="explore"] .smp:hover, body.x-samples[data-route="expl
 .x-smp-back:hover { background: rgba(255, 255, 255, .22); } .x-smp-back:active { transform: scale(.96); }
 .x-legend span i[hidden] { display: none; }
 @media (max-width: 760px) {
-  .x-card[data-mode="3"] { max-height: 46vh; }      /* the map keeps the space between it and the dock (the intro paragraph stays hidden, as on the other views) */
+  .x-card[data-mode="3"], .x-card[data-mode="4"] { max-height: 46vh; }
+  #xModes { max-width: 100%; overflow-x: auto; scrollbar-width: none; } #xModes::-webkit-scrollbar { display: none; } #xModes button { flex: none; }      /* the map keeps the space between it and the dock (the intro paragraph stays hidden, as on the other views) */
   .x-smp-list button { min-height: 34px; padding: 4px 10px 4px 6px; font-size: 13px; } .x-smp-list { gap: 4px; }
 }
 @media (max-height: 520px) {
-  .x-card[data-mode="3"] { max-height: calc(100vh - 78px - 112px); width: min(42vw, 380px); }
+  .x-card[data-mode="3"], .x-card[data-mode="4"] { max-height: calc(100vh - 78px - 112px); width: min(42vw, 380px); }
   #xInspChart { height: 110px; } .x-score-row b { font-size: 18px; } .x-facts { font-size: 13px; gap: 5px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .smp { transition: none; } }

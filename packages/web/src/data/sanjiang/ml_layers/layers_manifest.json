@@ -1,0 +1,144 @@
+{
+ "schema_version": "0.1",
+ "is_mock": false,
+ "region_id": "sanjiang",
+ "status": "Data only: these tiles are not wired into any map yet and have not been viewed in the app. Review threshold is a fixed operating point, not tuned or validated.",
+ "generated": "2026-11-15 PT by Naman's agent; no model was run, layers are re-encodings of notebook 05 outputs",
+ "layers": [
+  {
+   "id": "rice_score_2026",
+   "files": {
+    "tiles": "rice_score_2026/{z}/{x}/{y}.webp"
+   },
+   "provenance": {
+    "model": "U-Net, 3 classes (rice, dryland crop, non-crop), HH+HV, 10 dates 2026-06-23 to 2026-10-21 (includes 2026-06-23)",
+    "checkpoints": "unet_fold0.pt ... unet_fold4.pt on Naman's Drive, sanjiang_nisar_gcov_2026/ml_outputs/ [not opened in this session]",
+    "training_notebook": "notebook 02 (U-Net land cover), run in Colab; its training code is not in the repository, so there is no code commit for training",
+    "export_notebook": "05_app_layers.ipynb (repo: sanjiang-ml/notebooks_export/05_app_layers.ipynb at main d131f1c); it loads unet_final_prob.npy and writes the GeoTIFFs",
+    "exported": "2026-11-14 15:43 PT",
+    "prediction_type": {
+     "status": "Confirmed by Naman, 2026-11-15 10:46 PT: stitched out-of-fold map. No model trained on all the data was ever run. Naman notes one caveat that a short check would close; that check has not been run.",
+     "per_pixel": "In the 66 labelled 10 km blocks: the score from the one fold model that did not train on that block. In the other 34 blocks (no labels, or under 2% labelled pixels, never used in training): the mean of all 5 fold models. No pixel's score comes from a model that saw labels from its own block.",
+     "not_proven_in_repo": "The code that wrote unet_final_prob.npy (notebook 02) is not in the repository; the statement rests on notebook 05, the sibling script and Naman's confirmation.",
+     "folds": "Notebook 02/05's own 5 folds over 66 labelled blocks (seed 0). These are NOT the contract folds: they include the contract's 15 frozen test blocks, and normalisation used the whole scene.",
+     "wording_for_app": "Out-of-fold model scores, not a deployed model. Do not label this layer 'deployed prediction'."
+    },
+    "cross_validation_agreement": "U-Net macro-F1 vs 2017-2019 labels per fold: 0.911, 0.887, 0.909, 0.917, 0.861 (cv_results_02_unet_landcover.csv). Exploratory, not comparable to E1/E2/C1.",
+    "not_the_contract_model": "These layers come from the exploratory U-Net, not from C1 SegViT or E1/E2."
+   },
+   "meaning": "Rice score from the U-Net, 0 to 100 (score x 100, rounded). Higher means the 2026 radar series looks more like rice.",
+   "encoding": {
+    "tiles": "white (0) to dark green (100), no data transparent; lossless WebP"
+   },
+   "coverage": {
+    "valid_px": 24999708,
+    "nodata_px": 292,
+    "valid_area_km2": 9999.88,
+    "nodata_mask": "255 in the GeoTIFF (pixels without a finite HH and HV value on all 10 dates)",
+    "source_grid": {
+     "epsg": 32653,
+     "spacing_m": 20.0,
+     "x0": 308140.0,
+     "y0": 5362480.0,
+     "width": 5000,
+     "height": 5000,
+     "note": "identical to region_manifest grid"
+    },
+    "tiles": {
+     "scheme": "XYZ, Web Mercator, 256 px, lossless WebP, zoom 5 to 12 (about 26 m per pixel at zoom 12), same layout as data/sanjiang/change_tiles",
+     "tile_count": 390,
+     "empty_tiles": "not written; a missing tile means no data there",
+     "resampling": "nearest at zoom 11-12; rice score averaged below zoom 11; review state nearest at all zooms, so small patches can drop out when zoomed out",
+     "checksums": "SHA256SUMS in this folder",
+     "bounds_wgs84_west_south_east_north": [
+      132.408488,
+      47.487456,
+      133.780075,
+      48.408777
+     ]
+    }
+   },
+   "interpretation": [
+    "Scores are model scores, not calibrated probabilities and not a probability of being correct.",
+    "Everything is agreement or disagreement with the 2017-2019 reference map, not validated 2026 land cover.",
+    "2023 map check: inconclusive (two reference maps disagree on size). Hand check: 0 of 300 points labelled."
+   ],
+   "source_geotiff": {
+    "name": "rice_probability_2026.tif",
+    "sha256": "b6222a3a072d21af28e120960a559b8415ca2519ab14b6a125b4357fe741c9a5",
+    "location": "team Drive, not in this repo"
+   }
+  },
+  {
+   "id": "review_state_2026",
+   "files": {
+    "tiles": "review_state_2026/{z}/{x}/{y}.webp"
+   },
+   "provenance": {
+    "model": "U-Net, 3 classes (rice, dryland crop, non-crop), HH+HV, 10 dates 2026-06-23 to 2026-10-21 (includes 2026-06-23)",
+    "checkpoints": "unet_fold0.pt ... unet_fold4.pt on Naman's Drive, sanjiang_nisar_gcov_2026/ml_outputs/ [not opened in this session]",
+    "training_notebook": "notebook 02 (U-Net land cover), run in Colab; its training code is not in the repository, so there is no code commit for training",
+    "export_notebook": "05_app_layers.ipynb (repo: sanjiang-ml/notebooks_export/05_app_layers.ipynb at main d131f1c); it loads unet_final_prob.npy and writes the GeoTIFFs",
+    "exported": "2026-11-14 15:43 PT",
+    "prediction_type": {
+     "status": "Confirmed by Naman, 2026-11-15 10:46 PT: stitched out-of-fold map. No model trained on all the data was ever run. Naman notes one caveat that a short check would close; that check has not been run.",
+     "per_pixel": "In the 66 labelled 10 km blocks: the score from the one fold model that did not train on that block. In the other 34 blocks (no labels, or under 2% labelled pixels, never used in training): the mean of all 5 fold models. No pixel's score comes from a model that saw labels from its own block.",
+     "not_proven_in_repo": "The code that wrote unet_final_prob.npy (notebook 02) is not in the repository; the statement rests on notebook 05, the sibling script and Naman's confirmation.",
+     "folds": "Notebook 02/05's own 5 folds over 66 labelled blocks (seed 0). These are NOT the contract folds: they include the contract's 15 frozen test blocks, and normalisation used the whole scene.",
+     "wording_for_app": "Out-of-fold model scores, not a deployed model. Do not label this layer 'deployed prediction'."
+    },
+    "cross_validation_agreement": "U-Net macro-F1 vs 2017-2019 labels per fold: 0.911, 0.887, 0.909, 0.917, 0.861 (cv_results_02_unet_landcover.csv). Exploratory, not comparable to E1/E2/C1.",
+    "not_the_contract_model": "These layers come from the exploratory U-Net, not from C1 SegViT or E1/E2."
+   },
+   "meaning": "Rule-based review state on old rice only. 1 = review: rice in all of 2017, 2018 and 2019 on the reference map, but 2026 rice score below 0.2, in a connected patch of at least 25 pixels (1 ha). 0 = old rice, not flagged. This is disagreement with the 2017-2019 map, an 'inspect here' flag, not a finding that rice stopped.",
+   "encoding": {
+    "tiles": "orange = review, light blue-grey = old rice not flagged, transparent elsewhere; lossless WebP"
+   },
+   "coverage": {
+    "eligible_px": 6381169,
+    "eligible_area_km2": 2552.47,
+    "review_px": 310363,
+    "review_area_km2": 124.15,
+    "review_share_of_eligible": "4.86%",
+    "eligible_definition": "rice in all three years 2017-2019, valid radar, inside a labelled 10 km block (66 of 100 blocks)",
+    "nodata_mask": "255 = not eligible or no data (18,618,831 px)",
+    "source_grid": {
+     "epsg": 32653,
+     "spacing_m": 20.0,
+     "x0": 308140.0,
+     "y0": 5362480.0,
+     "width": 5000,
+     "height": 5000,
+     "note": "identical to region_manifest grid"
+    },
+    "tiles": {
+     "scheme": "XYZ, Web Mercator, 256 px, lossless WebP, zoom 5 to 12 (about 26 m per pixel at zoom 12), same layout as data/sanjiang/change_tiles",
+     "tile_count": 236,
+     "empty_tiles": "not written; a missing tile means no data there",
+     "resampling": "nearest at zoom 11-12; rice score averaged below zoom 11; review state nearest at all zooms, so small patches can drop out when zoomed out",
+     "checksums": "SHA256SUMS in this folder",
+     "bounds_wgs84_west_south_east_north": [
+      132.408488,
+      47.487456,
+      133.780075,
+      48.408777
+     ]
+    }
+   },
+   "interpretation": [
+    "Scores are model scores, not calibrated probabilities and not a probability of being correct.",
+    "Everything is agreement or disagreement with the 2017-2019 reference map, not validated 2026 land cover.",
+    "2023 map check: inconclusive (two reference maps disagree on size). Hand check: 0 of 300 points labelled.",
+    "The GeoTIFF stores rounded scores, so 2,060 flagged pixels show a stored value of 20; their unrounded score was below 0.2.",
+    "Publishing this layer lets anyone look up the stratum of the 300 hand-check points. Keep labelers away from it until labelling is done.",
+    "Threshold: P_STOP = 0.2 is a fixed constant in notebook 05, with a minimum patch of 25 px. It was not tuned or validated on labelled 2026 data, and the repository holds no record of why 0.2 was picked.",
+    "Sensitivity (recomputed from the rounded GeoTIFF with the same 25 px patch rule): flagged share of eligible old rice is 2.5% at 0.05, 3.6% at 0.10, 4.3% at 0.15, 4.8% at 0.20, 5.3% at 0.25, 5.6% at 0.30, 7.0% at 0.50. 80% of eligible old rice scores 0.90 or higher and 8.6% lies between 0.20 and 0.80, so the flagged area changes gradually with the threshold; 0.2 is an operating point, not a natural break."
+   ],
+   "source_geotiff": {
+    "name": "rice_stopped_candidates.tif",
+    "sha256": "6ffc20ac8105ca97119827699aaebaadd0947e08861a0282fc8fa29ddd4f9bb2",
+    "location": "team Drive, not in this repo"
+   }
+  }
+ ]
+}
