@@ -65,9 +65,9 @@ export default {
 		}),
 		new rspack.CopyRspackPlugin({
 			patterns: [
-				{ from: "src/data" },
-        { from: "src/img" },
-        { from: "src/models" }
+				{ from: "src/data", to: "../../dist/public/data" },
+        { from: "src/img", to: "../../dist/public/img" },
+        { from: "src/models", to: "../../dist/public/models" }
 			],
 		})
   ],

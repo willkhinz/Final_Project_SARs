@@ -8,6 +8,8 @@
 
 import * as ML from "maplibre-gl";
 
+import "./v3.css";
+
 if (new URLSearchParams(location.search).has('timerframes')) {
   let id = 0; const live = new Map();
   window.requestAnimationFrame = (f) => { const k = ++id; live.set(k, setTimeout(() => { live.delete(k); f(performance.now()); }, 16)); return k; };
