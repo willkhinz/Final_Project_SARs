@@ -308,7 +308,13 @@ async function initMap() {
     if (cur.route === 'explore') setLimits(true);
     applyLook(lookFor(cur.route), 1400).then(preloadScans);
     const ready =() => { body.classList.add('map-ready'); mapShownDone(); }; m.once('idle', ready); setTimeout(ready, 2600);
-    const attrib = $('#map .maplibregl-ctrl-attrib'); if (attrib && innerWidth < 900) { attrib.classList.remove('maplibregl-compact-show'); attrib.removeAttribute('open'); }      // small screens: credits start folded behind the (i)
+    // small or short screens: credits fold behind the (i), so they don't sit over Explore's tool row; also when a window shrinks to that
+    const attrib = $('#map .maplibregl-ctrl-attrib'), small = () => innerWidth < 900 || innerHeight < 500;
+    const foldAttrib = () => { if (attrib) { attrib.classList.remove('maplibregl-compact-show'); attrib.removeAttribute('open'); } };
+    let wasSmall = small(); if (wasSmall) foldAttrib();
+    addEventListener('resize', () => { const s = small(); if (s && !wasSmall) foldAttrib(); wasSmall = s; });
+    // MapLibre only adds its compact classes (shown open) once the first source credits arrive, after this runs: fold that first opening too
+    if (attrib) { const mo = new MutationObserver(() => { if (attrib.classList.contains('maplibregl-compact-show')) { mo.disconnect(); if (small()) foldAttrib(); } }); mo.observe(attrib, { attributes: true, attributeFilter: ['class'] }); setTimeout(() => mo.disconnect(), 20000); }
     m.on('move', () => { placePins(); paintMini(); });
     placePins();
   } catch (e) { console.warn('live map unavailable, showing the still image instead', e); mapShownDone(); }
