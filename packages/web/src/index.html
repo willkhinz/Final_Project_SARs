@@ -136,9 +136,9 @@
           <p class="lead-xl rv">Forest, fields and a town between them. The same 22 kilometres of the Sanjiang Plain, drawn three ways from the tiles the map streams.</p>
         </div>
         <div class="gallery-track" id="galleryTrack">
-          <figure class="view"><div class="view-media"><img src="img/view_color.webp" width="1120" height="700" loading="lazy" decoding="async" alt="True-colour satellite image of the Sanjiang Plain: dark forested hills above a grid of green and tan farm fields" loading="lazy"><span class="chip">Colour</span><span class="view-n">01</span></div><figcaption><b>Colour</b> is a Sentinel-2 composite, averaged from cloud-free looks. It is what a camera sees when the sky cooperates.</figcaption></figure>
-          <figure class="view"><div class="view-media"><img src="img/view_radar.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Radar image of the same area: forest bright green, fields dark purple with pale pink patches, roads and field edges glowing" loading="lazy"><span class="chip">Radar</span><span class="view-n">02</span></div><figcaption><b>Radar</b> turns HH and HV backscatter into colour. Forest is bright green, fields are dark purple, roads and field edges glow. This is June 23, straight from NISAR.</figcaption></figure>
-          <figure class="view"><div class="view-media"><img src="img/view_change.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Change map of the same area: violet, teal and green patches across the fields on a grey base, with the forest unchanged" loading="lazy"><span class="chip">Change</span><span class="view-n">03</span></div><figcaption><b>Change</b> compares October 21 with the first scan, June 23. Violet is paddy water that turned to crop. Teal is wet ground, green is crop growth and red is harvest.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="img/view_color.webp" width="1120" height="700" loading="lazy" decoding="async" alt="True-colour satellite image of the Sanjiang Plain: dark forested hills above a grid of green and tan farm fields" loading="lazy"><span class="view-n">01</span></div><figcaption><b>Colour</b> is a Sentinel-2 composite, averaged from cloud-free looks. It is what a camera sees when the sky cooperates.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="img/view_radar.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Radar image of the same area: forest bright green, fields dark purple with pale pink patches, roads and field edges glowing" loading="lazy"><span class="view-n">02</span></div><figcaption><b>Radar</b> turns HH and HV backscatter into colour. Forest is bright green, fields are dark purple, roads and field edges glow. This is June 23, straight from NISAR.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="img/view_change.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Change map of the same area: violet, teal and green patches across the fields on a grey base, with the forest unchanged" loading="lazy"><span class="view-n">03</span></div><figcaption><b>Change</b> compares October 21 with the first scan, June 23. Violet is paddy water that turned to crop. Teal is wet ground, green is crop growth and red is harvest.</figcaption></figure>
         </div>
         <div class="wrap gallery-foot" aria-hidden="true"><div class="gallery-bar"><i id="galleryFill"></i></div><span><b id="galleryN">01</b> / 03</span></div>
       </div>
@@ -235,12 +235,11 @@
     <!-- the old site's "Fly it yourself": a way into the live map from the middle of the page -->
     <div class="block" id="fly">
       <div class="wrap">
-        <p class="kicker rv">Explore</p>
         <h2 class="h-xl rv">Fly it yourself.</h2>
         <p class="lead-xl rv">The whole scene, live in your browser. Drop from an overview of the plain to single fields, switch between Satellite, Radar and Change, and scrub through all ten scans.</p>
         <a class="frame rv" href="#/explore" aria-label="Open the live map">
           <img src="img/poster.webp" width="1280" height="720" alt="" loading="lazy">
-          <span class="frame-cta"><span class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Open the live map</span><small>Runs on WebGL. Imagery and terrain stream in as you zoom.</small></span>
+          <span class="frame-cta"><span class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Open the live map</span></span>
         </a>
         <div class="frame-bar rv">
           <ul class="keys"><li><kbd>Drag</kbd> pan</li><li><kbd>Right-drag</kbd> orbit</li><li><kbd>Scroll</kbd> zoom</li><li><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> views</li><li><kbd>T</kbd> tour</li></ul>
@@ -251,7 +250,6 @@
 
     <div class="block" id="method">
       <div class="wrap">
-        <p class="kicker rv">Method</p>
         <h2 class="h-xl rv">From orbit to browser.</h2>
         <p class="lead-xl rv">Four steps, all scripted. Each one is a Python file in the project, so the map can be rebuilt for any other NISAR scene.</p>
         <ol class="steps rv-group">
