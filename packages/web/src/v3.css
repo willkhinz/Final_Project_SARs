@@ -743,12 +743,13 @@ body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(sma
 #xSpark circle { stroke: var(--well); }
 .x-score-bar i { box-shadow: 0 0 0 3px var(--cream); }
 .x-ev { border-top-color: var(--line); }
-/* the controls: a dark warm fill with a cream hairline (the glass line stays, and still glints once on arrival) */
+/* the controls: a dark warm fill, no outline (the animated glass line is hidden, as it is on the cream cards) */
 .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost {
   background: rgba(var(--bg-rgb), .78) !important; -webkit-backdrop-filter: blur(10px) !important; backdrop-filter: blur(10px) !important;
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6) !important; text-shadow: none;
 }
 .menu-btn:hover, .btn.ghost:hover { background: rgba(56, 52, 47, .9) !important; }
+:where(.x-time, .seg, .x-legend, .x-mini, .hud, .rail, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::before, :where(.x-time, .seg, .x-legend, .x-mini, .hud, .rail, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::after { display: none; animation: none; }
 .x-probe, .tag, .chip, .cmp-tag { background: rgba(var(--bg-rgb), .8); color: var(--ink); }
 .tag.on { background: var(--hi); color: var(--hi-ink); }
 /* titles in cream, as in the mockup; running text in the warm off-white */
