@@ -26,7 +26,7 @@ const J = (p) => boot.evaluate((u) => fetch(u).then((r) => { if (!r.ok) throw ne
   const idx = await J('data/sanjiang/samples/index.json'), ex = await J('data/sacramento/examples.json');
   const insp = await Promise.all(idx.locations.map((l) => J('data/sanjiang/samples/' + l.file)));
   await boot.close();
-  for (const [vp, opts] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', { ...devices['iPhone 13'] }]]) {
+  for (const [vp, opts] of [['desktop', { viewport: { width: 1440, height: 900 } }], ['phone', { ...devices['iPhone 13'] }]].filter(([n]) => !process.env.QA_ONLY || process.env.QA_ONLY === n)) {      // QA_ONLY=desktop|phone runs one viewport (two processes in parallel are faster on a remote site)
     const T = (n) => `${vp}: ${n}`;
     const ctx = await b.newContext(opts); const p = await ctx.newPage();
     const own = { bad: [], failed: [], tiles: { ok: 0, bad: 0 } }, ext = new Set(), errs = [];
