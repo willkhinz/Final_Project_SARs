@@ -1,0 +1,54 @@
+{
+ "package": "mcp-Google_Drive-blob-1794774076369-icqgcz.zip",
+ "package_sha256": "2a484c484e0a252c26ca8eefeaf97356cdb310e84a9f66d3382762eb6b576163",
+ "package_files_sha256": {
+  "bench/bench.json": "22093f4ea7f70b294ec2c2150936834151e8585116009bd77c228596b9b36581",
+  "catalog/selected.json": "099a80354f1df936bf5c4f379c42a25e302c555ea34e1f3e1eff26e45e436da3",
+  "cdl/cdl2025_grid.json": "32d82956215f52e6ac2990c89976b9f3243e021e8a49a0f49c7d18bfd155cd84",
+  "cdl/cdl2025_usda_source.source.json": "30e21d146085f63f88bf136bad9b5757a5ef59d302d3fceb62e6cf69112220a9",
+  "export/points.json": "088f462b6c3a5aa85fdf0c6b374dde0556cc5b172b68d25b45984cbc5dd94007",
+  "export/region_manifest.json": "b21eddaf9a689755f6f8eed246d2dfbba9ce3bab1402cca05a83ecd5d6558e78",
+  "thermal/sacramento_gdd.csv": "1c0e5346fb5aabc9a54ff65b89784aeaccac003ba6b1bb6c1510b666846cf1d0",
+  "thermal/sacramento_gdd.json": "135639b43e57fed267a303dbfb061f864337ed579a9d9118b901262faef2ba37"
+ },
+ "code_revision": "09add54fe1d5d6d623473f4a802dd97c3ee61f96",
+ "region_id": "sacramento",
+ "created_utc": "2026-11-15T20:00:55.762458",
+ "n_points": 7473,
+ "n_dates": 12,
+ "observations_valid": 89676,
+ "observations_total": 89676,
+ "class_counts": {
+  "Alfalfa": 500,
+  "Almonds": 300,
+  "Corn": 1000,
+  "Fallow/Idle Cropland": 500,
+  "Grassland/Pasture": 300,
+  "Herbaceous Wetlands": 500,
+  "Open Water": 200,
+  "Rice": 3000,
+  "Soybeans": 51,
+  "Sunflower": 49,
+  "Tomatoes": 773,
+  "Walnuts": 300
+ },
+ "n_blocks": 324,
+ "checks": [
+  "dates equal the manifest for every point",
+  "HH/HV/valid/quality arrays all length 12",
+  "no valid value is null",
+  "no missing value stored as 0",
+  "every lon/lat lands in the grid cell its id names",
+  "ids unique",
+  "per-block shards reassemble exactly into points.json"
+ ],
+ "examples": {
+  "Rice": "sacramento-px-1287-1685",
+  "Corn": "sacramento-px-0980-0813",
+  "Tomatoes": "sacramento-px-0303-0800",
+  "Fallow/Idle Cropland": "sacramento-px-0757-1493",
+  "Herbaceous Wetlands": "sacramento-px-0332-0794",
+  "Almonds": "sacramento-px-0119-0846"
+ },
+ "built_by": "packages/web/scripts/build_ca_samples.py"
+}
