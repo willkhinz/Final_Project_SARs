@@ -1,0 +1,8 @@
+{
+ "source": "Open-Meteo ERA5-Land archive, daily Tmax/Tmin",
+ "query": "single point at the grid centre [-121.92, 39.5]; the same point-query method as Sanjiang (thermal.py queries one point at the scene centre). It is not a scene mean.",
+ "gdd": "base 10 C, accumulated from April 1 (contract.py)",
+ "first": "2026-04-01",
+ "last": "2026-10-31",
+ "sha256": "1c0e5346fb5aabc9a54ff65b89784aeaccac003ba6b1bb6c1510b666846cf1d0"
+}
