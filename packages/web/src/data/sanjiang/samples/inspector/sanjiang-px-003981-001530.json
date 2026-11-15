@@ -122,11 +122,620 @@
   "agreement_means": "agreement with the 2017-2019 reference map, not confirmed 2026 truth",
   "rule": "insufficient if < 7 primary scans or |score-0.5| < 0.2; else consistent if the thresholded score matches the reference label, otherwise review"
  },
- "evidence": [],
- "evidence_note": "no dated optical evidence exported yet",
+ "evidence": [
+  {
+   "kind": "pre_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2B_MSIL2A_20260521T021529_R003_T53TLN_20260521T044004",
+   "date": "2026-05-21",
+   "nearest_radar_date": "2026-06-23",
+   "days_from_radar": -33,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20260521_pre_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20260521_pre_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0359,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "pre_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2B_MSIL2A_20260610T021529_R003_T53TLN_20260610T042615",
+   "date": "2026-06-10",
+   "nearest_radar_date": "2026-06-23",
+   "days_from_radar": -13,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20260610_pre_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20260610_pre_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0001,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "in_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2B_MSIL2A_20260809T021529_R003_T53TLN_20260809T042551",
+   "date": "2026-08-09",
+   "nearest_radar_date": "2026-08-10",
+   "days_from_radar": -1,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20260809_in_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20260809_in_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "in_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2C_MSIL2A_20260821T020651_R103_T53TLN_20260821T054016",
+   "date": "2026-08-21",
+   "nearest_radar_date": "2026-08-22",
+   "days_from_radar": -1,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20260821_in_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20260821_in_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "in_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2A_MSIL2A_20260905T022131_R003_T53TLN_20260905T055309",
+   "date": "2026-09-05",
+   "nearest_radar_date": "2026-09-03",
+   "days_from_radar": 2,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20260905_in_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20260905_in_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "in_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2B_MSIL2A_20260915T020649_R103_T53TLN_20260915T041339",
+   "date": "2026-09-15",
+   "nearest_radar_date": "2026-09-15",
+   "days_from_radar": 0,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20260915_in_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20260915_in_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "in_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2A_MSIL2A_20260925T022131_R003_T53TLN_20260925T055410",
+   "date": "2026-09-25",
+   "nearest_radar_date": "2026-09-27",
+   "days_from_radar": -2,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20260925_in_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20260925_in_season_fc.png"
+   },
+   "clear_fraction": 0.9522,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "in_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2C_MSIL2A_20261003T021531_R003_T53TLN_20261003T054815",
+   "date": "2026-10-03",
+   "nearest_radar_date": "2026-10-09",
+   "days_from_radar": -6,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20261003_in_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20261003_in_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  },
+  {
+   "kind": "in_season",
+   "source": "Sentinel-2 L2A (Microsoft Planetary Computer)",
+   "s2_item_id": "S2A_MSIL2A_20261022T021121_R103_T53TLN_20261022T053502",
+   "date": "2026-10-22",
+   "nearest_radar_date": "2026-10-21",
+   "days_from_radar": 1,
+   "asset": {
+    "true_colour": "evidence/sanjiang-px-003981-001530/20261022_in_season_tc.png",
+    "false_colour": "evidence/sanjiang-px-003981-001530/20261022_in_season_fc.png"
+   },
+   "clear_fraction": 1.0,
+   "centre_clear": true,
+   "bright_blue_fraction": 0.0316,
+   "screening_version": "s2_evidence 0.2.0",
+   "rendering": {
+    "chip_size_m": 1280,
+    "output_grid": "EPSG:32653, 10 m, centred on the location's 20 m cell",
+    "resampling": "nearest",
+    "true_colour": {
+     "bands": [
+      "B04",
+      "B03",
+      "B02"
+     ],
+     "native_res_m": [
+      10,
+      10,
+      10
+     ],
+     "stretch": [
+      0,
+      0.2
+     ]
+    },
+    "false_colour": {
+     "bands": [
+      "B11",
+      "B08",
+      "B04"
+     ],
+     "native_res_m": [
+      20,
+      10,
+      10
+     ],
+     "stretch_per_band": [
+      0.4,
+      0.6,
+      0.2
+     ],
+     "legend": "growing crops green, bare or harvested soil pink-magenta, open water dark blue to black"
+    },
+    "scl_native_res_m": 20,
+    "source_crs": "EPSG:32653",
+    "reprojected": false,
+    "outline": "20 m cell marked",
+    "display_px": 256
+   },
+   "quality_review": {
+    "status": "passed",
+    "reviewer": "naman",
+    "note": "image-quality check only (cloud, haze, shadow); not a crop label"
+   },
+   "interpretation_status": "not_reviewed"
+  }
+ ],
+ "evidence_note": "Optical chips are context for a human viewer, not validation and not 2026 truth. Pre-season chips are shown separately as \"Earlier optical context, before the NISAR series begins\": they are not a simultaneous radar observation and do not confirm flooding or transplanting. Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer.",
  "provenance": {
   "samples_digest": "d35407bc2c80cd7d/4debc1cae9e247ac",
   "sample_manifest": "out/samples/manifest.json",
   "data_commit_export": "417d278"
- }
+ },
+ "evidence_gaps": [
+  {
+   "radar_date": "2026-06-23",
+   "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+  },
+  {
+   "radar_date": "2026-07-05",
+   "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+  },
+  {
+   "radar_date": "2026-07-17",
+   "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+  }
+ ]
 }

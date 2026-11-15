@@ -1,0 +1,163 @@
+{
+ "source_export": "export_b51a2b4_20261114_234429",
+ "source_file_sha256": {
+  "ACCEPTANCE.json": "a093bca213a6e2d18bc711aaa908230bb2cf792e7576b3addc6799c93fc9f987",
+  "README.md": "7c19bcf7b0ffe6be733b025f6d3ac3360afe9138d7945cdabc24e62171330c2c",
+  "index.json": "203f476905997a8463f0e8df344da0db4cd804ae09ce84c068de8b404e9a018a",
+  "inspector/sanjiang-px-002059-004786.json": "8130815b54403cd66fe638501beb44be077383b62967f645bcb9c34105d8e4ac",
+  "inspector/sanjiang-px-002392-004553.json": "1ef6253fd5d7bf73b8a4dd0c881ddc2d17652cde254d4f1401dff6f947558363",
+  "inspector/sanjiang-px-002966-004196.json": "6d10d2e309e89505bd5757006cc0fd8a5c6b2867283e2a9f333713cc5aa8fc91",
+  "inspector/sanjiang-px-003230-001290.json": "d51c8784f946c61b7a6a1efabdd7cb8137ca17109b95bc080f444895d5ca7e2b",
+  "inspector/sanjiang-px-003981-001530.json": "b0334c1d7e85f438d3aad82e05dd6d6b00e22ee98c588272b228975e10147996",
+  "inspector/sanjiang-px-004582-004548.json": "84341a606566e0bb95a19d798d3fc40b2ee10ccee2cfe35352fac50cebe4a9a3",
+  "metrics/E1.json": "a05c6a740dfa6250f09999f777add3a2071bbcdc0c1f644e9849410a7aaa93ef",
+  "metrics/E2_paired.json": "735d46680dcdc5eb9db6a7289de213aed26a86f5e1fce027e004315d45054a99",
+  "metrics/E2_summary.json": "d28f47d26e89bb933b63864320cbf7b878d03eb8adddb56fb57b1be629b562b5",
+  "region_manifest.json": "740e3ffbe884480106fcb1314cfba842b618b07ca6ee36d22fb78886e64273a2"
+ },
+ "files_skipped_from_source": [],
+ "evidence_screening_version": "s2_evidence 0.2.0",
+ "evidence_code_version": "0.2.0",
+ "evidence_index_sha256": "9e555aad34dce118e959f5e2bcc025d07f06e944e5334e2645917c5185ae7fa7",
+ "locations": {
+  "sanjiang-px-004582-004548": {
+   "n_pre_season": 0,
+   "n_in_season": 7,
+   "evidence_gaps": [
+    {
+     "radar_date": "2026-06-23",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    },
+    {
+     "radar_date": "2026-07-05",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    },
+    {
+     "radar_date": "2026-10-21",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    }
+   ],
+   "reviewer": "naman",
+   "rejected_in_review": []
+  },
+  "sanjiang-px-003230-001290": {
+   "n_pre_season": 2,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    {
+     "radar_date": "2026-06-23",
+     "reason": "every Sentinel-2 pass that met the screening rule within -6..+6 days was rejected in the human image-quality review"
+    },
+    {
+     "radar_date": "2026-07-17",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    }
+   ],
+   "reviewer": "naman",
+   "rejected_in_review": [
+    "2026-06-22",
+    "2026-08-11",
+    "2026-09-08"
+   ]
+  },
+  "sanjiang-px-003981-001530": {
+   "n_pre_season": 2,
+   "n_in_season": 7,
+   "evidence_gaps": [
+    {
+     "radar_date": "2026-06-23",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    },
+    {
+     "radar_date": "2026-07-05",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    },
+    {
+     "radar_date": "2026-07-17",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    }
+   ],
+   "reviewer": "naman",
+   "rejected_in_review": [
+    "2026-08-11"
+   ]
+  },
+  "sanjiang-px-002392-004553": {
+   "n_pre_season": 0,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    {
+     "radar_date": "2026-06-23",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    },
+    {
+     "radar_date": "2026-07-05",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    }
+   ],
+   "reviewer": "naman",
+   "rejected_in_review": []
+  },
+  "sanjiang-px-002966-004196": {
+   "n_pre_season": 0,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    {
+     "radar_date": "2026-06-23",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    },
+    {
+     "radar_date": "2026-10-21",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    }
+   ],
+   "reviewer": "naman",
+   "rejected_in_review": [
+    "2026-07-17"
+   ]
+  },
+  "sanjiang-px-002059-004786": {
+   "n_pre_season": 0,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    {
+     "radar_date": "2026-06-23",
+     "reason": "no Sentinel-2 pass met the screening rule within -6..+6 days"
+    },
+    {
+     "radar_date": "2026-07-05",
+     "reason": "every Sentinel-2 pass that met the screening rule within -6..+6 days was rejected in the human image-quality review"
+    }
+   ],
+   "reviewer": "naman",
+   "rejected_in_review": [
+    "2026-07-02"
+   ]
+  }
+ },
+ "files_changed": [
+  "inspector/sanjiang-px-004582-004548.json",
+  "inspector/sanjiang-px-003230-001290.json",
+  "inspector/sanjiang-px-003981-001530.json",
+  "inspector/sanjiang-px-002392-004553.json",
+  "inspector/sanjiang-px-002966-004196.json",
+  "inspector/sanjiang-px-002059-004786.json",
+  "README.md"
+ ],
+ "files_byte_identical": [
+  "ACCEPTANCE.json",
+  "index.json",
+  "metrics/E1.json",
+  "metrics/E2_paired.json",
+  "metrics/E2_summary.json",
+  "region_manifest.json"
+ ],
+ "checks": {
+  "scores_states_metrics_unchanged": true,
+  "non_evidence_inspector_fields_equal": true,
+  "every_asset_exists": true,
+  "all_locations_human_checked": true,
+  "source_export_untouched": true
+ },
+ "attribution": "Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer"
+}
