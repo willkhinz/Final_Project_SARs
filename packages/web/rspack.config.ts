@@ -1,23 +1,65 @@
 import { resolve } from "path";
 import { rspack } from "@rspack/core";
 
+const img_regex: RegExp = /^\/?img\/.*$/;
+const model_regex: RegExp = /^\/?models\/.*$/;
+const data_regex: RegExp = /^\/?data\/.*$/;
+
 export default {
+  entry: {
+    main: "./src/v3.js"
+  },
+  experiments: {
+    css: true
+  },
+  externalsType: "asset",
+  externals: [
+    img_regex,
+    model_regex,
+    data_regex
+  ],
   module: {
     rules: [
       {
-        test: /.*/,
-        type: "asset/resource"
+        test: /\.ts$/,
+        exclude: [/node_modules/],
+        use: {
+          loader: "builtin:swc-loader",
+          options: {
+            jsc: {
+              parser: {
+                decorators: true,
+                syntax: "typescript"
+              }
+            }
+          }
+        }
+      },
+      {
+        test: /\.css$/,
+        use: [
+          {
+            loader: "builtin:lightningcss-loader",
+            options: {
+              targets: ">0.5%"
+            }
+          }
+        ],
+        type: "css/auto"
       }
     ]
   },
   plugins: [
-    new rspack.CopyRspackPlugin({
-      patterns: [
-        {
-          from: "src"
-        },
-      ],
-    })
+		new rspack.HtmlRspackPlugin({
+			template: "./src/index.html"
+		}),
+		new rspack.CopyRspackPlugin({
+			patterns: [
+				{ from: "src/data" },
+        { from: "src/img" },
+        { from: "src/models" }
+			],
+		})
   ],
   output: {
     path: resolve(process.cwd(), "../../dist/public")
