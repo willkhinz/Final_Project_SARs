@@ -967,15 +967,16 @@ function evidenceHTML(d) {
   const ev = d.evidence || [], gaps = d.evidence_gaps || []; if (!ev.length && !gaps.length) return '';
   const src = (p) => `${DATA}samples/${String(p || '').replace(/^\.?\//, '')}`;
   const q = (e) => { const r = e.quality_review || {}; return `Image-quality check: ${esc(r.status || 'not recorded')}${r.reviewer ? ` (${esc(r.reviewer)})` : ''}${r.note ? ` · ${esc(r.note)}` : ''}`; };
-  const chip = (e) => { const dd = e.days_from_radar, rel = dd == null ? '' : dd === 0 ? 'Same day as' : `${Math.abs(dd)} day${Math.abs(dd) === 1 ? '' : 's'} ${dd < 0 ? 'before' : 'after'}`;
+  const chip = (e) => { const dd = e.days_from_radar, rel = dd == null ? '' : e.kind === 'pre_season' ? `${Math.abs(dd)} days before the first radar scan` : dd === 0 ? `same day as radar ${dmy(e.nearest_radar_date)}` : `${dd > 0 ? '+' : '−'}${Math.abs(dd)} day${Math.abs(dd) === 1 ? '' : 's'} from radar ${dmy(e.nearest_radar_date)}`;      // agreed wording (EXPORT.md item 5): "Optical 2026-08-11, +1 day from radar 2026-08-10"
     return `<figure class="x-ev-chip"><img src="${esc(src(e.asset?.true_colour))}" data-tc="${esc(src(e.asset?.true_colour))}" data-fc="${esc(src(e.asset?.false_colour))}" width="128" height="128" loading="lazy" alt="Sentinel-2 image of about 1.3 km around this location, ${esc(e.date)}; the 20 m pixel is outlined">
-      <figcaption><b>${dmy(e.date)}</b>${rel ? `<span>${rel} the ${dmy(e.nearest_radar_date)} radar scan</span>` : ''}<span>Clear ${Math.round((e.clear_fraction ?? 0) * 100)}%${e.centre_clear ? ', pixel clear' : ''}${e.rendering?.reprojected ? ' · reprojected' : ''}</span><small>${q(e)}</small></figcaption></figure>`; };
+      <figcaption><b>Optical ${dmy(e.date)}</b>${rel ? `<span>${rel}</span>` : ''}<span>Clear ${Math.round((e.clear_fraction ?? 0) * 100)}%${e.centre_clear ? ', pixel clear' : ''}${e.rendering?.reprojected ? ' · reprojected' : ''}</span><small>${q(e)}</small></figcaption></figure>`; };
   const pre = ev.filter((e) => e.kind === 'pre_season'), ins = ev.filter((e) => e.kind !== 'pre_season');
+  const note = d.evidence_note || 'Optical chips are context for a human viewer, not validation and not 2026 truth.';      // Naman's note carries the Copernicus credit; add it only if missing
   return `<section class="x-ev" aria-label="Optical evidence"><div class="x-ev-head"><h4>Sentinel-2 views of this spot</h4>${ev.length ? '<button class="x-ev-tog" aria-pressed="false">Show false colour</button>' : ''}</div>
     ${pre.length ? `<p class="x-ev-sub">${EV_PRE}</p><div class="x-ev-row">${pre.map(chip).join('')}</div>` : ''}
     ${ins.length ? `<p class="x-ev-sub">Near the radar scans</p><div class="x-ev-row">${ins.map(chip).join('')}</div>` : ''}
     ${gaps.length ? `<p class="x-ev-sub">No clear optical pass</p><ul class="x-ev-gaps">${gaps.map((g) => `<li><b>${dmy(g.radar_date)}</b> ${esc(g.reason || '')}</li>`).join('')}</ul>` : ''}
-    <p class="x-fine">${esc(d.evidence_note || 'Optical chips are context for a human viewer, not validation and not 2026 truth.')} False colour: growing crops green, bare or harvested soil pink, open water dark. Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer.</p></section>`;
+    <p class="x-fine">${esc(note)} False colour: growing crops green, bare or harvested soil pink, open water dark.${/Copernicus/.test(note) ? '' : ' Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer.'}</p></section>`;
 }
 // ---------------------------------------------------------------- EXPLORE: Map check (mode 4)
 // Naman's layer hand-off (NASA_Space_Apps_2026 PR #20, merge 7bc4838; sanjiang-ml/app_layers/), copied unchanged into

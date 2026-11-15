@@ -1,0 +1,162 @@
+{
+ "is_demo": false,
+ "source_index": "export_src",
+ "locations": [
+  {
+   "id": "sanjiang-px-004582-004548",
+   "lonlat": [
+    133.658271,
+    47.583034
+   ],
+   "n_pre_season": 0,
+   "n_in_season": 7,
+   "evidence_gaps": [
+    "2026-06-23",
+    "2026-07-05",
+    "2026-10-21"
+   ],
+   "review_status": "passed",
+   "rejected_dates": [],
+   "n_candidates": 31,
+   "n_read_errors": 0,
+   "file": "evidence/sanjiang-px-004582-004548.json"
+  },
+  {
+   "id": "sanjiang-px-003230-001290",
+   "lonlat": [
+    132.781955,
+    47.812745
+   ],
+   "n_pre_season": 2,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    "2026-06-23",
+    "2026-07-17"
+   ],
+   "review_status": "passed",
+   "rejected_dates": [
+    "2026-06-22",
+    "2026-08-11",
+    "2026-09-08"
+   ],
+   "n_candidates": 64,
+   "n_read_errors": 0,
+   "file": "evidence/sanjiang-px-003230-001290.json"
+  },
+  {
+   "id": "sanjiang-px-003981-001530",
+   "lonlat": [
+    132.851592,
+    47.678917
+   ],
+   "n_pre_season": 2,
+   "n_in_season": 7,
+   "evidence_gaps": [
+    "2026-06-23",
+    "2026-07-05",
+    "2026-07-17"
+   ],
+   "review_status": "passed",
+   "rejected_dates": [
+    "2026-08-11"
+   ],
+   "n_candidates": 59,
+   "n_read_errors": 0,
+   "file": "evidence/sanjiang-px-003981-001530.json"
+  },
+  {
+   "id": "sanjiang-px-002392-004553",
+   "lonlat": [
+    133.649433,
+    47.977032
+   ],
+   "n_pre_season": 0,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    "2026-06-23",
+    "2026-07-05"
+   ],
+   "review_status": "passed",
+   "rejected_dates": [],
+   "n_candidates": 32,
+   "n_read_errors": 0,
+   "file": "evidence/sanjiang-px-002392-004553.json"
+  },
+  {
+   "id": "sanjiang-px-002966-004196",
+   "lonlat": [
+    133.556665,
+    47.872611
+   ],
+   "n_pre_season": 0,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    "2026-06-23",
+    "2026-10-21"
+   ],
+   "review_status": "passed",
+   "rejected_dates": [
+    "2026-07-17"
+   ],
+   "n_candidates": 32,
+   "n_read_errors": 0,
+   "file": "evidence/sanjiang-px-002966-004196.json"
+  },
+  {
+   "id": "sanjiang-px-002059-004786",
+   "lonlat": [
+    133.710366,
+    48.037655
+   ],
+   "n_pre_season": 0,
+   "n_in_season": 8,
+   "evidence_gaps": [
+    "2026-06-23",
+    "2026-07-05"
+   ],
+   "review_status": "passed",
+   "rejected_dates": [
+    "2026-07-02"
+   ],
+   "n_candidates": 34,
+   "n_read_errors": 0,
+   "file": "evidence/sanjiang-px-002059-004786.json"
+  }
+ ],
+ "screening_version": "s2_evidence 0.2.0",
+ "attribution": "Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer",
+ "params": {
+  "collection": "sentinel-2-l2a",
+  "clear_scl": [
+   2,
+   4,
+   5,
+   6
+  ],
+  "min_clear": 0.9,
+  "centre_m": 50.0,
+  "haze_test": "B02 > 0.12 on at most 5% of the chip (unvalidated heuristic)",
+  "pre_season": [
+   "2026-04-15",
+   "2026-06-10"
+  ],
+  "pre_season_max": 2,
+  "pre_season_label": "Earlier optical context, before the NISAR series begins",
+  "match_window": "radar-6 <= optical < radar+6 days",
+  "scene_cloud_prefilter_lt": 95,
+  "tc_stretch": [
+   0.2,
+   0.2,
+   0.2
+  ],
+  "fc_stretch": [
+   0.4,
+   0.6,
+   0.2
+  ],
+  "chip_px": 128,
+  "resampling": "nearest onto EPSG:32653 10 m chip grid; EPSG:32653 sources asserted pixel-aligned"
+ },
+ "generated_utc": "2026-11-15T06:04:17Z",
+ "code_version": "0.2.0"
+}

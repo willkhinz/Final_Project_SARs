@@ -1,0 +1,567 @@
+{
+ "schema_version": "0.1",
+ "is_mock": false,
+ "experiment_id": "E2-paired",
+ "model_version": "temporal encoder",
+ "code_commit": "b51a2b42d481da8e87f024f08378d950d6e7f671",
+ "evaluation_target": "agreement_with_reference_map",
+ "reference_source": "You et al. 2021 stable pixels, 2017-2019",
+ "split": "5-fold spatial block CV, frozen test blocks untouched",
+ "status": "final",
+ "metrics": {
+  "init": {
+   "doy/b10": {
+    "diff": -0.0017,
+    "ci95": [
+     -0.0389,
+     0.0373
+    ],
+    "p_le_0": 0.5275,
+    "wins": "7/15",
+    "a": 0.7165,
+    "b": 0.7182
+   },
+   "doy/b100": {
+    "diff": 0.0437,
+    "ci95": [
+     0.028,
+     0.0614
+    ],
+    "p_le_0": 0.0,
+    "wins": "14/15",
+    "a": 0.8414,
+    "b": 0.7977
+   },
+   "doy/b1000": {
+    "diff": 0.0363,
+    "ci95": [
+     0.0282,
+     0.0466
+    ],
+    "p_le_0": 0.0,
+    "wins": "15/15",
+    "a": 0.856,
+    "b": 0.8198
+   },
+   "doy/b10000": {
+    "diff": 0.0039,
+    "ci95": [
+     0.0022,
+     0.006
+    ],
+    "p_le_0": 0.0,
+    "wins": "12/15",
+    "a": 0.857,
+    "b": 0.853
+   },
+   "doy/bfull": {
+    "diff": -0.0008,
+    "ci95": [
+     -0.003,
+     0.001
+    ],
+    "p_le_0": 0.762,
+    "wins": "10/15",
+    "a": 0.8575,
+    "b": 0.8583
+   },
+   "days_since_anchor/b10": {
+    "diff": 0.0365,
+    "ci95": [
+     0.0028,
+     0.0732
+    ],
+    "p_le_0": 0.017,
+    "wins": "11/15",
+    "a": 0.7496,
+    "b": 0.7131
+   },
+   "days_since_anchor/b100": {
+    "diff": 0.0516,
+    "ci95": [
+     0.0365,
+     0.0699
+    ],
+    "p_le_0": 0.0,
+    "wins": "15/15",
+    "a": 0.8424,
+    "b": 0.7908
+   },
+   "days_since_anchor/b1000": {
+    "diff": 0.0411,
+    "ci95": [
+     0.032,
+     0.0527
+    ],
+    "p_le_0": 0.0,
+    "wins": "15/15",
+    "a": 0.8575,
+    "b": 0.8164
+   },
+   "days_since_anchor/b10000": {
+    "diff": 0.0054,
+    "ci95": [
+     0.0035,
+     0.0079
+    ],
+    "p_le_0": 0.0,
+    "wins": "14/15",
+    "a": 0.8581,
+    "b": 0.8527
+   },
+   "days_since_anchor/bfull": {
+    "diff": -0.0013,
+    "ci95": [
+     -0.004,
+     0.0008
+    ],
+    "p_le_0": 0.846,
+    "wins": "9/15",
+    "a": 0.8567,
+    "b": 0.858
+   },
+   "thermal/b10": {
+    "diff": -0.0181,
+    "ci95": [
+     -0.0635,
+     0.0264
+    ],
+    "p_le_0": 0.7935,
+    "wins": "7/15",
+    "a": 0.6941,
+    "b": 0.7122
+   },
+   "thermal/b100": {
+    "diff": 0.0584,
+    "ci95": [
+     0.0418,
+     0.08
+    ],
+    "p_le_0": 0.0,
+    "wins": "15/15",
+    "a": 0.8511,
+    "b": 0.7927
+   },
+   "thermal/b1000": {
+    "diff": 0.0401,
+    "ci95": [
+     0.0312,
+     0.0515
+    ],
+    "p_le_0": 0.0,
+    "wins": "15/15",
+    "a": 0.8559,
+    "b": 0.8158
+   },
+   "thermal/b10000": {
+    "diff": 0.0057,
+    "ci95": [
+     0.0038,
+     0.0079
+    ],
+    "p_le_0": 0.0,
+    "wins": "15/15",
+    "a": 0.8575,
+    "b": 0.8518
+   },
+   "thermal/bfull": {
+    "diff": 0.0011,
+    "ci95": [
+     -0.0012,
+     0.003
+    ],
+    "p_le_0": 0.146,
+    "wins": "12/15",
+    "a": 0.8586,
+    "b": 0.8576
+   }
+  },
+  "encoding": {
+   "scratch/thermal-doy/b10": {
+    "diff": -0.006,
+    "ci95": [
+     -0.0091,
+     -0.0028
+    ],
+    "p_le_0": 0.9995,
+    "wins": "5/15",
+    "a": 0.7122,
+    "b": 0.7182
+   },
+   "scratch/thermal-doy/b100": {
+    "diff": -0.005,
+    "ci95": [
+     -0.0158,
+     0.0041
+    ],
+    "p_le_0": 0.839,
+    "wins": "5/15",
+    "a": 0.7927,
+    "b": 0.7977
+   },
+   "scratch/thermal-doy/b1000": {
+    "diff": -0.0039,
+    "ci95": [
+     -0.0075,
+     -0.0008
+    ],
+    "p_le_0": 0.996,
+    "wins": "4/15",
+    "a": 0.8158,
+    "b": 0.8198
+   },
+   "scratch/thermal-doy/b10000": {
+    "diff": -0.0013,
+    "ci95": [
+     -0.0026,
+     -0.0
+    ],
+    "p_le_0": 0.9765,
+    "wins": "6/15",
+    "a": 0.8518,
+    "b": 0.853
+   },
+   "scratch/thermal-doy/bfull": {
+    "diff": -0.0007,
+    "ci95": [
+     -0.0022,
+     0.0006
+    ],
+    "p_le_0": 0.8615,
+    "wins": "6/15",
+    "a": 0.8576,
+    "b": 0.8583
+   },
+   "scratch/thermal-days_since_anchor/b10": {
+    "diff": -0.0009,
+    "ci95": [
+     -0.0018,
+     -0.0
+    ],
+    "p_le_0": 0.976,
+    "wins": "7/15",
+    "a": 0.7122,
+    "b": 0.7131
+   },
+   "scratch/thermal-days_since_anchor/b100": {
+    "diff": 0.0019,
+    "ci95": [
+     -0.0093,
+     0.012
+    ],
+    "p_le_0": 0.3385,
+    "wins": "7/15",
+    "a": 0.7927,
+    "b": 0.7908
+   },
+   "scratch/thermal-days_since_anchor/b1000": {
+    "diff": -0.0005,
+    "ci95": [
+     -0.0023,
+     0.0011
+    ],
+    "p_le_0": 0.7195,
+    "wins": "4/15",
+    "a": 0.8158,
+    "b": 0.8164
+   },
+   "scratch/thermal-days_since_anchor/b10000": {
+    "diff": -0.0009,
+    "ci95": [
+     -0.0026,
+     0.0007
+    ],
+    "p_le_0": 0.866,
+    "wins": "7/15",
+    "a": 0.8518,
+    "b": 0.8527
+   },
+   "scratch/thermal-days_since_anchor/bfull": {
+    "diff": -0.0004,
+    "ci95": [
+     -0.0013,
+     0.0004
+    ],
+    "p_le_0": 0.838,
+    "wins": "6/15",
+    "a": 0.8576,
+    "b": 0.858
+   },
+   "scratch/days_since_anchor-doy/b10": {
+    "diff": -0.0051,
+    "ci95": [
+     -0.0079,
+     -0.0022
+    ],
+    "p_le_0": 0.9995,
+    "wins": "7/15",
+    "a": 0.7131,
+    "b": 0.7182
+   },
+   "scratch/days_since_anchor-doy/b100": {
+    "diff": -0.0069,
+    "ci95": [
+     -0.0143,
+     -0.0011
+    ],
+    "p_le_0": 0.9895,
+    "wins": "5/15",
+    "a": 0.7908,
+    "b": 0.7977
+   },
+   "scratch/days_since_anchor-doy/b1000": {
+    "diff": -0.0034,
+    "ci95": [
+     -0.0068,
+     -0.0005
+    ],
+    "p_le_0": 0.988,
+    "wins": "6/15",
+    "a": 0.8164,
+    "b": 0.8198
+   },
+   "scratch/days_since_anchor-doy/b10000": {
+    "diff": -0.0004,
+    "ci95": [
+     -0.0015,
+     0.0007
+    ],
+    "p_le_0": 0.733,
+    "wins": "6/15",
+    "a": 0.8527,
+    "b": 0.853
+   },
+   "scratch/days_since_anchor-doy/bfull": {
+    "diff": -0.0003,
+    "ci95": [
+     -0.0012,
+     0.0005
+    ],
+    "p_le_0": 0.785,
+    "wins": "7/15",
+    "a": 0.858,
+    "b": 0.8583
+   },
+   "pretrained/thermal-doy/b10": {
+    "diff": -0.0224,
+    "ci95": [
+     -0.0679,
+     0.0191
+    ],
+    "p_le_0": 0.8375,
+    "wins": "9/15",
+    "a": 0.6941,
+    "b": 0.7165
+   },
+   "pretrained/thermal-doy/b100": {
+    "diff": 0.0098,
+    "ci95": [
+     0.0032,
+     0.0169
+    ],
+    "p_le_0": 0.001,
+    "wins": "8/15",
+    "a": 0.8511,
+    "b": 0.8414
+   },
+   "pretrained/thermal-doy/b1000": {
+    "diff": -0.0001,
+    "ci95": [
+     -0.0022,
+     0.0017
+    ],
+    "p_le_0": 0.523,
+    "wins": "7/15",
+    "a": 0.8559,
+    "b": 0.856
+   },
+   "pretrained/thermal-doy/b10000": {
+    "diff": 0.0005,
+    "ci95": [
+     -0.0005,
+     0.0016
+    ],
+    "p_le_0": 0.1635,
+    "wins": "9/15",
+    "a": 0.8575,
+    "b": 0.857
+   },
+   "pretrained/thermal-doy/bfull": {
+    "diff": 0.0011,
+    "ci95": [
+     0.0002,
+     0.002
+    ],
+    "p_le_0": 0.0095,
+    "wins": "11/15",
+    "a": 0.8586,
+    "b": 0.8575
+   },
+   "pretrained/thermal-days_since_anchor/b10": {
+    "diff": -0.0555,
+    "ci95": [
+     -0.0986,
+     -0.0176
+    ],
+    "p_le_0": 0.998,
+    "wins": "4/15",
+    "a": 0.6941,
+    "b": 0.7496
+   },
+   "pretrained/thermal-days_since_anchor/b100": {
+    "diff": 0.0088,
+    "ci95": [
+     0.0041,
+     0.0142
+    ],
+    "p_le_0": 0.0005,
+    "wins": "9/15",
+    "a": 0.8511,
+    "b": 0.8424
+   },
+   "pretrained/thermal-days_since_anchor/b1000": {
+    "diff": -0.0015,
+    "ci95": [
+     -0.0034,
+     -0.0
+    ],
+    "p_le_0": 0.9765,
+    "wins": "4/15",
+    "a": 0.8559,
+    "b": 0.8575
+   },
+   "pretrained/thermal-days_since_anchor/b10000": {
+    "diff": -0.0006,
+    "ci95": [
+     -0.0018,
+     0.0006
+    ],
+    "p_le_0": 0.8535,
+    "wins": "6/15",
+    "a": 0.8575,
+    "b": 0.8581
+   },
+   "pretrained/thermal-days_since_anchor/bfull": {
+    "diff": 0.0019,
+    "ci95": [
+     0.0006,
+     0.0034
+    ],
+    "p_le_0": 0.001,
+    "wins": "12/15",
+    "a": 0.8586,
+    "b": 0.8567
+   },
+   "pretrained/days_since_anchor-doy/b10": {
+    "diff": 0.0331,
+    "ci95": [
+     0.0019,
+     0.0676
+    ],
+    "p_le_0": 0.0165,
+    "wins": "11/15",
+    "a": 0.7496,
+    "b": 0.7165
+   },
+   "pretrained/days_since_anchor-doy/b100": {
+    "diff": 0.001,
+    "ci95": [
+     -0.0043,
+     0.006
+    ],
+    "p_le_0": 0.368,
+    "wins": "8/15",
+    "a": 0.8424,
+    "b": 0.8414
+   },
+   "pretrained/days_since_anchor-doy/b1000": {
+    "diff": 0.0014,
+    "ci95": [
+     0.0002,
+     0.0027
+    ],
+    "p_le_0": 0.009,
+    "wins": "11/15",
+    "a": 0.8575,
+    "b": 0.856
+   },
+   "pretrained/days_since_anchor-doy/b10000": {
+    "diff": 0.0011,
+    "ci95": [
+     0.0002,
+     0.0021
+    ],
+    "p_le_0": 0.008,
+    "wins": "11/15",
+    "a": 0.8581,
+    "b": 0.857
+   },
+   "pretrained/days_since_anchor-doy/bfull": {
+    "diff": -0.0008,
+    "ci95": [
+     -0.0021,
+     0.0004
+    ],
+    "p_le_0": 0.9085,
+    "wins": "7/15",
+    "a": 0.8567,
+    "b": 0.8575
+   }
+  },
+  "method": "for each seed, folds are pooled by SUMMING per-block confusions (contract.pool_folds), giving\none confusion row per evaluation block. Both arms of a comparison use the same seeds, budget subsets\nand blocks. A block bootstrap resamples blocks with replacement; in each resample the macro-F1 of each\narm is computed per seed and averaged over seeds, and the difference is taken. Reported: observed\ndifference of seed-averaged pooled macro-F1, 95 % percentile interval, P(diff <= 0), and how many\nfold-seed pairs favour the first arm (from the per-fold scores). Every cell must exist for all\n5 folds of every seed, and the pooled count must equal the number of evaluation samples.",
+  "seeds": [
+   0,
+   1,
+   2
+  ],
+  "boot": 2000,
+  "manifest": {
+   "contract": "2026-11-14.1",
+   "task": "rice_vs_dryland",
+   "labels": "/home/raichura/projects/nisar/repo/sanjiang-ml/out/labels.tif",
+   "labels_sha": null,
+   "stack": "/home/raichura/projects/nisar/repo/sanjiang-data/sanjiang_nisar_gcov_2026/ml/stack.h5",
+   "stack_sha": null,
+   "dates_primary": [
+    "2026-07-05",
+    "2026-07-17",
+    "2026-08-10",
+    "2026-08-22",
+    "2026-09-03",
+    "2026-09-15",
+    "2026-09-27",
+    "2026-10-09",
+    "2026-10-21"
+   ],
+   "excluded": [
+    "2026-06-23"
+   ],
+   "k_folds": 5,
+   "selection": {
+    "validation": "out-of-fold predictions on labelled non-test blocks (folds())",
+    "primary_metric": "macro_f1",
+    "secondary": [
+     "balanced_accuracy",
+     "f1_rice",
+     "f1_dryland"
+    ],
+    "threshold": "chosen on out-of-fold predictions only",
+    "comparison": "paired block bootstrap (same resampled blocks for both models), 95% CI; see test_paired.py",
+    "seeds": 3
+   },
+   "gdd": {
+    "tbase": 10.0,
+    "from_doy": 91,
+    "source": "ERA5-Land daily 2 m air temperature, scene-mean series per region (v1)"
+   },
+   "dates_source": "out/samples/dates.json",
+   "samples": {
+    "train_digest": "d35407bc2c80cd7d",
+    "eval_digest": "4debc1cae9e247ac",
+    "labels_sha": "76bb4785a655",
+    "manifest_sha": "8efb60f22e6f"
+   },
+   "experiment": "E2-paired"
+  }
+ }
+}
