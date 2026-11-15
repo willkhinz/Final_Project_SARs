@@ -17,7 +17,7 @@
         ]
       },
       {
-        "source": "**/*.@(glb|gltf|bin|webp|png|jpg|json)",
+        "source": "**/*.@(glb|gltf|bin|webp|png|jpg)",
         "headers": [
           {
             "key": "Access-Control-Allow-Origin",
@@ -26,6 +26,19 @@
           {
             "key": "Cache-Control",
             "value": "max-age=86400"
+          }
+        ]
+      },
+      {
+        "source": "**/*.json",
+        "headers": [
+          {
+            "key": "Access-Control-Allow-Origin",
+            "value": "*"
+          },
+          {
+            "key": "Cache-Control",
+            "value": "no-cache"
           }
         ]
       }
