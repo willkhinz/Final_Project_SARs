@@ -8,6 +8,8 @@
 
 import * as ML from "maplibre-gl";
 
+ML.setWorkerUrl("/maplibre-gl-worker.mjs");
+
 import "./v3.css";
 
 if (new URLSearchParams(location.search).has('timerframes')) {

@@ -67,7 +67,15 @@ export default {
 			patterns: [
 				{ from: "src/data", to: "../../dist/public/data" },
         { from: "src/img", to: "../../dist/public/img" },
-        { from: "src/models", to: "../../dist/public/models" }
+        { from: "src/models", to: "../../dist/public/models" },
+        {
+          from: '../../node_modules/maplibre-gl/dist/maplibre-gl-worker.mjs',
+          to: '../../dist/public/maplibre-gl-worker.mjs',
+        },
+        {
+          from: '../../node_modules/maplibre-gl/dist/maplibre-gl-shared.mjs',
+          to: '../../dist/public/maplibre-gl-shared.mjs',
+        },
 			],
 		})
   ],
