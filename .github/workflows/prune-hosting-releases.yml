@@ -1,0 +1,39 @@
+name: Prune old Firebase Hosting releases
+
+# Manual only. Frees Hosting storage when deploys fail with HTTP 429 "exceeded the Hosting storage quota".
+# Dry run by default (delete: false): it only lists. Never deletes a version any channel is serving, or the newest `keep` versions.
+# Uses the same service account secret as the deploy workflow; the key is written to a temp file, activated in gcloud and removed.
+on:
+  workflow_dispatch:
+    inputs:
+      keep:
+        description: Newest finalized versions to keep (at least 3)
+        default: "5"
+      delete:
+        description: "true = actually delete; anything else = dry run"
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: List and (only if delete is true) delete old Hosting versions
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AI_AND_THE_PLANET }}
+          KEEP: ${{ inputs.keep }}
+          DELETE: ${{ inputs.delete }}
+        run: |
+          set -euo pipefail
+          umask 077
+          KEYFILE="$(mktemp)"
+          printf '%s' "$SA_KEY" > "$KEYFILE"
+          gcloud auth activate-service-account --key-file="$KEYFILE" > /dev/null 2>&1
+          rm -f "$KEYFILE"
+          TOKEN="$(gcloud auth print-access-token)" python3 .github/scripts/prune_hosting_releases.py
