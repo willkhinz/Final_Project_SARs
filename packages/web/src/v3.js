@@ -18,7 +18,7 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, TOUCH = matchMedia('(hover: none)').matches;
 const body = document.body;
-const DATA = new URL('../data/sanjiang/', import.meta.url).href;
+const DATA = new URL('/data/sanjiang/', import.meta.url).href;
 const MAPLIBRE = 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
 const fmt = (d, year = true) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 
