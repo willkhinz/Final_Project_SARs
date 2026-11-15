@@ -7,9 +7,9 @@
 // The NISAR satellite model (built to mission dimensions, see ../../nisar-model/) and its orbit and the clouds are illustrative, not to scale;
 // the ground textures are the real data. If the model file cannot load, a hand-built stand-in is used instead.
 import * as THREE from 'three';
-import { GLTFLoader } from '../vendor/jsm/loaders/GLTFLoader.js';
+import { GLTFLoader } from './utils/GLTFLoader.js';
 
-const IMG = new URL('img/', import.meta.url).href, MODELS = new URL('models/', import.meta.url).href;   // the baked textures and the model (first made for site-b) live in v3's own img/ and models/
+const IMG = new URL('/img/', import.meta.url).href, MODELS = new URL('/models/', import.meta.url).href;   // the baked textures and the model (first made for site-b) live in v3's own img/ and models/
 const MODEL_SPAN = 3.7;                                        // scene units across the solar wings
 const W = 10, D = 10;                                           // the scene in scene units (100 x 100 km: the baked Sanjiang Plain window)
 const AX = new THREE.Vector2(-0.23, -0.973).normalize();     // along-track on the ground (x east, z south): an ascending pass at 48 N heads north-north-west

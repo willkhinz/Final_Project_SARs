@@ -5,6 +5,9 @@
 
 // Test aid: with ?timerframes in the address, animation frames run off a timer, so the page can be checked in a background tab
 // (where browsers pause requestAnimationFrame). It changes nothing unless that word is in the address.
+
+import * as ML from "maplibre-gl";
+
 if (new URLSearchParams(location.search).has('timerframes')) {
   let id = 0; const live = new Map();
   window.requestAnimationFrame = (f) => { const k = ++id; live.set(k, setTimeout(() => { live.delete(k); f(performance.now()); }, 16)); return k; };
@@ -18,8 +21,7 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, TOUCH = matchMedia('(hover: none)').matches;
 const body = document.body;
-const DATA = new URL('../data/sanjiang/', import.meta.url).href;
-const MAPLIBRE = 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+const DATA = new URL('/data/sanjiang/', import.meta.url).href;
 const fmt = (d, year = true) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 
 // ---------------------------------------------------------------- data
@@ -229,7 +231,6 @@ async function preloadScans() {
 
 async function initMap() {
   try {
-    ML = await import(MAPLIBRE);
     const startHome = cur.route === 'home' && homeWin === 'hero' && !reduced, p0 = poseFor(cur.route);
     const m = new ML.Map({
       container: 'map', pixelRatio: Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 2), ...p0, ...(startHome ? { zoom: p0.zoom - 0.7, pitch: 66, bearing: p0.bearing - 14 } : {}), maxPitch: 85, maxTileCacheZoomLevels: 8, attributionControl: { compact: true },
