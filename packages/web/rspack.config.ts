@@ -18,6 +18,12 @@ export default {
     model_regex,
     data_regex
   ],
+  ignoreWarnings: [
+    {
+      module: /maplibre-gl/,
+      message: /Critical dependency: the request of a dependency is an expression/,
+    },
+  ],
   module: {
     rules: [
       {
@@ -49,6 +55,10 @@ export default {
       }
     ]
   },
+  performance: {
+		maxAssetSize: 15000000,
+		maxEntrypointSize: 15000000
+	},
   plugins: [
 		new rspack.HtmlRspackPlugin({
 			template: "./src/index.html"
