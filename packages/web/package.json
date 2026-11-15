@@ -10,7 +10,7 @@
   },
   "name": "@gb-nisar/web",
   "scripts": {
-    "build": "rspack build",
+    "build": "rspack build && node scripts/check_dist.mjs",
     "dev": "rspack build -w"
   },
   "type": "module"
