@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css" crossorigin="anonymous">
-<link rel="stylesheet" href="./v3.css?v=2">
+<link rel="stylesheet" href="./v3.css?v=8">
 </head>
 <body data-route="home">
 
@@ -308,7 +308,7 @@
 
   <!-- ======================================================= EXPLORE -->
   <section class="page" id="p-explore" data-route="explore" aria-label="Explore the map">
-    <div class="info x-card" id="xCard" data-a>
+    <div class="info x-card shut" id="xCard" data-a>
       <h3 id="xTitle">Paddy water → crop</h3>
       <p class="meta" id="xMeta"></p>
       <p class="body" id="xBody"></p>
@@ -341,7 +341,7 @@
     <div class="info x-help" id="xHelp" hidden>
       <h3>Controls</h3>
       <dl><dt>Pan</dt><dd><kbd>Drag</kbd></dd><dt>Orbit and tilt</dt><dd><kbd>Right-drag</kbd> or <kbd>Ctrl</kbd> + <kbd>Drag</kbd></dd><dt>Zoom</dt><dd><kbd>Scroll</kbd> <kbd>+</kbd> <kbd>−</kbd></dd><dt>Step the date</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd><dt>Play</dt><dd><kbd>Space</kbd></dd><dt>Satellite, Radar, Change, Samples</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dd><dt>Tour</dt><dd><kbd>T</kbd></dd><dt>Overview</dt><dd><kbd>O</kbd></dd><dt class="fs-only">Full screen</dt><dd class="fs-only"><kbd>F</kbd></dd></dl>
-      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there. In Sample locations, click a numbered point to see its radar season and model score.</p>
+      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there and open its panel. In Sample locations, click a numbered point to open its radar season and model score. In both, a click anywhere else closes the panel.</p>
     </div>
   </section>
 
@@ -367,7 +367,7 @@
 <div id="sheet" hidden>
   <nav aria-label="Menu">
     <a href="#/">Home</a>
-    <a href="#/learn/plains">Learn the Map<small class="sub-l">01 · The Sanjiang Plains</small></a>
+    <a href="#/learn/plains" class="learn-map-a">Learn the Map<small class="sub-l">01 · The Sanjiang Plains</small></a>
     <a href="#/learn/sar" class="sub-l"><small>02 · Synthetic Aperture Radar</small></a>
     <a href="#/learn/polarization" class="sub-l"><small>03 · Polarization</small></a>
     <a href="#/explore">Explore</a>
@@ -380,6 +380,6 @@
 <div id="sweep" aria-hidden="true"><i></i></div>
 
 <script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
-<script type="module" src="./v3.js?v=2"></script>
+<script type="module" src="./v3.js?v=6"></script>
 </body>
 </html>
