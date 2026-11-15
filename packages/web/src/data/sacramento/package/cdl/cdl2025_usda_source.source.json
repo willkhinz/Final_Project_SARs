@@ -1,0 +1,38 @@
+{
+  "service": "https://pdi.scinet.usda.gov/image/rest/services/CDL_WM/ImageServer",
+  "record": {
+    "OBJECTID": 40,
+    "Name": "2025_10m_cdls",
+    "Year": 2025
+  },
+  "request_url": "https://pdi.scinet.usda.gov/image/rest/services/CDL_WM/ImageServer/exportImage?bbox=574860.0%2C4354820.0%2C610860.0%2C4390820.0&bboxSR=32610&imageSR=32610&size=1800%2C1800&format=tiff&pixelType=U8&interpolation=RSP_NearestNeighbor&renderingRule=%7B%22rasterFunction%22%3A+%22None%22%7D&mosaicRule=%7B%22mosaicMethod%22%3A+%22esriMosaicLockRaster%22%2C+%22lockRasterIds%22%3A+%5B40%5D%7D&f=json",
+  "request": {
+    "bbox": "574860.0,4354820.0,610860.0,4390820.0",
+    "bboxSR": 32610,
+    "imageSR": 32610,
+    "size": "1800,1800",
+    "format": "tiff",
+    "pixelType": "U8",
+    "interpolation": "RSP_NearestNeighbor",
+    "renderingRule": "{\"rasterFunction\": \"None\"}",
+    "mosaicRule": "{\"mosaicMethod\": \"esriMosaicLockRaster\", \"lockRasterIds\": [40]}",
+    "f": "json"
+  },
+  "response": {
+    "href": "https://pdi.scinet.usda.gov/image/rest/directories/arcgisoutput/CDL_WM_ImageServer/_ags_b7bb8953_28ee_45a4_b358_38aff0e82eae.tif",
+    "width": 1800,
+    "height": 1800,
+    "extent": {
+      "xmin": 574860,
+      "ymin": 4354820,
+      "xmax": 610860,
+      "ymax": 4390820,
+      "spatialReference": {
+        "wkid": 32610,
+        "latestWkid": 32610
+      }
+    },
+    "scale": 0
+  },
+  "sha256": "76e0817afbae66a3a38ed94452a6fa95b09cae0d9ce6d5e8d26ae0e111f16338"
+}

@@ -1,0 +1,84 @@
+{
+ "granule": "NISAR_L2_PR_GCOV_022_034_A_022_4005_DHDH_A_20260604T131008_20260604T131043_P05023_N_F_J_001",
+ "productVersion": "1.0.11",
+ "crid": "P05023",
+ "source_grid": {
+  "epsg": 32610,
+  "spacing": 10.0,
+  "width": 35856,
+  "height": 35424
+ },
+ "ca_grid": {
+  "epsg": 32610,
+  "spacing": 20.0,
+  "x0": 574860.0,
+  "y0": 4390820.0,
+  "width": 1800,
+  "height": 1800,
+  "centre_lonlat": [
+   -121.92,
+   39.5
+  ],
+  "source_spacing": 10.0
+ },
+ "aggregation_factor": 2,
+ "grid_centre_lonlat": [
+  -121.91998,
+  39.49999
+ ],
+ "centre_error_m": 2.0,
+ "window_covered_by_granule": 1.0,
+ "valid_fraction_20m": 1.0,
+ "hh_db_percentiles_1_25_50_75_99": [
+  -21.42,
+  -17.58,
+  -13.92,
+  -8.9,
+  -2.63
+ ],
+ "hv_db_percentiles_1_25_50_75_99": [
+  -24.79,
+  -22.18,
+  -20.33,
+  -15.65,
+  -8.92
+ ],
+ "linear_hh_median": 0.03720855712890625,
+ "dataset_attrs": {
+  "HHHH": {
+   "description": "Covariance between HH and HH",
+   "long_name": "Geocoded polarimetric covariance term HHHH",
+   "units": "1",
+   "valid_min": "0.0"
+  },
+  "HVHV": {
+   "description": "Covariance between HV and HV",
+   "long_name": "Geocoded polarimetric covariance term HVHV",
+   "units": "1",
+   "valid_min": "0.0"
+  }
+ },
+ "looks_median": 20.471580505371094,
+ "timing": {
+  "open_s": 4.6,
+  "HHHH_s": 11.5,
+  "HVHV_s": 10.2,
+  "numberOfLooks_s": 13.7,
+  "mask_s": 3.3,
+  "inputDataExceptionMask_s": 0.8,
+  "mb_fetched": 244.0,
+  "http_requests": 62,
+  "total_s": 44.1
+ },
+ "checks": {
+  "epsg_is_utm": true,
+  "centre_within_40m": true,
+  "window_mostly_covered": true,
+  "some_valid": true,
+  "hh_plausible": true,
+  "hv_plausible": true,
+  "linear_units": true
+ },
+ "passed": true,
+ "projected_extract_minutes_per_date": 0.7
+}

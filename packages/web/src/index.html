@@ -252,7 +252,7 @@
           <p class="res-note" id="resNote"></p>
         </div>
         <ul class="res-stats rv-group" id="resStats"></ul>
-        <p class="fine rv">Macro-F1 is the mean of the F1 scores for rice and for maize or soy: 1.0 matches the 2017 to 2019 map exactly, 0.5 is chance. Every score here is agreement with that map, not verified 2026 truth. One region and one season, with 9 scans: June 23 is left out for a scene-wide offset, and putting it back moves no score at 100 labels or more by more than 0.007. Most 10 km blocks are nearly one crop (39 of 56 are over 90%), and shuffling labels within blocks still scores 0.717, so part of any model's skill is knowing which areas grow rice. Telling the model the season as accumulated heat instead of calendar date made no difference here. Transfer to other regions and early-season mapping were not tested; California is deferred from this submission, not evaluated. Differences are paired block-bootstrap intervals (2,000 resamples of the 56 out-of-fold 10 km evaluation blocks, 3 seeds). Source: the team's unreviewed technical report, analysis revision b012249.</p>
+        <p class="fine rv">Macro-F1 is the mean of the F1 scores for rice and for maize or soy: 1.0 matches the 2017 to 2019 map exactly, 0.5 is chance. Every score here is agreement with that map, not verified 2026 truth. One region and one season, with 9 scans: June 23 is left out for a scene-wide offset, and putting it back moves no score at 100 labels or more by more than 0.007. Most 10 km blocks are nearly one crop (39 of 56 are over 90%), and shuffling labels within blocks still scores 0.717, so part of any model's skill is knowing which areas grow rice. Telling the model the season as accumulated heat instead of calendar date made no difference here. Transfer to other regions and early-season mapping are not reported here. Explore's California view shows 2026 radar observations with historical USDA CDL 2025 reference labels only, without model results. Differences are paired block-bootstrap intervals (2,000 resamples of the 56 out-of-fold 10 km evaluation blocks, 3 seeds). Source: the team's unreviewed technical report, analysis revision b012249.</p>
       </div>
     </div>
 
@@ -329,7 +329,7 @@
         <span id="xDateLbl"></span>
       </div>
       <div class="x-row">
-        <div class="seg" id="xModes" role="group" aria-label="What the map shows"><span class="seg-pill" aria-hidden="true"></span><button data-mode="0">Satellite</button><button data-mode="1" class="on">Radar</button><button data-mode="2">Change</button><button data-mode="3">Sample locations</button><button data-mode="4">Map check</button></div>
+        <div class="seg" id="xModes" role="group" aria-label="What the map shows"><span class="seg-pill" aria-hidden="true"></span><button data-mode="0">Satellite</button><button data-mode="1" class="on">Radar</button><button data-mode="2">Change</button><button data-mode="3">Sample locations</button><button data-mode="4">Map check</button><button data-mode="5">California</button></div>
         <div class="seg tools"><button id="xTourBtn" aria-pressed="false">Tour</button><button id="x3d" class="on" aria-pressed="true">3D</button><button id="xHome" aria-label="Back to the overview">Overview</button><button id="xOut" aria-label="Zoom out">−</button><button id="xIn" aria-label="Zoom in">+</button><button id="xFs" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="fs-in" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><path class="fs-out" d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button><button id="xHelpBtn" aria-label="Show the controls" aria-expanded="false">?</button></div>
       </div>
     </div>
@@ -341,7 +341,7 @@
     <div class="info x-help" id="xHelp" hidden>
       <h3>Controls</h3>
       <dl><dt>Pan</dt><dd><kbd>Drag</kbd></dd><dt>Orbit and tilt</dt><dd><kbd>Right-drag</kbd> or <kbd>Ctrl</kbd> + <kbd>Drag</kbd></dd><dt>Zoom</dt><dd><kbd>Scroll</kbd> <kbd>+</kbd> <kbd>−</kbd></dd><dt>Step the date</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd><dt>Play</dt><dd><kbd>Space</kbd></dd><dt>Satellite, Radar, Change, Samples</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dd><dt>Tour</dt><dd><kbd>T</kbd></dd><dt>Overview</dt><dd><kbd>O</kbd></dd><dt class="fs-only">Full screen</dt><dd class="fs-only"><kbd>F</kbd></dd></dl>
-      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there. In Sample locations, click a numbered point to see its radar season and model score. Map check shows the exploratory U-Net’s rice score and review flags over the radar (keys <kbd>1</kbd> to <kbd>5</kbd> switch views).</p>
+      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there. In Sample locations, click a numbered point to see its radar season and model score. Map check shows the exploratory U-Net’s rice score and review flags over the radar California shows the Sacramento Valley: sampled locations with their 2026 radar season and USDA CDL 2025 reference label (keys <kbd>1</kbd> to <kbd>6</kbd> switch views).</p>
     </div>
   </section>
 

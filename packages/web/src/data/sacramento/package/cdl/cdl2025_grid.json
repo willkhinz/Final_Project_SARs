@@ -1,0 +1,28 @@
+{
+ "source": "manual download (path given on the command line)",
+ "source_file": "/home/raichura/projects/nisar/ca_out/cdl/cdl2025_usda_source.tif",
+ "source_sha256": "76e0817afbae66a3a38ed94452a6fa95b09cae0d9ce6d5e8d26ae0e111f16338",
+ "source_resolution_m": [
+  20.0,
+  20.0
+ ],
+ "resampling": "nearest (categorical) onto the 20 m California grid",
+ "reference": "USDA NASS Cropland Data Layer 2025, historical agreement only (not 2026 truth)",
+ "class_pixels": {
+  "Rice": 1634559,
+  "Walnuts": 353133,
+  "Herbaceous Wetlands": 288436,
+  "Almonds": 256046,
+  "Developed/Low Intensity": 121571,
+  "Fallow/Idle Cropland": 101693,
+  "Woody Wetlands": 100038,
+  "Grassland/Pasture": 46239,
+  "Alfalfa": 36047,
+  "Corn": 30297,
+  "Prunes": 30137,
+  "Open Water": 27131,
+  "Winter Wheat": 25520,
+  "Developed/Open Space": 23313,
+  "Pistachios": 16394
+ }
+}

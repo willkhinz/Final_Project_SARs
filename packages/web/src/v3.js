@@ -77,6 +77,7 @@ function setProgress(p, o) { const el = $('#progress'); el.style.setProperty('--
 const COORDS = [[132.408488, 48.386279], [133.791133, 48.409123], [133.812427, 47.488004], [132.454091, 47.465882]];
 const BOUNDS = [[132.41, 47.49], [133.78, 48.41]], CENTER = [133.10, 47.95];
 const CHANGE_BOUNDS = [132.408488, 47.487456, 133.780075, 48.408777];      // change_tiles/index.json: the 100 km data grid
+const CA_BOUNDS = [-122.13132, 39.3357, -121.70767, 39.66391], CA_CENTER = [-121.92, 39.5];      // California: data/sacramento grid (EPSG:32610, 36 km square)
 const RELIEF = 1.5;                                  // terrain height exaggeration: enough to read the hills, not so much that the photo smears down their sides
 const MODE_LOOK = [
   { pm: 0, radar: 0, change: 0 },
@@ -84,6 +85,7 @@ const MODE_LOOK = [
   { pm: 0, radar: 0.35, change: 0.98 },
   { pm: 0, radar: 0.7, change: 0 },       // Sample locations: the radar, a little see-through so the fields under each point show
   { pm: 0, radar: 0.6, change: 0 },       // Map check: the radar under the ML layer, to judge alignment
+  { pm: 0, radar: 0, change: 0 },         // California: the satellite photo under the sampled locations (no Sanjiang layers there)
 ];
 const HANDLERS = ['scrollZoom', 'boxZoom', 'dragRotate', 'dragPan', 'keyboard', 'doubleClickZoom', 'touchZoomRotate', 'touchPitch'];
 let ML = null, map = null, flyUntil = 0, driftT = 0, is3D = true, mode = 1, dateIdx = dates.length - 1, dateReq = 0;
@@ -105,6 +107,7 @@ function plainsPose() {
 function poseFor(route) {
   const small = innerWidth < 760;
   if (route === 'home') return { center: [133.06, 47.93], zoom: small ? 10.1 : 10.6, pitch: 81, bearing: -24 };
+  if (route === 'explore' && mode === 5) return { center: CA_CENTER, zoom: small ? 9.7 : 10.6, pitch: is3D ? 40 : 0, bearing: 0 };      // California
   if (route === 'explore') return { center: CENTER, zoom: small ? 8.9 : 9.8, pitch: is3D ? 58 : 0, bearing: is3D ? 30 : 0 };
   return { center: CENTER, zoom: small ? 8.6 : 9.3, pitch: 42, bearing: -18 };
 }
@@ -120,8 +123,9 @@ function setInteractive(on) { if (map) HANDLERS.forEach((h) => map[h]?.[on ? 'en
 // tilt stops short of the horizon. Not maxBounds: that keeps the whole screen inside the box, which on a wide screen would force the zoom
 // in past the opening view. The landing page's camera shots are not held to any of this.
 const X_LIM = { w: CHANGE_BOUNDS[0] - 0.06, s: CHANGE_BOUNDS[1] - 0.04, e: CHANGE_BOUNDS[2] + 0.06, n: CHANGE_BOUNDS[3] + 0.04, maxZoom: 14.5, maxPitch: 72 };
+const CA_LIM = { w: CA_BOUNDS[0] - 0.05, s: CA_BOUNDS[1] - 0.04, e: CA_BOUNDS[2] + 0.05, n: CA_BOUNDS[3] + 0.04, maxZoom: 15.5, maxPitch: 72 };
 const xMinZoom = () => poseFor('explore').zoom - 2;      // room to frame all six sample locations beside the panel on a 1024 px screen
-const xConstrain = (c, z) => ({ center: new ML.LngLat(clamp(c.lng, X_LIM.w, X_LIM.e), clamp(c.lat, X_LIM.s, X_LIM.n)), zoom: clamp(z, xMinZoom(), X_LIM.maxZoom) });
+const xConstrain = (c, z) => { const L = mode === 5 ? CA_LIM : X_LIM; return { center: new ML.LngLat(clamp(c.lng, L.w, L.e), clamp(c.lat, L.s, L.n)), zoom: clamp(z, xMinZoom(), L.maxZoom) }; };
 let limT = 0;
 function setLimits(on, wait = 0) {                  // wait: until the camera has flown in from a landing-page shot, which may sit outside the limits
   clearTimeout(limT); if (!map?.setTransformConstrain) return;
@@ -134,6 +138,7 @@ function syncTab() {                                // pins, hotspot dots and th
   $$('.smp').forEach((b) => { b.tabIndex = cur.route === 'explore' && mode === 3 ? 0 : -1; });
   syncBlocks();                                     // the 10 km evaluation-block (out-of-fold) layer shows only on Explore's Sample locations view
   syncMC();                                         // the map-check layers show only on Explore's Map check view
+  syncCA();                                         // the California locations show only on Explore's California view
   const cv = map?.getCanvas(); if (cv) cv.tabIndex = cur.route === 'explore' ? 0 : -1;
 }
 
@@ -768,14 +773,14 @@ function tweenKm(to) {
 function renderExplore() {
   const d = dates[dateIdx], n = dates.length - 1, t = $('#xTime'), cardEl = $('#xCard'), first = fmt(dates[0], false);
   t.max = n; t.value = dateIdx; t.style.setProperty('--p', `${(dateIdx / n) * 100}%`);
-  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); body.classList.toggle('x-mapcheck', mode === 4); syncTab(); syncBlocks();
-  if (mode !== 3 && mode !== 4) $('#xInsp').replaceChildren();
+  $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); body.classList.toggle('x-mapcheck', mode === 4); body.classList.toggle('x-ca', mode === 5); syncRegion(); syncTab(); syncBlocks();
+  if (mode !== 3 && mode !== 4 && mode !== 5) $('#xInsp').replaceChildren();
   fitCard();
 
   if (cur.route === 'explore') { const u = `url(${DATA}radar_scans/${d}.webp)`, mi = $('#xMiniImg'); if (mi.dataset.u !== u) { mi.dataset.u = u; mi.style.backgroundImage = u; } }      // not downloaded until Explore is open
   paintMini();
   $$('#xModes button').forEach((b) => { const on = +b.dataset.mode === mode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
-  $('#xLegend').innerHTML = (mode === 4 ? mcLegend() : LEGENDS[mode]).map(([c, name]) => `<span><i style="background:${c}"${c === 'transparent' ? ' hidden' : ''}></i>${name}</span>`).join('');
+  $('#xLegend').innerHTML = (mode === 4 ? mcLegend() : mode === 5 ? caLegend() : LEGENDS[mode]).map(([c, name]) => `<span><i style="background:${c}"${c === 'transparent' ? ' hidden' : ''}></i>${name}</span>`).join('');
   if (tourI >= 0) {
     const s = TOUR[tourI]; $('#xTitle').textContent = s.title; $('#xMeta').textContent = mode === 2 ? `Change map · ${fmt(d, false)} compared with ${first}` : `Radar · scan of ${fmt(d)}`; $('#xBody').textContent = s.text;
     $('#xTourN').textContent = `Stop ${tourI + 1} of ${TOUR.length}`; $('#xTourPrev').disabled = tourI === 0; $('#xTourNext').textContent = tourI === TOUR.length - 1 ? 'Finish' : 'Next stop';
@@ -789,6 +794,8 @@ function renderExplore() {
     renderSamples();
   } else if (mode === 4) {
     renderMC();
+  } else if (mode === 5) {
+    renderCA();
   } else {
     const c = CLS.find((x) => x.k === xCls), vals = rows.map((r) => r[xCls] || 0), max = Math.max(1, ...vals);
     $('#xTitle').textContent = c.name; $('#xMeta').textContent = dateIdx ? `${fmt(d, false)} compared with ${first}, ${dayOf(dateIdx)} days apart · changes over ${thr} dB` : `${first} is the first scan, the reference. Step forward to see what changed.`;
@@ -962,7 +969,7 @@ function renderSamples() {
       <dt>Evidence</dt><dd>${d.evidence?.length ? `${d.evidence.length} dated optical image${d.evidence.length > 1 ? 's' : ''}${d.evidence_gaps?.length ? `, ${d.evidence_gaps.length} radar date${d.evidence_gaps.length > 1 ? 's' : ''} without one` : ''}` : 'No dated optical evidence supplied'}</dd>
     </dl>${evidenceHTML(d)}${agree}`;
   $$('.x-ev-tog', box).forEach((t) => t.addEventListener('click', () => { const fc = t.getAttribute('aria-pressed') !== 'true'; t.setAttribute('aria-pressed', fc); t.textContent = fc ? 'Show true colour' : 'Show false colour'; $$('.x-ev img', box).forEach((im) => { im.src = im.dataset[fc ? 'fc' : 'tc']; }); }));
-  $('#xSmpBack').addEventListener('click', closeSample); sampleChart(d);
+  $('#xSmpBack')?.addEventListener('click', closeSample); sampleChart(d);      // the Close button is gone (bugfixes-15); without the ?. this threw and the chart never drew
 }
 // Optical evidence from Naman's Sentinel-2 merge (schema: sanjiang-ml/payloads/inspector.example.json @ fa7f72a). Chips are context for
 // a human, not validation: each shows its date, signed days from the radar date, clear fraction and the image-quality review; radar dates
@@ -1041,6 +1048,128 @@ function renderMC() {
     <p class="x-fine">Each pixel's score comes from the fold model that did not train on its 10 km block, or, in the 34 blocks never used in training, the mean of all five. The U-Net used its own folds (they include the contract's frozen test blocks), whole-scene normalisation and all ten scans, so its fold agreement${cv ? ` (macro-F1 ${esc(cv)})` : ''} is exploratory and not comparable to SegViT, E1 or E2.</p>
     <p class="x-fine">2023 map check: inconclusive. Hand check: 0 of 300 points labelled. Full season, all scans through ${dmy(dates.at(-1))}.</p>`;
   $$('.x-mc-tabs button', box).forEach((b) => b.addEventListener('click', () => { MC.layer = b.dataset.l; syncMC(); renderExplore(); }));
+}
+// ---------------------------------------------------------------- EXPLORE: California (mode 5)
+// Pranil's Sacramento Valley export (ca_export_09add54f.zip, code 09add54f), turned into data/sacramento/ by
+// scripts/build_ca_samples.py: every point as a compact row for the map dots, the original point objects in one file per 2 km block
+// (fetched only when a dot is opened), six reproducibly chosen examples, and the package's provenance files unchanged.
+// What it is: June to October 2026 NISAR radar at sampled 20 m locations, with the USDA CDL 2025 class at each as a historical
+// reference label. No model output is shown. CDL 2025 is not 2026 ground truth, and a mismatch between the two is not a finding.
+// HH/HV are already in dB; a scan marked invalid stays a gap (never 0, never interpolated).
+const DATA_CA = new URL('../data/sacramento/', import.meta.url).href;
+const CA = { idx: null, ex: null, src: null, man: null, err: null, sel: null, pts: new Map(), shards: new Map(), els: new Map(), added: false, loading: null };
+const CA_COL = { 'Rice': '#4fc3f7', 'Corn': '#f5b546', 'Tomatoes': '#ff6b6b', 'Fallow/Idle Cropland': '#d8c08a', 'Herbaceous Wetlands': '#5ad1a0', 'Almonds': '#c79bff' }, CA_OTHER = '#9aa4b2';
+const caCol = (c) => CA_COL[c] || CA_OTHER;
+const CA_DISTINCT = 'June to October 2026 NISAR radar observations with historical USDA CDL 2025 reference labels. Reference labels are not independently verified 2026 crop ground truth.';
+function loadCA() {
+  if (CA.idx || CA.err || CA.loading) return CA.loading;
+  const get = (f) => fetch(`${DATA_CA}${f}`).then((r) => { if (!r.ok) throw new Error(`${f}: HTTP ${r.status}`); return r.json(); });
+  CA.loading = Promise.all([get('points_index.json'), get('examples.json'), get('SOURCE.json'), get('package/export/region_manifest.json')])
+    .then(([idx, ex, src, man]) => { if (man.is_mock !== false) throw new Error('not real data'); CA.idx = idx; CA.ex = ex; CA.src = src; CA.man = man; ex.points.forEach((p) => CA.pts.set(p.id, p)); })
+    .catch((e) => { CA.err = String(e.message || e); console.warn('California data unavailable', e); })
+    .finally(() => { CA.loading = null; addCALayers(); if (mode === 5) renderExplore(); });
+  return CA.loading;
+}
+function addCALayers() {
+  if (!CA.idx || CA.added) return;
+  if (!map || !ML) { if (!CA.waiting) { CA.waiting = true; mapShown.then(() => { if (map) addCALayers(); }); } return; }
+  CA.added = true; const I = CA.idx;
+  const fc = { type: 'FeatureCollection', features: I.rows.map(([id, lon, lat, c]) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [lon, lat] }, properties: { id, c: I.classes[c] } })) };
+  map.addSource('ca-pts', { type: 'geojson', data: fc });
+  const col = ['match', ['get', 'c'], ...Object.entries(CA_COL).flat(), CA_OTHER];
+  map.addLayer({ id: 'ca-pts', type: 'circle', source: 'ca-pts', layout: { visibility: 'none' }, paint: { 'circle-color': col, 'circle-radius': ['interpolate', ['linear'], ['zoom'], 9, 1.6, 12, 3.4, 15, 6], 'circle-opacity': 0.9, 'circle-stroke-color': 'rgba(11, 14, 14, .7)', 'circle-stroke-width': ['interpolate', ['linear'], ['zoom'], 9, 0, 12, 0.8] } });
+  map.on('click', 'ca-pts', (e) => { if (mode !== 5 || cur.route !== 'explore' || e.originalEvent?.target?.closest?.('.smp')) return; const f = e.features?.[0]; if (f) openCA(f.properties.id, false); });
+  map.on('mouseenter', 'ca-pts', () => { if (mode === 5) map.getCanvas().style.cursor = 'pointer'; });
+  map.on('mouseleave', 'ca-pts', () => { map.getCanvas().style.cursor = ''; });
+  CA.ex.points.forEach((p, k) => {                  // the six examples get numbered markers, like Sanjiang's sample locations
+    const b = document.createElement('button'); b.className = 'smp ca-smp'; b.style.setProperty('--r', caCol(p.cdl_2025_class)); b.textContent = k + 1; b.setAttribute('aria-pressed', 'false');
+    b.setAttribute('aria-label', `California example ${k + 1}, CDL 2025 ${p.cdl_2025_class}: show its radar season`);
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (CA.sel === p.id) closeCA(); else openCA(p.id, true); });
+    const wrap = document.createElement('div'); wrap.className = 'smp-wrap'; wrap.append(b);
+    new ML.Marker({ element: wrap }).setLngLat([p.lon, p.lat]).addTo(map); CA.els.set(p.id, b);
+  });
+  syncCA();
+}
+function syncCA() {
+  const on = cur.route === 'explore' && mode === 5;
+  if (CA.added && map.getLayoutProperty('ca-pts', 'visibility') !== (on ? 'visible' : 'none')) map.setLayoutProperty('ca-pts', 'visibility', on ? 'visible' : 'none');
+  CA.els.forEach((b, id) => { b.tabIndex = on ? 0 : -1; const s = id === CA.sel; b.classList.toggle('on', s); b.setAttribute('aria-pressed', s); });
+}
+async function caPoint(id) {                        // a point's original object: from the examples, else from its 2 km block's file
+  if (CA.pts.has(id)) return CA.pts.get(id);
+  const row = CA.idx.rows.find((r) => r[0] === id); if (!row) throw new Error(`unknown point ${id}`);
+  const b = row[4]; if (!CA.shards.has(b)) CA.shards.set(b, fetch(`${DATA_CA}points/${b}.json`).then((r) => { if (!r.ok) throw new Error(`block ${b}: HTTP ${r.status}`); return r.json(); }));
+  const ps = await CA.shards.get(b); ps.forEach((p) => CA.pts.set(p.id, p)); if (!CA.pts.has(id)) throw new Error(`point ${id} not in block ${b}`); return CA.pts.get(id);
+}
+async function openCA(id, go) {
+  if (tourI >= 0) setTour(-1); if (mode !== 5) setMode(5);
+  CA.sel = id; CA.selErr = null; syncCA(); renderExplore();
+  let p = null; try { p = await caPoint(id); } catch (e) { CA.selErr = String(e.message || e); }
+  if (CA.sel !== id) return;
+  if (p && go && map) {
+    const c = $('#xCard').getBoundingClientRect(), dk = $('.x-dock').getBoundingClientRect(), side = sideBySide();
+    const offset = side ? [Math.round(c.right / 2), Math.round(-(innerHeight - dk.top) / 2 + 20)] : [0, Math.round((Math.min(c.top + innerHeight * 0.46, c.bottom) + dk.top) / 2 - innerHeight / 2)];
+    fly({ center: [p.lon, p.lat], zoom: 14, pitch: is3D ? 45 : 0, bearing: map.getBearing(), offset }, 2000);
+  }
+  renderExplore();
+  if (p) live.textContent = `California location: USDA CDL 2025 reference ${p.cdl_2025_class}; ${p.radar.dates.length - p.radar.n_missing - p.radar.n_not_extracted} of ${p.radar.dates.length} radar scans valid.`;
+}
+function closeCA() { CA.sel = null; syncCA(); renderExplore(); fly(poseFor('explore'), 1600); }
+const caLegend = () => [...Object.entries(CA_COL).map(([c, col]) => [col, `CDL 2025: ${c}`]), [CA_OTHER, 'CDL 2025: other sampled classes'], ['transparent', 'Historical reference labels, not 2026 truth']];
+function caProvenance() {
+  const m = CA.man, r = m.radar, s = CA.src, D = r.dates, notEx = r.not_extracted_dates || [];
+  return `<details class="x-ca-prov"><summary>Provenance and data status</summary>
+    <dl class="x-facts">
+      <dt>Radar</dt><dd>${esc(r.source)}; track ${r.track}, frame ${r.frame}, ${esc(r.direction)}; ${D.length} scans, ${dmy(D[0])} to ${dmy(D.at(-1))}; ${esc(r.units)}; 20 m grid (UTM 10N).</dd>
+      <dt>Reference</dt><dd>${esc(m.reference.source)}: ${esc(m.reference.meaning)}. Year 2025, one season before the radar.</dd>
+      <dt>Missing</dt><dd>${notEx.length ? `${notEx.length} date(s) not extracted. ` : 'All scans extracted. '}${s.observations_valid.toLocaleString('en-US')} of ${s.observations_total.toLocaleString('en-US')} point-date observations valid in this package. Any invalid scan is drawn as a gap.</dd>
+      <dt>Sample</dt><dd>${s.n_points.toLocaleString('en-US')} sampled 20 m locations, stratified by CDL 2025 class (not a map). The series misses the start of the California rice season (planted late April to May).</dd>
+      <dt>Package</dt><dd>${esc(s.package)} · code ${esc(s.code_revision.slice(0, 8))} · sha256 ${esc(s.package_sha256.slice(0, 12))}…</dd>
+    </dl></details>`;
+}
+function renderCA() {
+  const box = $('#xInsp'); $('#xTitle').textContent = 'Sacramento Valley, California';
+  if (CA.err) { $('#xMeta').textContent = ''; $('#xBody').textContent = `The California files could not be loaded (${CA.err}), so nothing is shown.`; box.replaceChildren(); return; }
+  if (!CA.idx) { $('#xMeta').textContent = 'Loading the California locations…'; $('#xBody').textContent = ''; box.replaceChildren(); loadCA(); return; }
+  const D = CA.man.radar.dates;
+  if (!CA.sel) {
+    $('#xMeta').textContent = `NISAR radar ${fmt(D[0], false)} to ${fmt(D.at(-1), false)}, 2026 · USDA CDL 2025 reference labels`;
+    $('#xBody').textContent = 'Colusa and Glenn counties, the rice belt of the Sacramento Valley. Each dot is one sampled 20 m location, coloured by its 2025 CDL class. Click any dot, or one of the six examples, to see its 2026 radar season.';
+    box.innerHTML = `<p class="x-ca-note">${esc(CA_DISTINCT)}</p>
+      <div class="x-smp-list">${CA.ex.points.map((p, k) => `<button data-id="${esc(p.id)}" style="--r:${caCol(p.cdl_2025_class)}"><b>${k + 1}</b><span>CDL 2025: ${esc(p.cdl_2025_class)}</span><small>example</small></button>`).join('')}</div>
+      <p class="x-fine">The six are chosen by a fixed rule (per class, the complete point with the lowest hash of its id). They are illustrations, not independently verified case studies. No model results are shown for California.</p>${caProvenance()}`;
+    $$('.x-smp-list button', box).forEach((b) => b.addEventListener('click', () => openCA(b.dataset.id, true)));
+    return;
+  }
+  const back = '<button class="x-smp-back" id="xCaBack">← All California examples</button>';
+  const p = CA.pts.get(CA.sel), k = CA.ex.points.findIndex((x) => x.id === CA.sel);
+  $('#xMeta').textContent = p ? `${k >= 0 ? `Example ${k + 1} · ` : ''}${esc(p.id)} · ${p.lat.toFixed(4)}° N, ${Math.abs(p.lon).toFixed(4)}° W` : '';
+  $('#xBody').textContent = '';
+  if (CA.selErr) { box.innerHTML = `${back}<p class="x-fine">This location could not be loaded (${esc(CA.selErr)}).</p>`; }
+  else if (!p) { box.innerHTML = `${back}<p class="x-fine">Loading this location…</p>`; }
+  else {
+    const r = p.radar, n = r.dates.length, bad = r.dates.map((d, i) => (r.valid[i] ? null : `${fmt(d, false)}: ${r.quality[i]}`)).filter(Boolean);
+    $('#xTitle').textContent = 'Location (one 20 m pixel)';
+    box.innerHTML = `${back}
+      <div class="x-chart-key"><span class="hh">HH</span><span class="hv">HV</span><span>NISAR radar brightness, dB, 2026</span></div>
+      <svg id="xInspChart" aria-label="HH and HV radar brightness in dB at this location for ${n} scans in 2026" role="img"></svg>
+      <dl class="x-facts">
+        <dt>Reference</dt><dd>USDA CDL 2025: ${esc(p.cdl_2025_class)} (code ${p.cdl_2025_code})<small>a 2025 label, one season before the radar; not a verified 2026 crop</small></dd>
+        <dt>Radar</dt><dd>NISAR, ${dmy(r.dates[0])} to ${dmy(r.dates.at(-1))}<small>${n - r.n_missing - r.n_not_extracted} of ${n} scans valid${r.n_not_extracted ? `, ${r.n_not_extracted} not extracted` : ''}${bad.length ? `; gaps: ${esc(bad.join(', '))}` : '; no gaps'}</small></dd>
+        <dt>Block</dt><dd>2 km block ${p.block_2km}</dd>
+      </dl>
+      <p class="x-ca-note">${esc(CA_DISTINCT)} If the radar season looks unlike the 2025 class, that could be crop rotation, reference error or something else; it is not a detected map error or a confirmed crop change.</p>`;
+    sampleChart({ radar: { dates: r.dates, hh_db: r.hh_db, hv_db: r.hv_db, valid: r.valid } });
+  }
+  $('#xCaBack').addEventListener('click', closeCA);
+}
+// Switching between Sanjiang and California flies the camera across the Pacific: lift the camera limits for the flight, then
+// apply the new region's. A tour stop flies on its own after this (its later fly wins).
+let regionNow = 'sanjiang';
+function syncRegion() {
+  const r = mode === 5 ? 'ca' : 'sanjiang'; if (r === regionNow) return; regionNow = r; syncCA();
+  if (!map || cur.route !== 'explore') return;
+  setLimits(false); fly(poseFor('explore'), 2600); setLimits(true, 3200);
 }
 // the minimap: scene picture <-> lng/lat by interpolating between the picture's four corners
 function uvOf(lng, lat) { let u = 0.5, v = 0.5; for (let k = 0; k < 3; k++) { const t = lerp(COORDS[0][1], COORDS[1][1], u), b = lerp(COORDS[3][1], COORDS[2][1], u); v = (t - lat) / (t - b); const l = lerp(COORDS[0][0], COORDS[3][0], v), r = lerp(COORDS[1][0], COORDS[2][0], v); u = (lng - l) / (r - l); } return [u, v]; }
@@ -1158,15 +1287,16 @@ function initProbe() {
   });
 }
 $('#xMiniImg').addEventListener('click', (e) => { const r = e.currentTarget.getBoundingClientRect(); if (tourI >= 0) setTour(-1); fly({ center: llOf((e.clientX - r.left) / r.width / 1.024, (e.clientY - r.top) / r.height / 1.024) }, 1500); });
-function placeSeg() {
-  const seg = $('#xModes'), b = $('#xModes button.on'), pill = $('#xModes .seg-pill'); if (!b) return; pill.style.left = `${b.offsetLeft}px`; pill.style.width = `${b.offsetWidth}px`;
-  if (seg.scrollWidth > seg.clientWidth) seg.scrollTo({ left: clamp(b.offsetLeft - (seg.clientWidth - b.offsetWidth) / 2, 0, seg.scrollWidth - seg.clientWidth), behavior: reduced ? 'auto' : 'smooth' });      // phones: five views scroll sideways
+function placeSeg() {                              // the highlight follows the chosen view, on either row when the bar wraps (phones)
+  const b = $('#xModes button.on'), pill = $('#xModes .seg-pill'); if (!b) return;
+  pill.style.left = `${b.offsetLeft}px`; pill.style.width = `${b.offsetWidth}px`; pill.style.top = `${b.offsetTop}px`; pill.style.height = `${b.offsetHeight}px`;
 }
 function setMode(m) {
   if (tourI >= 0) { tourI = -1; $('#xTourBtn').classList.remove('on'); $('#xTour').hidden = true; $('#xCard').classList.remove('touring'); }
   const was = mode; if (was !== m) shutCard(); mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
   if (m === 3) { loadSamples(); if (was !== 3 && SMP.idx && !SMP.sel) fitSamples(); }
   if (m === 4) loadMC();
+  if (m === 5) loadCA();
   if (m !== 2) hideProbe(); else loadMask(dates[dateIdx]);
   renderExplore(); placeSeg();
   if (was !== m && !reduced && cur.route === 'explore') {      // the panel's words and the legend rise in with the new view, while the map cross-fades
@@ -1246,7 +1376,7 @@ addEventListener('keydown', (e) => {
     if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
     else if (e.key === 'ArrowLeft') { setPlay(false); showDate(Math.max(0, dateIdx - 1)); }
     else if (e.key === 'ArrowRight') { setPlay(false); showDate(Math.min(dates.length - 1, dateIdx + 1)); }
-    else if ('12345'.includes(e.key)) setMode(+e.key - 1);
+    else if ('123456'.includes(e.key)) setMode(+e.key - 1);
     else if (e.key.toLowerCase() === 't') setTour(tourI + 1 >= TOUR.length ? -1 : tourI + 1);
     else if (e.key.toLowerCase() === 'o') fly(poseFor('explore'), 1800);
     else if (e.key === '?') setHelp($('#xHelp').hidden);
