@@ -2,6 +2,8 @@
 **/tsconfig.tsbuildinfo
 out-tsc
 
+.DS_Store
+
 node_modules
 
 # VSCode and JetBrains
@@ -10,5 +12,3 @@ node_modules
 
 .firebase/
 firebase-debug.log
-
-
