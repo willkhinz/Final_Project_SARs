@@ -600,7 +600,7 @@ function buildRes() {
     [RES.shuffled_label_control.toFixed(3), 'Every model trained on randomly shuffled labels scored exactly chance, so the scores are not coming from a leak.'],
     ...(sv ? [[sv.pretrained.toFixed(3), `SegViT, the one spatial model (3 seeds), ${sgn(sv.minus_e1[0])} over LightGBM (95% interval ${sgn(sv.minus_e1[1])} to ${sgn(sv.minus_e1[2])}) on the same evaluation pixels. Unequal training pools: it sees spatial neighbourhoods and trains on every labelled pixel of its training blocks, not the shared sample of ${sv.shared_sample_px.toLocaleString('en-US')} pixels per crop per block, so the gain cannot be put down to either. Pretrained minus scratch ${sg4(sv.pretrain_minus_scratch[0])} (${sg4(sv.pretrain_minus_scratch[1])} to ${sg4(sv.pretrain_minus_scratch[2])}): no established full-budget pretraining benefit.`]] : []),
   ].map(([n, t]) => `<li class="rv"><b>${n}</b><p>${t}</p></li>`).join('');
-  $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); });
+  $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); glintIO?.observe(el); });
   renderRes();
 }
 fetch(DATA + 'ml/final_results.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { if (d.is_mock !== false) return; RES = d; buildRes(); })
@@ -1266,4 +1266,4 @@ function glintRun() {
   }
 }
 glintIO = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? glintIn.add(e.target) : glintIn.delete(e.target))); glintRun(); }, { threshold: 0.3 });
-$$('.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, .nav-bar, .btn.ghost').forEach((el) => glintIO.observe(el));
+$$('.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, .nav-bar, .btn.ghost, .stats li, .steps li').forEach((el) => glintIO.observe(el));
