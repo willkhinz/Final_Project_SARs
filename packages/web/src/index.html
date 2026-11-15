@@ -21,7 +21,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css" crossorigin="anonymous">
-<link rel="stylesheet" href="./v3.css?v=2">
 </head>
 <body data-route="home">
 
@@ -141,9 +140,9 @@
           <p class="lead-xl rv">Forest, fields and a town between them. The same 22 kilometres of the Sanjiang Plain, drawn three ways from the tiles the map streams.</p>
         </div>
         <div class="gallery-track" id="galleryTrack">
-          <figure class="view"><div class="view-media"><img src="img/view_color.webp" width="1120" height="700" loading="lazy" decoding="async" alt="True-colour satellite image of the Sanjiang Plain: dark forested hills above a grid of green and tan farm fields" loading="lazy"><span class="view-n">01</span></div><figcaption><b>Colour</b> is a Sentinel-2 composite, averaged from cloud-free looks. It is what a camera sees when the sky cooperates.</figcaption></figure>
-          <figure class="view"><div class="view-media"><img src="img/view_radar.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Radar image of the same area: forest bright green, fields dark purple with pale pink patches, roads and field edges glowing" loading="lazy"><span class="view-n">02</span></div><figcaption><b>Radar</b> turns HH and HV backscatter into colour. Forest is bright green, fields are dark purple, roads and field edges glow. This is June 23, straight from NISAR.</figcaption></figure>
-          <figure class="view"><div class="view-media"><img src="img/view_change.webp" width="1120" height="700" loading="lazy" decoding="async" alt="Change map of the same area: violet, teal and green patches across the fields on a grey base, with the forest unchanged" loading="lazy"><span class="view-n">03</span></div><figcaption><b>Change</b> compares October 21 with the first scan, June 23. Violet is paddy water that turned to crop. Teal is wet ground, green is crop growth and red is harvest.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="img/view_color.webp" width="1120" height="700" decoding="async" alt="True-colour satellite image of the Sanjiang Plain: dark forested hills above a grid of green and tan farm fields" loading="lazy"><span class="view-n">01</span></div><figcaption><b>Colour</b> is a Sentinel-2 composite, averaged from cloud-free looks. It is what a camera sees when the sky cooperates.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="img/view_radar.webp" width="1120" height="700" decoding="async" alt="Radar image of the same area: forest bright green, fields dark purple with pale pink patches, roads and field edges glowing" loading="lazy"><span class="view-n">02</span></div><figcaption><b>Radar</b> turns HH and HV backscatter into colour. Forest is bright green, fields are dark purple, roads and field edges glow. This is June 23, straight from NISAR.</figcaption></figure>
+          <figure class="view"><div class="view-media"><img src="img/view_change.webp" width="1120" height="700" decoding="async" alt="Change map of the same area: violet, teal and green patches across the fields on a grey base, with the forest unchanged" loading="lazy"><span class="view-n">03</span></div><figcaption><b>Change</b> compares October 21 with the first scan, June 23. Violet is paddy water that turned to crop. Teal is wet ground, green is crop growth and red is harvest.</figcaption></figure>
         </div>
         <div class="wrap gallery-foot" aria-hidden="true"><div class="gallery-bar"><i id="galleryFill"></i></div><span><b id="galleryN">01</b> / 03</span></div>
       </div>
@@ -308,7 +307,7 @@
 
   <!-- ======================================================= EXPLORE -->
   <section class="page" id="p-explore" data-route="explore" aria-label="Explore the map">
-    <div class="info x-card" id="xCard" data-a>
+    <div class="info x-card shut" id="xCard" data-a>
       <h3 id="xTitle">Paddy water → crop</h3>
       <p class="meta" id="xMeta"></p>
       <p class="body" id="xBody"></p>
@@ -367,7 +366,7 @@
 <div id="sheet" hidden>
   <nav aria-label="Menu">
     <a href="#/">Home</a>
-    <a href="#/learn/plains">Learn the Map<small class="sub-l">01 · The Sanjiang Plains</small></a>
+    <a href="#/learn/plains" class="learn-map-a">Learn the Map<small class="sub-l">01 · The Sanjiang Plains</small></a>
     <a href="#/learn/sar" class="sub-l"><small>02 · Synthetic Aperture Radar</small></a>
     <a href="#/learn/polarization" class="sub-l"><small>03 · Polarization</small></a>
     <a href="#/explore">Explore</a>
@@ -378,8 +377,5 @@
 <!-- the page transition: a radar sweep crosses the screen while the camera flies -->
 <div id="cover" aria-hidden="true"></div>
 <div id="sweep" aria-hidden="true"><i></i></div>
-
-<script type="importmap">{ "imports": { "three": "../vendor/three.module.js" } }</script>
-<script type="module" src="./v3.js?v=2"></script>
 </body>
 </html>

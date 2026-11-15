@@ -15,4 +15,4 @@ Limitations the app must show
 - The state is a rule-based demonstration (margin 0.2, at least 7 of 9 scans), not validated;
   applicability (unsupported conditions) is not assessed.
 - "Consistent" means agreement with the 2017-2019 map, not confirmed 2026 truth.
-- evidence is empty: no dated optical imagery has been exported yet.
+- evidence: dated 2026 Sentinel-2 chips (human image-quality checked) are in inspector `evidence`, with `evidence_gaps` for radar dates that have none; see EVIDENCE_MERGE.json. Chips are context for a human viewer, never validation and never 2026 truth. Pre-season chips are "Earlier optical context, before the NISAR series begins", not a simultaneous radar observation or a flooding measurement.

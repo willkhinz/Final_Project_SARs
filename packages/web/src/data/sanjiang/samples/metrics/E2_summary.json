@@ -1,0 +1,311 @@
+{
+ "schema_version": "0.1",
+ "is_mock": false,
+ "experiment_id": "E2-summary",
+ "model_version": "temporal encoder",
+ "code_commit": "b51a2b42d481da8e87f024f08378d950d6e7f671",
+ "evaluation_target": "agreement_with_reference_map",
+ "reference_source": "You et al. 2021 stable pixels, 2017-2019",
+ "split": "5-fold spatial block CV, frozen test blocks untouched",
+ "status": "final",
+ "metrics": {
+  "table": [
+   {
+    "enc": "days_since_anchor",
+    "init": "scratch",
+    "budget": 10,
+    "seeds": 3,
+    "macro_f1_mean": 0.7131,
+    "macro_f1_sd": 0.0086
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "scratch",
+    "budget": 100,
+    "seeds": 3,
+    "macro_f1_mean": 0.7908,
+    "macro_f1_sd": 0.0082
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "scratch",
+    "budget": 1000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8164,
+    "macro_f1_sd": 0.0079
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "scratch",
+    "budget": 10000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8527,
+    "macro_f1_sd": 0.0015
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "scratch",
+    "budget": "full",
+    "seeds": 3,
+    "macro_f1_mean": 0.858,
+    "macro_f1_sd": 0.0005
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "pretrained",
+    "budget": 10,
+    "seeds": 3,
+    "macro_f1_mean": 0.7496,
+    "macro_f1_sd": 0.0053
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "pretrained",
+    "budget": 100,
+    "seeds": 3,
+    "macro_f1_mean": 0.8424,
+    "macro_f1_sd": 0.0079
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "pretrained",
+    "budget": 1000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8575,
+    "macro_f1_sd": 0.0013
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "pretrained",
+    "budget": 10000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8581,
+    "macro_f1_sd": 0.0007
+   },
+   {
+    "enc": "days_since_anchor",
+    "init": "pretrained",
+    "budget": "full",
+    "seeds": 3,
+    "macro_f1_mean": 0.8567,
+    "macro_f1_sd": 0.0008
+   },
+   {
+    "enc": "doy",
+    "init": "scratch",
+    "budget": 10,
+    "seeds": 3,
+    "macro_f1_mean": 0.7182,
+    "macro_f1_sd": 0.0072
+   },
+   {
+    "enc": "doy",
+    "init": "scratch",
+    "budget": 100,
+    "seeds": 3,
+    "macro_f1_mean": 0.7977,
+    "macro_f1_sd": 0.0097
+   },
+   {
+    "enc": "doy",
+    "init": "scratch",
+    "budget": 1000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8198,
+    "macro_f1_sd": 0.0059
+   },
+   {
+    "enc": "doy",
+    "init": "scratch",
+    "budget": 10000,
+    "seeds": 3,
+    "macro_f1_mean": 0.853,
+    "macro_f1_sd": 0.0015
+   },
+   {
+    "enc": "doy",
+    "init": "scratch",
+    "budget": "full",
+    "seeds": 3,
+    "macro_f1_mean": 0.8583,
+    "macro_f1_sd": 0.0005
+   },
+   {
+    "enc": "doy",
+    "init": "pretrained",
+    "budget": 10,
+    "seeds": 3,
+    "macro_f1_mean": 0.7165,
+    "macro_f1_sd": 0.0287
+   },
+   {
+    "enc": "doy",
+    "init": "pretrained",
+    "budget": 100,
+    "seeds": 3,
+    "macro_f1_mean": 0.8414,
+    "macro_f1_sd": 0.0085
+   },
+   {
+    "enc": "doy",
+    "init": "pretrained",
+    "budget": 1000,
+    "seeds": 3,
+    "macro_f1_mean": 0.856,
+    "macro_f1_sd": 0.0011
+   },
+   {
+    "enc": "doy",
+    "init": "pretrained",
+    "budget": 10000,
+    "seeds": 3,
+    "macro_f1_mean": 0.857,
+    "macro_f1_sd": 0.0008
+   },
+   {
+    "enc": "doy",
+    "init": "pretrained",
+    "budget": "full",
+    "seeds": 3,
+    "macro_f1_mean": 0.8575,
+    "macro_f1_sd": 0.0013
+   },
+   {
+    "enc": "thermal",
+    "init": "scratch",
+    "budget": 10,
+    "seeds": 3,
+    "macro_f1_mean": 0.7122,
+    "macro_f1_sd": 0.0076
+   },
+   {
+    "enc": "thermal",
+    "init": "scratch",
+    "budget": 100,
+    "seeds": 3,
+    "macro_f1_mean": 0.7927,
+    "macro_f1_sd": 0.0099
+   },
+   {
+    "enc": "thermal",
+    "init": "scratch",
+    "budget": 1000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8158,
+    "macro_f1_sd": 0.008
+   },
+   {
+    "enc": "thermal",
+    "init": "scratch",
+    "budget": 10000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8518,
+    "macro_f1_sd": 0.0009
+   },
+   {
+    "enc": "thermal",
+    "init": "scratch",
+    "budget": "full",
+    "seeds": 3,
+    "macro_f1_mean": 0.8576,
+    "macro_f1_sd": 0.0007
+   },
+   {
+    "enc": "thermal",
+    "init": "pretrained",
+    "budget": 10,
+    "seeds": 3,
+    "macro_f1_mean": 0.6941,
+    "macro_f1_sd": 0.0266
+   },
+   {
+    "enc": "thermal",
+    "init": "pretrained",
+    "budget": 100,
+    "seeds": 3,
+    "macro_f1_mean": 0.8511,
+    "macro_f1_sd": 0.0025
+   },
+   {
+    "enc": "thermal",
+    "init": "pretrained",
+    "budget": 1000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8559,
+    "macro_f1_sd": 0.0007
+   },
+   {
+    "enc": "thermal",
+    "init": "pretrained",
+    "budget": 10000,
+    "seeds": 3,
+    "macro_f1_mean": 0.8575,
+    "macro_f1_sd": 0.0012
+   },
+   {
+    "enc": "thermal",
+    "init": "pretrained",
+    "budget": "full",
+    "seeds": 3,
+    "macro_f1_mean": 0.8586,
+    "macro_f1_sd": 0.001
+   }
+  ],
+  "paired": {
+   "days_since_anchor/scratch_vs_lgbm_raw_doy": {
+    "diff": 0.0009,
+    "ci95": [
+     -0.0025,
+     0.0043
+    ],
+    "p_le_0": 0.3025,
+    "n_blocks": 56
+   },
+   "days_since_anchor/pretrained_vs_lgbm_raw_doy": {
+    "diff": -0.0018,
+    "ci95": [
+     -0.0066,
+     0.0027
+    ],
+    "p_le_0": 0.7705,
+    "n_blocks": 56
+   },
+   "doy/scratch_vs_lgbm_raw_doy": {
+    "diff": 0.0008,
+    "ci95": [
+     -0.0028,
+     0.0043
+    ],
+    "p_le_0": 0.3425,
+    "n_blocks": 56
+   },
+   "doy/pretrained_vs_lgbm_raw_doy": {
+    "diff": -0.0016,
+    "ci95": [
+     -0.0061,
+     0.0026
+    ],
+    "p_le_0": 0.7785,
+    "n_blocks": 56
+   },
+   "thermal/scratch_vs_lgbm_raw_doy": {
+    "diff": 0.0001,
+    "ci95": [
+     -0.0038,
+     0.004
+    ],
+    "p_le_0": 0.478,
+    "n_blocks": 56
+   },
+   "thermal/pretrained_vs_lgbm_raw_doy": {
+    "diff": 0.0005,
+    "ci95": [
+     -0.003,
+     0.004
+    ],
+    "p_le_0": 0.41,
+    "n_blocks": 56
+   }
+  }
+ }
+}

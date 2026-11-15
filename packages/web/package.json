@@ -1,7 +1,12 @@
 {
+  "dependencies": {
+    "maplibre-gl": "^6.18.0",
+    "three": "^0.187.0"
+  },
   "devDependencies": {
     "@rspack/cli": "^2.3.1",
-    "@rspack/core": "^2.3.1"
+    "@rspack/core": "^2.3.1",
+    "@types/three": "^0.187.0"
   },
   "name": "@gb-nisar/web",
   "scripts": {

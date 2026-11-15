@@ -5,6 +5,11 @@
 
 // Test aid: with ?timerframes in the address, animation frames run off a timer, so the page can be checked in a background tab
 // (where browsers pause requestAnimationFrame). It changes nothing unless that word is in the address.
+
+import * as ML from "maplibre-gl";
+
+import "./v3.css";
+
 if (new URLSearchParams(location.search).has('timerframes')) {
   let id = 0; const live = new Map();
   window.requestAnimationFrame = (f) => { const k = ++id; live.set(k, setTimeout(() => { live.delete(k); f(performance.now()); }, 16)); return k; };
@@ -18,8 +23,7 @@ const easeOut = (t) => 1 - Math.pow(1 - t, 3);
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, TOUCH = matchMedia('(hover: none)').matches;
 const body = document.body;
-const DATA = new URL('../data/sanjiang/', import.meta.url).href;
-const MAPLIBRE = 'https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.mjs';
+const DATA = new URL('/data/sanjiang/', import.meta.url).href;
 const fmt = (d, year = true) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', ...(year ? { year: 'numeric' } : {}), timeZone: 'UTC' });
 
 // ---------------------------------------------------------------- data
@@ -32,6 +36,7 @@ const CLS = [
   { k: 'canopy_loss', name: 'Harvest / bare', c: '#ff453a', why: 'HV fell: fields harvested or cleared.' },
 ];
 let dates = ['2026-06-23', '2026-07-05', '2026-07-17', '2026-08-10', '2026-08-22', '2026-09-03', '2026-09-15', '2026-09-27', '2026-10-09', '2026-10-21'];
+let cardOn = false;                                // Explore's top-left panel is open (a dot was clicked); see setCard()
 let rows = [], thr = 3.5, hot = {};                // hot: events.json hotspots by id (km² changed inside a 6 km window, per scan)
 const dayOf = (i) => Math.round((Date.parse(dates[i]) - Date.parse(dates[0])) / 864e5);
 const TEAM = [];                                    // { name, role }: left empty until the team supplies its roster
@@ -228,7 +233,6 @@ async function preloadScans() {
 
 async function initMap() {
   try {
-    ML = await import(MAPLIBRE);
     const startHome = cur.route === 'home' && homeWin === 'hero' && !reduced, p0 = poseFor(cur.route);
     const m = new ML.Map({
       container: 'map', pixelRatio: Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.5 : 2), ...p0, ...(startHome ? { zoom: p0.zoom - 0.7, pitch: 66, bearing: p0.bearing - 14 } : {}), maxPitch: 85, maxTileCacheZoomLevels: 8, attributionControl: { compact: true },
@@ -341,7 +345,7 @@ function enter(route, first) {
   syncStage();
 }
 function leave(route) {
-  if (route === 'explore') { setLimits(false); clearTimeout(tourT); probeAt = null; hideProbe(); preReq++; setTimeout(evict, 2500); setPlay(false); setHelp(false); if (tourI >= 0) setTour(-1); if (!is3D) set3D(true, false); }
+  if (route === 'explore') { setLimits(false); clearTimeout(tourT); probeAt = null; shutCard(); preReq++; setTimeout(evict, 2500); setPlay(false); setHelp(false); if (tourI >= 0) setTour(-1); if (!is3D) set3D(true, false); }
   if (route === 'home') closePin(true, true);
 }
 async function onRoute() {      // also called directly when a link to the current address is clicked
@@ -482,7 +486,7 @@ function syncStage() {
 async function initStage() {
   if (stageTried) return; stageTried = true;
   try {
-    const { createStage } = await import('./stage3d.js?v=2');
+    const { createStage } = await import('./stage3d.js?v=4');
     stage = createStage($('#scene3d'), { reduced, onFrame: paintBeats, onPass: setHud, onReady: () => orbit.classList.add('ready') });
     stage.setProgress(orbitP()); syncStage();
   } catch (e) { console.warn('3D scene unavailable, showing the still image', e); orbit.classList.add('no-webgl'); paintBeats({ p: orbitP() }); }
@@ -600,7 +604,7 @@ function buildRes() {
     [RES.shuffled_label_control.toFixed(3), 'Every model trained on randomly shuffled labels scored exactly chance, so the scores are not coming from a leak.'],
     ...(sv ? [[sv.pretrained.toFixed(3), `SegViT, the one spatial model (3 seeds), ${sgn(sv.minus_e1[0])} over LightGBM (95% interval ${sgn(sv.minus_e1[1])} to ${sgn(sv.minus_e1[2])}) on the same evaluation pixels. Unequal training pools: it sees spatial neighbourhoods and trains on every labelled pixel of its training blocks, not the shared sample of ${sv.shared_sample_px.toLocaleString('en-US')} pixels per crop per block, so the gain cannot be put down to either. Pretrained minus scratch ${sg4(sv.pretrain_minus_scratch[0])} (${sg4(sv.pretrain_minus_scratch[1])} to ${sg4(sv.pretrain_minus_scratch[2])}): no established full-budget pretraining benefit.`]] : []),
   ].map(([n, t]) => `<li class="rv"><b>${n}</b><p>${t}</p></li>`).join('');
-  $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); });
+  $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); glintIO?.observe(el); });
   renderRes();
 }
 fetch(DATA + 'ml/final_results.json').then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((d) => { if (d.is_mock !== false) return; RES = d; buildRes(); })
@@ -769,6 +773,7 @@ function renderExplore() {
   t.max = n; t.value = dateIdx; t.style.setProperty('--p', `${(dateIdx / n) * 100}%`);
   $('#xDateLbl').textContent = fmt(d); cardEl.dataset.mode = mode; body.classList.toggle('x-change', mode === 2); body.classList.toggle('x-samples', mode === 3); body.classList.toggle('x-mapcheck', mode === 4); syncTab(); syncBlocks();
   if (mode !== 3 && mode !== 4) $('#xInsp').replaceChildren();
+  fitCard();
 
   if (cur.route === 'explore') { const u = `url(${DATA}radar_scans/${d}.webp)`, mi = $('#xMiniImg'); if (mi.dataset.u !== u) { mi.dataset.u = u; mi.style.backgroundImage = u; } }      // not downloaded until Explore is open
   paintMini();
@@ -832,7 +837,7 @@ function addSampleMarkers() {
   SMP.idx.forEach((s, k) => {
     const b = document.createElement('button'); b.className = 'smp'; b.dataset.state = s.state; b.textContent = k + 1; b.setAttribute('aria-pressed', 'false');
     b.setAttribute('aria-label', `Sample location ${k + 1}, ${SMP_CAT[s.fixture] || s.fixture}: show its radar season and model score`);
-    b.addEventListener('click', (e) => { e.stopPropagation(); if (SMP.sel === s.id) closeSample(); else openSample(s.id, true); });
+    b.addEventListener('click', (e) => { e.stopPropagation(); if (SMP.sel === s.id) shutCard(); else openSample(s.id, true); });
     const wrap = document.createElement('div'); wrap.className = 'smp-wrap'; wrap.append(b);      // MapLibre writes its transform on the wrapper, so the button can scale
     new ML.Marker({ element: wrap }).setLngLat(s.lonlat).addTo(map); SMP.els.set(s.id, b);
   });
@@ -841,8 +846,8 @@ function addSampleMarkers() {
 const sideBySide = () => innerWidth > 900 || innerWidth > innerHeight * 1.4;      // panel on the left and the points to its right (wide or landscape screens)
 function fitSamples(ms = 1800) {                   // frame all six points, clear of the panel on the left (or above, on a phone) and the dock below
   if (!map || !SMP.idx?.length) return; const lo = SMP.idx.map((s) => s.lonlat[0]), la = SMP.idx.map((s) => s.lonlat[1]);
-  const c = $('#xCard').getBoundingClientRect(), dk = $('.x-dock').getBoundingClientRect(), lg = $('#xLegend').getBoundingClientRect(), side = sideBySide();
-  const pad = { top: side ? Math.max(innerHeight < 520 ? 44 : 70, lg.bottom + 30) : Math.min(c.bottom + 24, dk.top - 140), bottom: Math.max(40, innerHeight - dk.top + 24), left: side ? c.right + 40 : 30, right: 50 };
+  const dk = $('.x-dock').getBoundingClientRect(), lg = $('#xLegend').getBoundingClientRect();      // the panel is shut until a point is clicked, so the whole map is free
+  const pad = { top: Math.max(innerHeight < 520 ? 44 : 80, lg.bottom + 30), bottom: Math.max(40, innerHeight - dk.top + 24), left: 50, right: 50 };
   let cam = null; try { cam = map.cameraForBounds([[Math.min(...lo), Math.min(...la)], [Math.max(...lo), Math.max(...la)]], { padding: pad, bearing: 0, pitch: 0 }); } catch { /* padding larger than the screen */ }
   fly(cam ? { center: cam.center, zoom: Math.min(cam.zoom, 11), pitch: 0, bearing: 0 } : { ...poseFor('explore'), pitch: 0, bearing: 0 }, ms);
 }
@@ -879,10 +884,12 @@ function syncSampleSel() { SMP.els.forEach((b, id) => { const on = id === SMP.se
 async function openSample(id, go) {
   const s = SMP.idx?.find((x) => x.id === id); if (!s) return;
   if (tourI >= 0) setTour(-1); setPlay(false); if (mode !== 3) setMode(3);
-  SMP.sel = id; syncSampleSel();
+  SMP.sel = id; syncSampleSel(); setCard(true);
   if (go && map) {                                  // the point lands in the open map: right of the panel on a wide screen, between the panel and the dock on a phone
-    const c = $('#xCard').getBoundingClientRect(), dk = $('.x-dock').getBoundingClientRect(), side = sideBySide();
-    const offset = side ? [Math.round(c.right / 2), Math.round(-(innerHeight - dk.top) / 2 + 20)] : [0, Math.round((Math.min(c.top + innerHeight * 0.46, c.bottom) + dk.top) / 2 - innerHeight / 2)];
+    // the panel may still hold the last view's words here, so below it the point is placed clear of its full height (its max-height)
+    const card = $('#xCard'), c = card.getBoundingClientRect(), dk = $('.x-dock').getBoundingClientRect(), side = sideBySide();
+    const below = c.top + (parseFloat(getComputedStyle(card).maxHeight) || innerHeight * 0.46);
+    const offset = side ? [Math.round(c.right / 2), Math.round(-(innerHeight - dk.top) / 2 + 20)] : [0, Math.round((below + dk.top) / 2 - innerHeight / 2)];
     fly({ center: s.lonlat, zoom: 12.6, pitch: is3D ? 45 : 0, bearing: map.getBearing(), offset }, 2000);
   }
   if (!SMP.insp.has(id)) {
@@ -894,7 +901,6 @@ async function openSample(id, go) {
   renderExplore(); const d = SMP.insp.get(id);
   if (d && !d.err) live.textContent = `Sample location ${SMP.idx.indexOf(s) + 1}: model score ${d.model.score_rice.toFixed(2)}, 2017 to 2019 map ${refName(d.reference_map.label)}, state ${SMP_STATE[d.decision.state] || d.decision.state}.`;
 }
-function closeSample() { SMP.sel = null; syncSampleSel(); renderExplore(); fitSamples(1600); }
 function sampleChart(d) {                           // HH and HV over the season, in dB, spaced by date. A missing value is a gap, never a zero.
   const r = d.radar, n = r.dates.length, sv = $('#xInspChart'); if (!sv) return;
   const W = Math.round(sv.clientWidth) || 400, H = Math.round(sv.clientHeight) || 150, L = 34, R = 10, T = 10, B = H - 22;
@@ -918,6 +924,9 @@ function sampleChart(d) {                           // HH and HV over the season
   sv.setAttribute('viewBox', `0 0 ${W} ${H}`); sv.innerHTML = g;
 }
 function renderSamples() {
+  // no overview card: the panel opens only on a clicked point. Until then it is shut, and keeps whatever it last showed while it fades
+  // out, so no "Sample locations" text (loading, error or list) ever flashes up on the way into this view.
+  if (!SMP.sel || !SMP.idx) return;
   const box = $('#xInsp'), mock = SMP.mock ? '<p class="x-mock">Development data: these are mock fixtures, not model results.</p>' : '';
   const agree = '<p class="x-fine">Agreement means agreement with the 2017 to 2019 map, not verified 2026 truth.</p>';
   const blocksNote = '<p class="x-fine">The tinted squares are the 56 10 km evaluation blocks (out-of-fold): the deeper the tint, the more often the model disagreed with the 2017 to 2019 map inside it. Point at one for its figures.</p>';
@@ -937,13 +946,13 @@ function renderSamples() {
   $('#xTitle').textContent = 'Sample location (one 20 m pixel)';
   $('#xMeta').textContent = `Point ${k + 1} · ${SMP_CAT[sel.fixture] || sel.fixture} · ${lat.toFixed(4)}° N, ${lng.toFixed(4)}° E`;
   $('#xBody').textContent = '';
-  const back = '<button class="x-smp-back" id="xSmpBack" aria-label="Back to all six sample locations">← All six locations</button>';
-  if (!d) { box.innerHTML = `${mock}<p class="x-fine">Loading this location…</p>${back}`; $('#xSmpBack').addEventListener('click', closeSample); return; }
-  if (d.err) { box.innerHTML = `${mock}<p class="x-fine">This location's file could not be loaded (${esc(d.err)}).</p>${back}`; $('#xSmpBack').addEventListener('click', closeSample); return; }
+  // const back = '<button class="x-smp-back" id="xSmpBack" aria-label="Close this sample location">Close</button>';
+  if (!d) { box.innerHTML = `${mock}<p class="x-fine">Loading this location…</p>`; return; }
+  if (d.err) { box.innerHTML = `${mock}<p class="x-fine">This location's file could not be loaded (${esc(d.err)}).</p>`; return; }
   const m = d.model, dec = d.decision, sc = m.score_rice, thru = (m.prediction_basis || '').match(/\d{4}-\d{2}-\d{2}/)?.[0] || d.radar.dates.at(-1);
   const exIdx = d.radar.used_by_model?.findIndex((u) => u === false), why = SMP.man?.excluded_dates?.[d.radar.dates[exIdx]];
   const reasons = (dec.reason_codes || []).map((c) => SMP_REASON[c] || c.replace(/_/g, ' ')).join('; ');
-  box.innerHTML = `${mock}${back}
+  box.innerHTML = `${mock}
     <div class="x-chart-key"><span class="hh">HH</span><span class="hv">HV</span><span>radar brightness, dB${exIdx >= 0 ? ` · <i class="excl-key"></i><span title="${esc(why || '')}">${fmt(d.radar.dates[exIdx], false)}: shown, not used by the model</span>` : ''}</span></div>
     <svg id="xInspChart" aria-label="HH and HV radar brightness in dB at this location for the ${d.radar.dates.length} scans" role="img"></svg>
     <div class="x-score"><div class="x-score-row"><b>Model score: ${sc.toFixed(2)}</b><span>(not a calibrated probability)</span></div>
@@ -967,15 +976,16 @@ function evidenceHTML(d) {
   const ev = d.evidence || [], gaps = d.evidence_gaps || []; if (!ev.length && !gaps.length) return '';
   const src = (p) => `${DATA}samples/${String(p || '').replace(/^\.?\//, '')}`;
   const q = (e) => { const r = e.quality_review || {}; return `Image-quality check: ${esc(r.status || 'not recorded')}${r.reviewer ? ` (${esc(r.reviewer)})` : ''}${r.note ? ` · ${esc(r.note)}` : ''}`; };
-  const chip = (e) => { const dd = e.days_from_radar, rel = dd == null ? '' : dd === 0 ? 'Same day as' : `${Math.abs(dd)} day${Math.abs(dd) === 1 ? '' : 's'} ${dd < 0 ? 'before' : 'after'}`;
+  const chip = (e) => { const dd = e.days_from_radar, rel = dd == null ? '' : e.kind === 'pre_season' ? `${Math.abs(dd)} days before the first radar scan` : dd === 0 ? `same day as radar ${dmy(e.nearest_radar_date)}` : `${dd > 0 ? '+' : '−'}${Math.abs(dd)} day${Math.abs(dd) === 1 ? '' : 's'} from radar ${dmy(e.nearest_radar_date)}`;      // agreed wording (EXPORT.md item 5): "Optical 2026-08-11, +1 day from radar 2026-08-10"
     return `<figure class="x-ev-chip"><img src="${esc(src(e.asset?.true_colour))}" data-tc="${esc(src(e.asset?.true_colour))}" data-fc="${esc(src(e.asset?.false_colour))}" width="128" height="128" loading="lazy" alt="Sentinel-2 image of about 1.3 km around this location, ${esc(e.date)}; the 20 m pixel is outlined">
-      <figcaption><b>${dmy(e.date)}</b>${rel ? `<span>${rel} the ${dmy(e.nearest_radar_date)} radar scan</span>` : ''}<span>Clear ${Math.round((e.clear_fraction ?? 0) * 100)}%${e.centre_clear ? ', pixel clear' : ''}${e.rendering?.reprojected ? ' · reprojected' : ''}</span><small>${q(e)}</small></figcaption></figure>`; };
+      <figcaption><b>Optical ${dmy(e.date)}</b>${rel ? `<span>${rel}</span>` : ''}<span>Clear ${Math.round((e.clear_fraction ?? 0) * 100)}%${e.centre_clear ? ', pixel clear' : ''}${e.rendering?.reprojected ? ' · reprojected' : ''}</span><small>${q(e)}</small></figcaption></figure>`; };
   const pre = ev.filter((e) => e.kind === 'pre_season'), ins = ev.filter((e) => e.kind !== 'pre_season');
+  const note = d.evidence_note || 'Optical chips are context for a human viewer, not validation and not 2026 truth.';      // Naman's note carries the Copernicus credit; add it only if missing
   return `<section class="x-ev" aria-label="Optical evidence"><div class="x-ev-head"><h4>Sentinel-2 views of this spot</h4>${ev.length ? '<button class="x-ev-tog" aria-pressed="false">Show false colour</button>' : ''}</div>
     ${pre.length ? `<p class="x-ev-sub">${EV_PRE}</p><div class="x-ev-row">${pre.map(chip).join('')}</div>` : ''}
     ${ins.length ? `<p class="x-ev-sub">Near the radar scans</p><div class="x-ev-row">${ins.map(chip).join('')}</div>` : ''}
     ${gaps.length ? `<p class="x-ev-sub">No clear optical pass</p><ul class="x-ev-gaps">${gaps.map((g) => `<li><b>${dmy(g.radar_date)}</b> ${esc(g.reason || '')}</li>`).join('')}</ul>` : ''}
-    <p class="x-fine">${esc(d.evidence_note || 'Optical chips are context for a human viewer, not validation and not 2026 truth.')} False colour: growing crops green, bare or harvested soil pink, open water dark. Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer.</p></section>`;
+    <p class="x-fine">${esc(note)} False colour: growing crops green, bare or harvested soil pink, open water dark.${/Copernicus/.test(note) ? '' : ' Contains modified Copernicus Sentinel data 2026, processed via Microsoft Planetary Computer.'}</p></section>`;
 }
 // ---------------------------------------------------------------- EXPLORE: Map check (mode 4)
 // Naman's layer hand-off (NASA_Space_Apps_2026 PR #20, merge 7bc4838; sanjiang-ml/app_layers/), copied unchanged into
@@ -1093,7 +1103,7 @@ const hideReadout = () => { if (!hotSel) hideProbe(); };      // the passing poi
 function openHot(h, cls, b, at) {
   hideProbe(); probeAt = null; if (tourI >= 0) setTour(-1); setPlay(false); xCls = h.cls;
   const v = h.series.map((x) => x.km2), top = Math.max(...v), peak = h.series[v.indexOf(top)].date, pk = dates.indexOf(peak);
-  hotSel = { b }; b.classList.add('on'); b.setAttribute('aria-expanded', 'true');
+  hotSel = { b }; b.classList.add('on'); b.setAttribute('aria-expanded', 'true'); setCard(true);
   $('i', probe).style.background = cls.c; $('b', probe).textContent = `${cls.name} hotspot`;
   $('small', probe).textContent = `Peak ${top.toFixed(1)} km² on ${fmt(peak, false)} in this 6 km block`;
   live.textContent = `${cls.name} hotspot: peak ${top.toFixed(1)} square kilometres on ${fmt(peak)}, in this 6 km block.`;
@@ -1105,8 +1115,19 @@ function placeHot() {                               // beside the dot; flipped t
   let x = r.right + 14, y = r.top - 8; if (x + w > innerWidth - 12) x = r.left - w - 14; if (y + hgt > innerHeight - 12) y = innerHeight - hgt - 12;
   probe.style.left = `${Math.max(12, x)}px`; probe.style.top = `${Math.max(12, y)}px`;
 }
+// In Change and Sample locations views the panel at the top left stays shut until a dot is clicked (a change hotspot or a sample
+// location). A click anywhere else, Esc, a change of view or leaving Explore shuts it again, and lets go of the dot. Satellite and Radar
+// views have no dots, so their panel always shows (v3.css), and so does the guided tour's. Only a panel that will show rises in on a
+// change of view, so a shut one never flashes. Its height is held above the dock (--x-room), so on a narrow or short screen it
+// scrolls rather than running under the controls.
+function setCard(on) { cardOn = on; $('#xCard').classList.toggle('shut', !on); if (on) fitCard(); }
+function fitCard() { const c = $('#xCard'), dk = $('.x-dock'); c.style.setProperty('--x-room', `${Math.max(140, dk.offsetTop - c.offsetTop - 12)}px`); }
+addEventListener('resize', fitCard);
+function shutCard() { setCard(false); if (hotSel) hideProbe(); if (SMP.sel) { SMP.sel = null; syncSampleSel(); renderExplore(); } }
 document.addEventListener('click', (e) => {         // a click anywhere else closes the card (on the map itself, MapLibre's click below decides, so a drag does not)
-  if (hotSel && !e.target.closest?.('.hot, .maplibregl-canvas')) hideProbe();
+  // the path is taken at dispatch, so a button the panel has since redrawn (a sample in its list, "All six locations") still counts as inside
+  if (cur.route !== 'explore' || !(cardOn || hotSel) || e.composedPath().some((el) => el.matches?.('.hot, .smp, .x-card, .x-time, .maplibregl-canvas'))) return;
+  shutCard();
 });
 function probeCentre() {                            // keyboard: the map was panned with the arrow keys, so read the change at its centre
   if (!map || !kbdNav || hotSel || cur.route !== 'explore' || mode !== 2 || document.activeElement !== map.getCanvas()) return;
@@ -1135,7 +1156,7 @@ function initProbe() {
   const cv = map.getCanvas();                       // only keyboard moves get the centre readout, not a drag with the mouse
   cv.addEventListener('keydown', () => { kbdNav = true; }); cv.addEventListener('pointerdown', () => { kbdNav = false; }); cv.addEventListener('blur', hideReadout);
   map.on('click', (e) => {                          // a click on the map closes an open hotspot card; on touch, which has no hover, a tap shows the readout for a moment
-    if (hotSel) { hideProbe(); return; }
+    if (cardOn || hotSel) { shutCard(); return; }
     if (!TOUCH || cur.route !== 'explore' || mode !== 2) return; queueProbe(e); clearTimeout(initProbe.t); initProbe.t = setTimeout(hideReadout, 2600);
   });
 }
@@ -1146,13 +1167,13 @@ function placeSeg() {
 }
 function setMode(m) {
   if (tourI >= 0) { tourI = -1; $('#xTourBtn').classList.remove('on'); $('#xTour').hidden = true; $('#xCard').classList.remove('touring'); }
-  const was = mode; mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
+  const was = mode; if (was !== m) shutCard(); mode = m; if (m === 2 && dateIdx === 0) dateIdx = dates.length - 1;       // the first scan has no changes to show
   if (m === 3) { loadSamples(); if (was !== 3 && SMP.idx && !SMP.sel) fitSamples(); }
   if (m === 4) loadMC();
   if (m !== 2) hideProbe(); else loadMask(dates[dateIdx]);
   renderExplore(); placeSeg();
   if (was !== m && !reduced && cur.route === 'explore') {      // the panel's words and the legend rise in with the new view, while the map cross-fades
-    for (const el of [$('#xCard'), $('.x-legend')]) el?.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 520, easing: 'cubic-bezier(.22, .8, .24, 1)' });
+    for (const el of [m < 2 ? $('#xCard') : null, $('.x-legend')]) el?.animate([{ opacity: 0, transform: 'translateY(8px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 520, easing: 'cubic-bezier(.22, .8, .24, 1)' });
   } if (cur.route === 'explore') { applyLook(MODE_LOOK[m], 800).then(preloadScans); }
 }
 function setPlay(on) {
@@ -1210,7 +1231,7 @@ let tourI = -1;
 function setTour(i) {
   tourI = i; const on = i >= 0, b = $('#xTourBtn'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); $('#xTour').hidden = !on; $('#xCard').classList.toggle('touring', on);
   if (!on) { renderExplore(); return; }
-  hideProbe();
+  setCard(false); hideProbe();
   const s = TOUR[i]; setPlay(false); if (s.cls) xCls = s.cls; const di = s.date ? dates.indexOf(s.date) : -1;
   mode = s.mode; if (di >= 0) dateIdx = di; else if (mode === 2 && dateIdx === 0) dateIdx = dates.length - 1;
   renderExplore(); placeSeg(); fly(s.pose(), 3000); applyLook(MODE_LOOK[mode], 1200);
@@ -1222,7 +1243,7 @@ $('#xTourEnd').addEventListener('click', () => { setTour(-1); fly(poseFor('explo
 
 // ---------------------------------------------------------------- keys, resize
 addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') { if (!sheet.hidden) openSheet(false); else if (!$('#xHelp').hidden) setHelp(false); else if (hotSel) hideProbe(); else if (cur.route === 'explore' && mode === 3 && SMP.sel) closeSample(); else closePin(true); return; }
+  if (e.key === 'Escape') { if (!sheet.hidden) openSheet(false); else if (!$('#xHelp').hidden) setHelp(false); else if (cur.route === 'explore' && (cardOn || hotSel)) shutCard(); else closePin(true); return; }
   if (e.target.closest('input, .bar') || e.metaKey || e.ctrlKey || e.altKey) return;
   if (cur.route === 'explore' && !e.target.closest('.maplibregl-canvas')) {
     if (e.code === 'Space') { e.preventDefault(); setPlay(!playing); }
@@ -1266,4 +1287,4 @@ function glintRun() {
   }
 }
 glintIO = new IntersectionObserver((es) => { es.forEach((e) => (e.isIntersecting ? glintIn.add(e.target) : glintIn.delete(e.target))); glintRun(); }, { threshold: 0.3 });
-$$('.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, .nav-bar, .btn.ghost').forEach((el) => glintIO.observe(el));
+$$('.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, .nav-bar, .btn.ghost, .stats li, .steps li').forEach((el) => glintIO.observe(el));

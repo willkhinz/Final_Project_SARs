@@ -117,7 +117,7 @@ main { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 .info p + p { margin-top: 1em; }
 .info .meta { margin-bottom: 1em; color: var(--ink2); } .info .meta span { display: block; } .info .meta span + span { margin-top: .9em; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 32px; border-radius: var(--r); background: #fff; color: #0b0e0e; font: 700 clamp(16px, 1.05vw, 20px)/1 var(--font); transition: transform .25s var(--ease), background-color .2s, box-shadow .3s; box-shadow: 0 10px 40px rgba(255, 255, 255, .12); }
-.btn:hover { transform: translateY(-2px); box-shadow: 0 16px 50px rgba(255, 255, 255, .22); } .btn:active { transform: scale(.97); }
+.btn:hover { box-shadow: 0 16px 50px rgba(255, 255, 255, .22); } .btn:active { transform: scale(.97); }
 .btn.ghost { background: var(--pill); color: #fff; box-shadow: none; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
 .btn.ghost:hover { background: rgba(255, 255, 255, .3); }
 
@@ -136,8 +136,7 @@ main { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 #intro { padding-top: clamp(50px, 3.8vw, 73px); }
 #intro::before { content: ""; position: absolute; left: 0; right: 0; bottom: 100%; height: 22vh; background: linear-gradient(0deg, var(--bg), rgba(11, 14, 14, 0)); pointer-events: none; }
 .stats { margin-top: clamp(40px, 4.6vw, 88px); display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(12px, 1.2vw, 22px); }
-.stats li { display: grid; align-content: start; gap: 12px; padding: clamp(18px, 1.6vw, 30px); border-radius: var(--r); background: rgba(255, 255, 255, .055); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); transition: background-color .3s, transform .5s var(--ease); }
-.stats li:hover { background: rgba(255, 255, 255, .1); transform: translateY(-4px); }
+.stats li { display: grid; align-content: start; gap: 12px; padding: clamp(18px, 1.6vw, 30px); border-radius: var(--r); }
 .stats b { font: 700 clamp(30px, 3vw, 58px)/1 var(--font); letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .stats small { margin-left: .2em; font: 600 .42em/1 var(--font); letter-spacing: 0; color: var(--ink2); }
 .stats li > span { font-size: 15px; line-height: 1.4; color: var(--ink2); text-wrap: pretty; }
@@ -230,8 +229,7 @@ main { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 
 /* method */
 .steps { margin: clamp(34px, 3.4vw, 64px) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(14px, 1.4vw, 26px); counter-reset: none; }
-.steps li { position: relative; display: grid; align-content: start; gap: 12px; padding: clamp(20px, 1.8vw, 34px); border-radius: var(--r); background: rgba(255, 255, 255, .055); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); overflow: hidden; transition: background-color .3s, transform .5s var(--ease); }
-.steps li:hover { background: rgba(255, 255, 255, .1); transform: translateY(-4px); }
+.steps li { position: relative; display: grid; align-content: start; gap: 12px; padding: clamp(20px, 1.8vw, 34px); border-radius: var(--r); }
 .step-n { font: 700 clamp(56px, 5.4vw, 104px)/.9 var(--font); letter-spacing: -.05em; color: rgba(255, 255, 255, .16); }
 .steps h3 { font: 700 clamp(20px, 1.5vw, 28px)/1.2 var(--font); letter-spacing: -.01em; }
 .steps p { font-size: 15px; line-height: 1.5; color: var(--ink2); text-wrap: pretty; }
@@ -325,7 +323,7 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .title-c { position: absolute; left: 0; right: 0; top: clamp(74px, 8.15vh, 88px); padding: 0 var(--pad); text-align: center; pointer-events: none !important; }
 .title-c .sub { display: inline-flex; align-items: center; gap: .4em; }
 .pin-i { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 3.6; stroke-linejoin: round; }
-.arrows-i { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 2px; stroke-linejoin: round; }
+.arrows-i { width: 1em; height: 1em; fill: none; stroke: #fff; stroke-width: 3.6; stroke-linejoin: round; }
 .title-l { position: absolute; left: calc(var(--pad) + 10px); top: clamp(74px, 8.15vh, 88px); pointer-events: none !important; }
 .title-l .sub { margin-top: clamp(10px, 1.3vw, 25px); }
 .drag-title p { display: flex; align-items: center; gap: .4em; }
@@ -382,13 +380,28 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 .cmp-tag.l { display: none; } .cmp-tag.r { right: 22px; }
 @media (max-width: 900px) {
   .info.wide { width: auto; right: clamp(16px, 2.24vw, 43px); }
-  .info-row { display: flex; gap: 10px; left: 0; right: 0; padding: 0 14px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; } .info-row::-webkit-scrollbar { display: none; }
-  .info-row .info { flex: 0 0 84%; max-width: none; scroll-snap-align: center; padding: 16px 18px; } .info-row .info h3 { font-size: 20px; margin-bottom: 8px; } .info-row .info p { font-size: 14px; }
+  /* the three cards share the width (no sideways scrolling): side by side on a tablet, stacked on a phone */
+  .info-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; left: 14px; right: 14px; }
+  .info-row .info { min-width: 0; max-width: none; padding: 14px 16px; } .info-row .info h3 { font-size: 18px; margin-bottom: 6px; } .info-row .info p { font-size: 13px; line-height: 1.4; }
+  .info-row .info p.pol-scale { font-size: 11px; } .info p.pol-scale.rgb { flex-wrap: wrap; gap: 6px 12px; }
+}
+@media (max-width: 600px) {
+  .info-row { grid-template-columns: minmax(0, 1fr); gap: 8px; left: 12px; right: 12px; bottom: 12px; }
+  .info-row .info { padding: 10px 14px 12px; } .info-row .info h3 { font-size: 16px; margin-bottom: 3px; }
+  .info-row .info p { font-size: 12px; line-height: 1.35; } .info-row .info p.pol-scale { margin-top: 6px; }
+  .cmp.three .bar::after { top: 33%; }      /* the drag knobs sit in the clear band between the title and the stacked cards */
+}
+@media (max-width: 600px) and (max-height: 740px) {
+  .info-row .info p:not(.pol-scale) { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 }
 
 /* ---------------------------------------------------------------- EXPLORE */
 .x-card { position: absolute; left: clamp(12px, 1.9vw, 36px); top: clamp(92px, 7.24vw, 139px); width: min(578px, calc(100vw - 24px)); }
 .x-card .body { color: var(--ink2); }
+/* in Change and Sample locations views the panel stays shut until a dot (a change hotspot or a sample location) is clicked, or the
+   tour runs; v3.js toggles .shut. Satellite and Radar views have no dots, so their panel always shows. */
+#xCard { transition: opacity .35s var(--ease), transform .4s var(--ease), filter .35s ease, visibility 0s; }
+#xCard.shut:not(.touring):is([data-mode="2"], [data-mode="3"]) { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(4px); visibility: hidden; pointer-events: none; transition: opacity .25s ease, transform .3s var(--ease), filter .25s ease, visibility 0s .3s; }
 .x-card:not([data-mode="2"]) .x-num, .x-card:not([data-mode="2"]) #xSpark, .x-card:not([data-mode="2"]) .x-classes, .x-card:not([data-mode="2"]) .x-peak { display: none; }
 /* the Figma card's "Highest change in ..." line: the biggest step between two scans, marked as a band on the chart below */
 .x-peak { margin-top: 10px; display: flex; align-items: center; gap: 9px; font: 500 13px/1.3 var(--font); color: var(--ink2); }
@@ -486,7 +499,8 @@ body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } b
 #sheet.on { opacity: 1; } #sheet[hidden] { display: none; }
 #sheet nav { display: grid; gap: clamp(6px, 1.4vh, 16px); }
 #sheet a { display: flex; flex-direction: column; align-items: baseline; font: 700 clamp(34px, 6vw, 80px)/1.1 var(--font); letter-spacing: 0; opacity: 0; transform: translateX(-40px); transition: opacity .5s var(--ease), transform .7s var(--ease), color .2s; transition-delay: calc(var(--i, 0) * 55ms); color: rgba(255, 255, 255, .66); }
-#sheet a .sub-l { margin-left: 4px; }
+#sheet .learn-map-a { display: inline-block; }
+#sheet a .sub-l { margin-left: 4px; display: block; }
 #sheet.on a { opacity: 1; transform: none; } #sheet a:hover { color: #fff; }
 #sheet small { font: 400 clamp(13px, 1.1vw, 20px)/1 var(--logo); text-transform: none; letter-spacing: 0; color: var(--ink3); }
 #sheet a.sub-l { margin-top: -6px; padding-left: 4px; }
@@ -531,16 +545,16 @@ body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } b
 @property --gl { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
 @property --gi { syntax: '<number>'; inherits: false; initial-value: 0; }
 @keyframes glint { 0% { --gl: -60deg; --gi: 0; } 12% { --gi: 1; } 78% { --gi: 1; } 100% { --gl: 300deg; --gi: 0; } }
-.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost {
+.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost, .stats li, .steps li, .res-stats li {
   background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   text-shadow: 0 0 2px rgba(0, 0, 0, .9), 0 1px 3px rgba(0, 0, 0, .8), 0 0 22px rgba(0, 0, 0, .65);      /* a dark halo stands in for the fill */
 }
 /* Explore's panels sit on the bright radar and change map: their small print is white and Regular there, so it holds up without a fill */
 body[data-route="explore"] :is(.x-card, .x-legend, .x-time, .seg, .x-mini, .hud) :is(p, small, li, label) { color: var(--ink); }
 body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400; }
-:where(.info, .x-time, .chips li, .member, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost) { position: relative; }
-:where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::before,
-:where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::after {
+:where(.info, .x-time, .chips li, .member, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost, .stats li, .steps li, .res-stats li) { position: relative; }
+:where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost, .stats li, .steps li, .res-stats li)::before,
+:where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost, .stats li, .steps li, .res-stats li)::after {
   content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.5px; pointer-events: none;
   background: conic-gradient(from var(--gl), rgba(255, 255, 255, .2) 0deg 190deg, rgba(150, 232, 238, calc(.2 + .3 * var(--gi))) 250deg, rgba(255, 255, 255, calc(.2 + .8 * var(--gi))) 292deg, rgba(150, 232, 238, calc(.2 + .3 * var(--gi))) 320deg, rgba(255, 255, 255, .2) 360deg);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
@@ -548,13 +562,13 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
   animation: glint 2.6s cubic-bezier(.45, 0, .25, 1) .35s 1 both paused;
 }
 .gl-on::before, .gl-on::after { animation-play-state: running; }
-:where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::after {
+:where(.info, .x-time, .seg, .x-legend, .x-mini, .hud, .rail, .chips li, .member, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost, .stats li, .steps li, .res-stats li)::after {
   inset: -3px; padding: 5px; filter: blur(4px); opacity: .55;       /* the glow */
 }
 /* cards that come into view together sweep one after another */
 :where(.chips li:nth-child(2n), .member:nth-child(2n), .info-row .info:nth-child(2))::before, :where(.chips li:nth-child(2n), .member:nth-child(2n), .info-row .info:nth-child(2))::after { animation-delay: .6s; }
 :where(.chips li:nth-child(3n), .member:nth-child(3n), .info-row .info:nth-child(3))::before, :where(.chips li:nth-child(3n), .member:nth-child(3n), .info-row .info:nth-child(3))::after { animation-delay: .85s; }
-.btn.ghost:hover::before, .menu-btn:hover::before { background: rgba(255, 255, 255, .55); }
+.btn.ghost:hover::before, .menu-btn:hover::before, .stats li:hover::before, .steps li:hover::before, .res-stats li:hover::before { background: rgba(255, 255, 255, .55); }
 /* phones: the story card spans the screen and has no fill now, so the comparison's picture tag moves up out of its way */
 @media (max-width: 760px) { .cmp:not(.inline) .cmp-tag { bottom: auto; top: 92px; } }
 /* Polarization page only: the three pictures behind the cards are bright, so its cards get a dark fill back (the glass line stays)
@@ -601,6 +615,13 @@ body[data-route="explore"] .nav-bar { display: none !important; }
 .x-card[data-mode="4"] { max-height: calc(100vh - clamp(92px, 7.24vw, 139px) - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .x-mc-tabs { display: flex; gap: 6px; margin: 4px 0 8px; } .x-mc-tabs button { font: 600 13px/1 var(--font); color: var(--ink); background: rgba(255, 255, 255, .08); border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer; } .x-mc-tabs button.on { background: #fff; color: #0b0e0e; }
 .x-card[data-mode="3"] { max-height: calc(100vh - clamp(92px, 7.24vw, 139px) - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+/* the card itself never scrolls (its glass outline is drawn on ::before and ::after, which would scroll away with the text): it is a
+   column held to its max-height, with the title and point line fixed at the top and only the inspector below them scrolling */
+.x-card[data-mode="3"] { max-height: var(--x-room, calc(100vh - clamp(92px, 7.24vw, 139px) - 150px)); display: flex; flex-direction: column; overflow: visible; }
+.x-card[data-mode="3"] > * { flex: none; }
+.x-card[data-mode="3"] .x-insp { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .35) transparent; margin: 0 -8px 0 0; padding: 8px 8px 6px 0;
+  -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 14px), transparent); }      /* soft edges where the text scrolls under */
+@media (max-width: 900px) and (max-aspect-ratio: 7 / 5) { .x-card[data-mode="3"] { max-height: min(46vh, var(--x-room, 46vh)); } }
 body.x-samples .x-mini { display: none; }      /* the inspector needs the left side down to the dock; the six points are framed for you anyway */
 .x-insp { margin-top: 8px; }
 .smp-wrap { width: 30px; height: 30px; }
@@ -647,12 +668,13 @@ body.x-samples[data-route="explore"] .smp:hover, body.x-samples[data-route="expl
 .x-smp-back:hover { background: rgba(255, 255, 255, .22); } .x-smp-back:active { transform: scale(.96); }
 .x-legend span i[hidden] { display: none; }
 @media (max-width: 760px) {
-  .x-card[data-mode="3"], .x-card[data-mode="4"] { max-height: 46vh; }
+  .x-card[data-mode="3"], .x-card[data-mode="4"] { max-height: min(46vh, var(--x-room, 46vh)); }
   #xModes { max-width: 100%; overflow-x: auto; scrollbar-width: none; } #xModes::-webkit-scrollbar { display: none; } #xModes button { flex: none; }      /* the map keeps the space between it and the dock (the intro paragraph stays hidden, as on the other views) */
   .x-smp-list button { min-height: 34px; padding: 4px 10px 4px 6px; font-size: 13px; } .x-smp-list { gap: 4px; }
 }
+
 @media (max-height: 520px) {
-  .x-card[data-mode="3"], .x-card[data-mode="4"] { max-height: calc(100vh - 78px - 112px); width: min(42vw, 380px); }
+  .x-card[data-mode="3"], .x-card[data-mode="4"] { max-height: var(--x-room, calc(100vh - 78px - 112px)); width: min(42vw, 380px); }
   #xInspChart { height: 110px; } .x-score-row b { font-size: 18px; } .x-facts { font-size: 13px; gap: 5px 10px; }
 }
 @media (prefers-reduced-motion: reduce) { .smp { transition: none; } }
@@ -676,7 +698,8 @@ body.x-samples[data-route="explore"] .smp:hover, body.x-samples[data-route="expl
 .res-key i { width: 22px; height: 10px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #96e8ee; } .res-key i.solid { background: #96e8ee; }
 .res-note { margin-top: 14px; font-size: 15px; line-height: 1.5; color: var(--ink); max-width: 900px; min-height: 3em; }
 .res-stats { margin: clamp(18px, 1.8vw, 30px) 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: clamp(14px, 1.4vw, 26px); }
-.res-stats li { padding: clamp(20px, 1.8vw, 34px); border-radius: var(--r); background: rgba(255, 255, 255, .055); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.res-stats li { padding: clamp(20px, 1.8vw, 34px); border-radius: var(--r); }
+.res-stats li:last-child:nth-child(odd) { grid-column: 1 / -1; }      /* an odd count never leaves a hole */
 .res-stats b { display: block; font: 700 clamp(28px, 2.4vw, 46px)/1.05 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .res-stats p { margin-top: 10px; font-size: 15px; line-height: 1.5; color: var(--ink2); text-wrap: pretty; }
 @media (max-width: 900px) { .res-stats { grid-template-columns: 1fr; } }
