@@ -53,7 +53,7 @@ const CLS = [
   { k: 'canopy_gain', name: 'Crop growth', c: '#66ff40', why: 'HV rose: crop canopy building up.' },
   { k: 'canopy_loss', name: 'Harvest / bare', c: '#ff453a', why: 'HV fell: fields harvested or cleared.' },
 ];
-let dates = ['2026-06-23', '2026-07-05', '2026-07-17', '2026-08-10', '2026-08-22', '2026-09-03', '2026-09-15', '2026-09-27', '2026-10-09', '2026-10-21'];
+let dates = ['2026-06-23', '2026-07-05', '2026-07-17', '2026-08-10', '2026-08-22', '2026-09-03', '2026-09-15', '2026-09-27', '2026-10-09', '2026-10-21', '2026-11-02'];
 let cardOn = false;                                // Explore's top-left panel is open (a dot was clicked); see setCard()
 let rows = [], thr = 3.5, hot = {};                // hot: events.json hotspots by id (km² changed inside a 6 km window, per scan)
 const dayOf = (i) => Math.round((Date.parse(dates[i]) - Date.parse(dates[0])) / 864e5);
@@ -245,7 +245,7 @@ async function showDate(i, ms = 700) {              // step the map (and the Exp
   if (my === dateReq) evict();
 }
 // On Explore, load every scan of the layers on screen, nearest date first and one at a time, so dragging the slider never waits for a
-// download. The scans are 1280 px squares (about 6.5 MB of texture each), so all ten of a kind are fine to keep. The minimap's pictures
+// download. The scans are 1280 px squares (about 6.5 MB of texture each), so all eleven of a kind are fine to keep. The minimap's pictures
 // are held as decoded images too, so its background swaps without a blank frame.
 let preReq = 0; const miniImgs = new Map();
 async function preloadScans() {
@@ -579,7 +579,7 @@ function renderSeason(i) {
   $$('#seasonLegend b').forEach((b) => { b.innerHTML = `${Math.round(rows[i][b.dataset.k] || 0).toLocaleString('en-US')}<small>km²</small>`; });
 }
 let seasonT = 0;
-function playSeason() {                             // on arrival the chart steps through the ten scans once
+function playSeason() {                             // on arrival the chart steps through the eleven scans once
   if (reduced || !rows.length) return; let i = 0; renderSeason(0);
   const step = () => { if (i >= dates.length - 1) return; renderSeason(++i); seasonT = setTimeout(step, 280); }; seasonT = setTimeout(step, 900);
 }
@@ -658,7 +658,7 @@ const PINS = [
   { at: [132.8198, 47.8747], bearing: 40, cls: 'flooded_forest', hot: 'flooded_forest-1', title: 'Water under the stems', meta: 'Change hotspot · Paddy / wetland',
     body: 'HH rose: the pulse bounces off standing water, then off the stems above it, straight back to the satellite. A camera cannot see water under a canopy. Radar can.' },
   { at: [132.7613, 47.5439], bearing: -44, cls: 'canopy_gain', hot: 'canopy_gain-1', title: 'A late rise in HV', meta: 'Change hotspot · Crop growth',
-    body: 'The crop-growth class marks ground where HV rose. Almost nothing registers here until the last scan, October 21, when 4.9 km² crosses the threshold at once. We have not established why.' },
+    body: 'The crop-growth class marks ground where HV rose. Almost nothing registers here until October 21, when 4.9 km² crosses the threshold at once, and it is gone again by the next scan, November 2. We have not established why.' },
   { at: [133.0048, 48.0599], bearing: -12, title: 'The river', meta: 'Open water · most likely the Heilong Jiang (Amur)',
     body: 'Smooth water reflects the radar pulse away from the satellite, so the channel reads black in both HH and HV. In the camera image the same water is brown with silt. Black on the radar map nearly always means open water.' },
 ];
@@ -814,7 +814,7 @@ function renderExplore() {
     $('#xTourN').textContent = `Stop ${tourI + 1} of ${TOUR.length}`; $('#xTourPrev').disabled = tourI === 0; $('#xTourNext').textContent = tourI === TOUR.length - 1 ? 'Finish' : 'Next stop';
   } else if (mode === 0) {
     $('#xTitle').textContent = 'The Sanjiang Plain'; $('#xMeta').textContent = 'Satellite photograph · Esri World Imagery';
-    $('#xBody').textContent = 'What a camera sees: the field grid, the river, the forested hills. Switch to Radar to see the same ground the way NISAR does, on any of the ten scan dates.';
+    $('#xBody').textContent = 'What a camera sees: the field grid, the river, the forested hills. Switch to Radar to see the same ground the way NISAR does, on any of the eleven scan dates.';
   } else if (mode === 1) {
     $('#xTitle').textContent = 'What the radar shows'; $('#xMeta').textContent = `NISAR scan of ${fmt(d)} · scan ${dateIdx + 1} of ${dates.length}`;
     $('#xBody').textContent = 'Every field returns the radar differently. Leafy crops and forest are green, where HV is strong. Bare or harvested fields are purple. Flooded paddies are pale and bright, where HH is strong. Open water is black.';
