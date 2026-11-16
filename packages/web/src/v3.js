@@ -59,31 +59,11 @@ let rows = [], thr = 3.5, hot = {};                // hot: events.json hotspots 
 const dayOf = (i) => Math.round((Date.parse(dates[i]) - Date.parse(dates[0])) / 864e5);
 // The roster, first names only. Roles follow the team's own roles doc; the lists come from each person's commits and hand-offs in the repos.
 const TEAM = [
-  { name: 'Pranil', role: 'Machine Learning Lead', did: [
-    'Built the Sanjiang model pipeline and the export package that feeds the Sample locations view',
-    'Ran the final experiments and wrote the technical report behind the results section',
-    'Built the California export: the Sacramento Valley radar history with USDA CDL reference labels',
-  ] },
-  { name: 'Naman', role: 'Machine Learning Engineer', did: [
-    'Trained the Random Forest baseline and the land-cover training pipeline',
-    'Merged Sentinel-2 evidence chips into the sample locations and reviewed their image quality',
-    'Made the Map check layers: the rice score and the rule-based review state',
-  ] },
-  { name: 'Will', role: 'Full-Stack & Data Engineer', did: [
-    'Pulled and compiled the NISAR scans, then baked the tile, terrain and colour layers from them',
-    'Measured what changed between scans and built the 3D map, Explore views and tour',
-    'Modelled the NISAR satellite in 3D and set up the site’s hosting',
-  ] },
-  { name: 'Eddy', role: 'Full-Stack & UI Developer', did: [
-    'Designed and built the Polarization section, with the red and green channel pictures',
-    'Built the beige restyle, the drag cues and the Our Team links',
-    'Updated the Orbit scan map and named the site MaskSAR Explorer',
-  ] },
-  { name: 'Danny', role: 'Platform & Full-Stack Engineer', did: [
-    'Set up automatic deploys to Firebase Hosting, plus Vercel previews',
-    'Moved the site to a bundled single-page build with MapLibre and three.js as packages',
-    'Ran the radar tile server and fixed keyboard navigation and map zoom limits',
-  ] },
+  { name: 'Pranil', role: 'Machine Learning Lead'},
+  { name: 'Naman', role: 'Machine Learning Engineer'},
+  { name: 'Will', role: 'Full-Stack & Data Engineer'},
+  { name: 'Eddy', role: 'Full-Stack & UI Developer'},
+  { name: 'Daniel', role: 'Platform & Full-Stack Engineer'},
 ];
 
 // ---------------------------------------------------------------- text preparation
@@ -1435,7 +1415,7 @@ let rzT = 0;
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); renderRes(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && pinZoomed < 0) map.jumpTo(plainsPose()); placePins(); }, 160); });
 
 // ---------------------------------------------------------------- team
-$('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span><ul>${(m.did || []).map((d) => `<li>${d}</li>`).join('')}</ul></div>`).join('');
+$('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span></div>`).join('');
 
 // ---------------------------------------------------------------- go
 if (new URLSearchParams(location.search).has('timerframes')) window.__v3 = { get map() { return map; }, get stage() { return stage; }, get win() { return homeWin; }, op, look, plainsPose, poseFor, storyTop };

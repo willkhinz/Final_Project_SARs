@@ -496,13 +496,13 @@ body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } b
 /* ---------------------------------------------------------------- TEAM */
 .team { padding: clamp(110px, 12vh, 150px) 0 80px; }
 .team .h-page, .team .sub { text-align: center; }
-.team-grid { margin-top: clamp(30px, 3vw, 60px); display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; }
+.team-grid { margin-top: clamp(30px, 3vw, 60px); display: flex; flex-wrap: wrap; justify-content: center; gap: 18px; text-align: center; }
 .team-grid .member { flex: 0 0 calc((100% - 36px) / 3); }
 @media (max-width: 960px) { .team-grid .member { flex-basis: calc((100% - 18px) / 2); } }
 @media (max-width: 640px) { .team-grid .member { flex-basis: 100%; } }
 .member { display: flex; flex-direction: column; gap: 4px; }
 .member b { font-size: clamp(26px, 2.2vw, 34px) !important; }
-.member > span { font-weight: 400 !important; font-size: 17px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 10px; }
+.member > span { font-weight: 400 !important; font-size: 17px; text-transform: uppercase; letter-spacing: .06em; }
 .member ul { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .member li { position: relative; padding-left: 16px; font-size: 16px; line-height: 1.35; font-weight: 300; }
 .member li::before { content: ""; position: absolute; left: 0; top: .5em; width: 6px; height: 6px; border-radius: 50%; background: var(--brown); opacity: .55; }
