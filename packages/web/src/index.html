@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#1e1e1e">
 <meta name="description" content="MaskSAR Explorer: ten NISAR radar scans of the Sanjiang Plain, China, June to October 2026. Learn how the radar sees the land, then fly the map yourself.">
-<title>MaskSAR: Self-Supervised Temporal Representation Learning from L-Band NISAR Time Series for Label-Efficient Rice Mapping Across Continents</title>
+<title>MaskSAR Explorer</title>
+<link rel="canonical" href="https://masksar.web.app/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="MaskSAR: Self-Supervised Temporal Representation Learning from L-Band NISAR Time Series for Label-Efficient Rice Mapping Across Continents">
+<meta property="og:site_name" content="MaskSAR Explorer">
+<meta property="og:title" content="MaskSAR Explorer">
 <meta property="og:description" content="Ten NISAR radar scans of the Sanjiang Plain, June to October 2026. Learn how the radar sees the land, then fly the map yourself.">
 <meta property="og:url" content="https://masksar.web.app/">
 <meta property="og:image" content="https://masksar.web.app/img/og.jpg">
@@ -15,17 +17,20 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A low view across the Sanjiang Plain, China, toward the horizon at dusk">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MaskSAR Explorer">
+<meta name="twitter:description" content="Ten NISAR radar scans of the Sanjiang Plain, June to October 2026. Learn how the radar sees the land, then fly the map yourself.">
 <meta name="twitter:image" content="https://masksar.web.app/img/og.jpg">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231e1e1e'/%3E%3Cpath d='M3 15c2.2 0 2.2-6 4.5-6S9.8 18 12 18s2.2-12 4.5-12S18.8 15 21 15' fill='none' stroke='%23ffe9cc' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='6' fill='%231e1e1e'/%3E%3Cpath d='M3 15c2.2 0 2.2-6 4.5-6S9.8 18 12 18s2.2-12 4.5-12S18.8 15 21 15' fill='none' stroke='%23ffe9cc' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=League+Spartan:wght@300;400;500;600;700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css" crossorigin="anonymous">
 </head>
 <body data-route="home">
+<a href="#intro" class="skip-link">Skip to main content</a>
 
 <!-- one live map sits behind every page; pages fly its camera instead of loading a new picture -->
-<div id="map" aria-hidden="true"></div>
+<div id="map"></div>
 <div id="veil" aria-hidden="true"></div>
 
 <!-- first load: shown until the fonts and the map's first picture are in -->
@@ -58,7 +63,7 @@
   <section class="page scroll" id="p-home" data-route="home" aria-label="Home">
     <div class="hero">
       <div class="hero-title">
-        <h1 class="split" data-a style="font-size:clamp(26px,3.6vw,54px);line-height:1.12;max-width:1100px;margin-inline:auto;text-wrap:balance">MaskSAR: Self-Supervised Temporal Representation Learning from L-Band NISAR Time Series for Label-Efficient Rice Mapping Across Continents</h1>
+        <h1 class="split" data-a>MaskSAR Explorer</h1>
         <p class="sub" data-a>Sanjiang Plain, China · Sacramento Valley, California</p>
       </div>
       <button class="scroll-cue" data-a data-scroll-to="#intro"><span>Scroll</span><svg viewBox="0 0 44 34" aria-hidden="true"><path d="m11 12 11 10 11-10"/></svg></button>
@@ -340,7 +345,7 @@
     <div class="info x-help" id="xHelp" hidden>
       <h3>Controls</h3>
       <dl><dt>Pan</dt><dd><kbd>Drag</kbd></dd><dt>Orbit and tilt</dt><dd><kbd>Right-drag</kbd> or <kbd>Ctrl</kbd> + <kbd>Drag</kbd></dd><dt>Zoom</dt><dd><kbd>Scroll</kbd> <kbd>+</kbd> <kbd>−</kbd></dd><dt>Step the date</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd><dt>Play</dt><dd><kbd>Space</kbd></dd><dt>Satellite, Radar, Change, Samples</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dd><dt>Tour</dt><dd><kbd>T</kbd></dd><dt>Overview</dt><dd><kbd>O</kbd></dd><dt class="fs-only">Full screen</dt><dd class="fs-only"><kbd>F</kbd></dd></dl>
-      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there. In Sample locations, click a numbered point to see its radar season and model score. Map check shows the exploratory U-Net’s rice score and review flags over the radar California shows the Sacramento Valley: sampled locations with their 2026 radar season and USDA CDL 2025 reference label (keys <kbd>1</kbd> to <kbd>6</kbd> switch views).</p>
+      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there. In Sample locations, click a numbered point to see its radar season and model score. Map check shows the exploratory U-Net’s rice score and review flags over the radar. California shows the Sacramento Valley: sampled locations with their 2026 radar season and USDA CDL 2025 reference label (keys <kbd>1</kbd> to <kbd>6</kbd> switch views).</p>
     </div>
   </section>
 
@@ -355,7 +360,7 @@
         <div class="info" data-a><h3>Data</h3><p>NISAR L2 GCOV from NASA and ISRO via the Alaska Satellite Facility DAAC. Sentinel-2 L2A from the EU and ESA. Elevation from NASADEM (NASA JPL). Basemap imagery from Esri World Imagery.</p></div>
         <div class="info" data-a><h3>How</h3><p>Python scripts pull the scans, bake the tile pyramid, add elevation and colour, and measure what moved between scans. The map is MapLibre GL; the satellite scene is three.js with a model built to mission dimensions.</p></div>
       </div>
-      <ul class="chips" data-a aria-label="Data and tools"><li><a href="https://search.asf.alaska.edu/#/">NISAR L2 GCOV</a></li><li><a href="https://browser.dataspace.copernicus.eu/">Sentinel-2 L2A</a></li><li><a href="https://www.earthdata.nasa.gov/data/catalog/lpcloud-nasadem-hgt-001">NASADEM</a></li><li><a href="https://maplibre.org/projects/gl-js/">MapLibre GL</a></li><li><a href="https://threejs.org/">three.js</a></li><li><a href="https://www.python.org/">Python</a></li></ul>
+      <ul class="chips" data-a aria-label="Data and tools"><li><a href="https://search.asf.alaska.edu/#/" target="_blank" rel="noopener noreferrer">NISAR L2 GCOV</a></li><li><a href="https://browser.dataspace.copernicus.eu/" target="_blank" rel="noopener noreferrer">Sentinel-2 L2A</a></li><li><a href="https://www.earthdata.nasa.gov/data/catalog/lpcloud-nasadem-hgt-001" target="_blank" rel="noopener noreferrer">NASADEM</a></li><li><a href="https://maplibre.org/projects/gl-js/" target="_blank" rel="noopener noreferrer">MapLibre GL</a></li><li><a href="https://threejs.org/" target="_blank" rel="noopener noreferrer">three.js</a></li><li><a href="https://www.python.org/" target="_blank" rel="noopener noreferrer">Python</a></li></ul>
       <div class="cta-row" data-a><a class="btn" href="#/explore">Explore the map</a><a class="btn ghost" href="#/learn">Learn the map</a></div>
       <p class="fine" data-a>An independent project, not affiliated with or endorsed by NASA, ISRO or ESA.</p>
     </div>
@@ -363,7 +368,7 @@
 </main>
 
 <!-- menu sheet (the hamburger on Explore, and the nav on small screens) -->
-<div id="sheet" hidden>
+<div id="sheet" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
   <nav aria-label="Menu">
     <a href="#/">Home</a>
     <a href="#/learn/plains" class="learn-map-a">Learn the Map<small class="sub-l">01 · The Sanjiang Plains</small></a>
