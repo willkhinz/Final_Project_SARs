@@ -612,9 +612,9 @@ $('#seasonRange').addEventListener('input', (e) => { clearTimeout(seasonT); rend
 let RES = null, resB = 0;
 const RES_NOTE = [
   'At 100 labels per crop the honest size of the gain is the LightGBM and TempCNN rows. The bottom row overstates it: without pretraining, the same transformer is the weakest model at this budget.',
-  'At 1,000 labels per crop the pretrained model beat both LightGBM setups in all 15 fold and seed pairs, with every date encoding.',
+  'At 1,000 labels per crop the pretrained model beat both LightGBM setups in all 15 test-split and random-seed combinations, however the date was given.',
   'At 10,000 labels per crop the advantage has shrunk to a few thousandths.',
-  'At full label budget, the evaluated per-pixel models achieved similar reference-map agreement: no difference is clearly above zero, and all nine score between 0.856 and 0.859.',
+  'With every label, the models agree with the reference map about equally well: no difference is clearly above zero, and all nine score between 0.856 and 0.859.',
 ];
 const sgn = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(3);
 const sg4 = (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(4);
@@ -649,10 +649,10 @@ function buildRes() {
   $$('#resSeg button').forEach((b, k) => b.addEventListener('click', () => { resB = k; renderRes(); }));
   const ms = RES.missing_scans, f = RES.full_labels_range, sv = RES.segvit;
   $('#resStats').innerHTML = [
-    [`${f[0].toFixed(3)} to ${f[1].toFixed(3)}`, `Macro-F1 of all ${RES.full_labels_models} per-pixel models trained with every label. At full label budget, the evaluated per-pixel models achieved similar reference-map agreement.`],
-    [`${sgn(ms.transformers[1])} to ${sgn(ms.transformers[0])}`, `Change in macro-F1 for the transformers with 2 or 3 of the 9 scans missing. LightGBM, trained on complete seasons only, lost ${Math.abs(ms.lightgbm[1]).toFixed(3)} to ${Math.abs(ms.lightgbm[0]).toFixed(3)}.`],
-    [RES.shuffled_label_control.toFixed(3), 'Models trained on randomly shuffled labels scored 0.5 balanced accuracy, which is chance; these controls did not reveal label-predictive leakage.'],
-    ...(sv ? [[sv.pretrained.toFixed(3), `SegViT, the one spatial model (3 seeds), ${sgn(sv.minus_e1[0])} over LightGBM (95% interval ${sgn(sv.minus_e1[1])} to ${sgn(sv.minus_e1[2])}) on the same evaluation pixels. Unequal training pools: it sees spatial neighbourhoods and trains on every labelled pixel of its training blocks, not the shared sample of ${sv.shared_sample_px.toLocaleString('en-US')} pixels per crop per block, so the gain cannot be put down to either. Pretrained minus scratch ${sg4(sv.pretrain_minus_scratch[0])} (${sg4(sv.pretrain_minus_scratch[1])} to ${sg4(sv.pretrain_minus_scratch[2])}): no established full-budget pretraining benefit.`]] : []),
+    [`${f[0].toFixed(3)} to ${f[1].toFixed(3)}`, `Accuracy score (macro-F1) of all ${RES.full_labels_models} models that judge each pixel on its own, trained with every label. With the full set of labels they agree with the reference map about equally well.`],
+    [`${sgn(ms.transformers[1])} to ${sgn(ms.transformers[0])}`, `Change in score for the transformer models when 2 or 3 of the 9 scans are missing. LightGBM, a standard comparison model trained on complete seasons only, lost ${Math.abs(ms.lightgbm[1]).toFixed(3)} to ${Math.abs(ms.lightgbm[0]).toFixed(3)}.`],
+    [RES.shuffled_label_control.toFixed(3), 'Models trained on randomly shuffled labels scored 0.5, which is pure chance, so these checks found no sign that the labels leaked into the answers.'],
+    ...(sv ? [[sv.pretrained.toFixed(3), `SegViT, the one model that also looks at neighbouring pixels (3 training runs), ${sgn(sv.minus_e1[0])} over LightGBM (95% range ${sgn(sv.minus_e1[1])} to ${sgn(sv.minus_e1[2])}) on the same test pixels. The comparison is not like for like: it sees neighbouring pixels and trains on every labelled pixel of its training blocks, not the shared sample of ${sv.shared_sample_px.toLocaleString('en-US')} pixels per crop per block, so the gain cannot be put down to either. Pretrained minus trained from scratch ${sg4(sv.pretrain_minus_scratch[0])} (${sg4(sv.pretrain_minus_scratch[1])} to ${sg4(sv.pretrain_minus_scratch[2])}): no established full-budget pretraining benefit.`]] : []),
   ].map(([n, t]) => `<li class="rv"><b>${n}</b><p>${t}</p></li>`).join('');
   $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); glintIO?.observe(el); });
   renderRes();
