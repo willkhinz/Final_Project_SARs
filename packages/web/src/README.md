@@ -2,7 +2,7 @@
 
 The site for the Sanjiang Plain, China: ten NISAR radar scans from June 23 to October 21, 2026. It follows the team's Figma file "NISAR Application Design" and keeps everything from the earlier site (site-b). The Explore page uses the MapLibre map.
 
-Live at <https://sar-world-2026.web.app/>.
+Live at <https://masksar.web.app/>.
 
 The site lives at the root of `packages/web/src/`. The web package's build copies `src/` into `dist/public/`, which Firebase Hosting serves, so the site is at the root of the domain. This repository is the source; the old working copy (`sar-world/site-v3/` in NASA_Space_Apps_2026) no longer exists.
 
@@ -108,11 +108,12 @@ They change nothing unless they are in the address.
 
 ## Deploy
 
-Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/workflows/firebase-deploy.yml`): it builds the web package and publishes `dist/public` to the `sar-world-2026` site in the `ai-and-the-planet` project. Don't remove `data/`, `vendor/`, `img/` or `models/` from `src/`: the build only copies what is in `src/`, so the live site would lose its scans, charts and satellite scene. Old links under `/site-v3/` no longer resolve, since `firebase.json` has no redirect for them.
+Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/workflows/firebase-deploy.yml`): it builds the web package and publishes `dist/public` to the `masksar` site in the `ai-and-the-planet` project. Don't remove `data/`, `vendor/`, `img/` or `models/` from `src/`: the build only copies what is in `src/`, so the live site would lose its scans, charts and satellite scene. Old links under `/site-v3/` no longer resolve, since `firebase.json` has no redirect for them.
 
 ## Release and rollback
 
-- **Live URL:** <https://sar-world-2026.web.app/> (Firebase Hosting site `sar-world-2026`, project `ai-and-the-planet`).
+- **Live URL:** <https://masksar.web.app/> (Firebase Hosting site `masksar`, project `ai-and-the-planet`).
+- **Old site:** `sar-world-2026.web.app` still exists (frozen at the last release, no longer deployed to). Delete it in the Firebase console when no shared links need it.
 - **How a release happens:** merge to `main`. `.github/workflows/firebase-deploy.yml` runs `npm ci && npm run build` (Rspack build, then `scripts/check_dist.mjs`, which fails the build if `/data`, `/img` or `/models` drift from `src/`) and publishes `dist/public` to the live channel. There is no preview channel in the workflow, so QA before a merge is done on a local production build: `npm run build && python3 -m http.server 8768 --directory dist/public`, then the checks below against `http://localhost:8768/`.
 - **Checks before and after a release:**
   - `node packages/web/scripts/qa_release.cjs <url>` drives a real browser (Playwright) on desktop and an iPhone 13 viewport: JSON endpoints are JSON, sampled tiles/scans/images/model decode, results panel wording, all six Sanjiang inspectors (location, chart values against the inspector JSON, dB axis, score wording, optical chips and gaps), Map check layers and wording, California's six examples and an injected missing scan, switching between regions, layout, console and network errors on the site's own host. It must end `N/N checks passed`. (`QA_VERBOSE=1` lists the passes.)
@@ -121,9 +122,9 @@ Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/wo
 - **Deploy fails with HTTP 429 "exceeded the Hosting storage quota":** each release is about 150 MB and Hosting stores every retained release, so the free-tier cap (10 GB) fills after about 65 releases (it did on 2026-11-15: 77 versions, 10,673 MB). Fix: GitHub Actions, "Prune old Firebase Hosting releases", Run workflow. Run it once with `delete` = false (it lists per-site storage and what it would delete), then with `delete` = true. It never deletes a version any channel is serving, or the newest `keep` (default 5, minimum 3). Then re-run the failed deploy. Better long term: set the number of releases to keep per channel in the Firebase console (https://firebase.google.com/docs/hosting/manage-releases#release-storage-settings), or use the Blaze plan.
 - **Rollback, fastest first (the console steps were not exercised from the build environment; step 1 only works while that release's version still exists, hence the 5 newest are kept):**
   1. GitHub: Actions, "Deploy to Firebase Hosting", open the run for the previous release commit (above), "Re-run all jobs". It rebuilds that commit and publishes it to live in about a minute.
-  2. Firebase console: Hosting, site `sar-world-2026`, release history, "Rollback" on the previous release.
+  2. Firebase console: Hosting, site `masksar`, release history, "Rollback" on the previous release.
   3. Make it stick in git: on a branch, `git revert -m 1 <release merge commit>`, open a PR to `main`, merge. Until then any push to `main` redeploys `main` as it is.
-  4. After any rollback run `node packages/web/scripts/qa_release.cjs https://sar-world-2026.web.app/`.
+  4. After any rollback run `node packages/web/scripts/qa_release.cjs https://masksar.web.app/`.
 - **Release log** (newest last; the same entries, with verification, are in `coordination/will-log.md` in NASA_Space_Apps_2026):
 
 | Release commit | What | Previous release |

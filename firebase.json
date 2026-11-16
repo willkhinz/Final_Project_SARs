@@ -1,6 +1,6 @@
 {
   "hosting": {
-    "site": "sar-world-2026",
+    "site": "masksar",
     "public": "dist/public",
     "ignore": [
       "firebase.json",
