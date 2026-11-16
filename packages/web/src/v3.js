@@ -316,6 +316,10 @@ async function initMap() {
     addEventListener('resize', () => { const s = small(); if (s && !wasSmall) foldAttrib(); wasSmall = s; });
     // MapLibre only adds its compact classes (shown open) once the first source credits arrive, after this runs: fold that first opening too
     if (attrib) { const mo = new MutationObserver(() => { if (attrib.classList.contains('maplibregl-compact-show')) { mo.disconnect(); if (small()) foldAttrib(); } }); mo.observe(attrib, { attributes: true, attributeFilter: ['class'] }); setTimeout(() => mo.disconnect(), 20000); }
+    if (attrib) {      // opening or closing the credits, or new credits arriving, changes their width: keep them clear of the dock
+      new MutationObserver(() => fitAttrib()).observe(attrib, { attributes: true, attributeFilter: ['class', 'open'], childList: true, subtree: true, characterData: true });
+      fitAttrib();
+    }
     m.on('move', () => { placePins(); paintMini(); });
     placePins();
   } catch (e) { console.warn('live map unavailable, showing the still image instead', e); mapShownDone(); }
@@ -358,7 +362,7 @@ function sweep() {
 
 // ---------------------------------------------------------------- the router
 function enter(route, first) {
-  body.dataset.route = route; setInteractive(route === 'explore'); syncTab();
+  body.dataset.route = route; setInteractive(route === 'explore'); syncTab(); fitAttrib();
   if (route === 'home') {
     driftT = 0; home.scrollTop = cur.story ? storyTop(cur.story) : 0;
     setWin(winAt(home.scrollTop), false); onHomeScroll();      // the camera is moved below, by a flight
@@ -1377,10 +1381,28 @@ function fitCard() {                              // the room down to the highes
     if (!el?.offsetParent || getComputedStyle(el).display === 'none') continue;      // laid out, not as it is caught mid-animation
     if (el.offsetLeft < r && el.offsetLeft + el.offsetWidth > l) bottom = Math.min(bottom, el.offsetTop);
   }
+  const a = $('#map .maplibregl-ctrl-attrib');      // the map credits, when lifted over the dock into the card's columns
+  if (a?.offsetParent && $('#map .maplibregl-ctrl-bottom-right').style.bottom) { const A = layBox(a, $('#map')); if (A.l < r && A.r > l) bottom = Math.min(bottom, A.t); }
   c.style.setProperty('--x-room', `${Math.max(48, bottom - c.offsetTop - 12)}px`);
 }
-addEventListener('resize', fitCard);
-if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => fitCard()); for (const el of [$('.x-dock'), $('.x-mini'), $('#xCard').offsetParent || $('#xCard').parentElement]) if (el) ro.observe(el); }
+// The map credits sit in MapLibre's bottom-right corner, under Explore's dock: lift them just above any dock control they would
+// run under (opening the (i) widens them across the dock). Measured from layout, not from boxes caught mid-animation.
+function layBox(el, root) { let x = 0, y = 0; for (let e = el; e && e !== root; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { l: x, t: y, r: x + el.offsetWidth, b: y + el.offsetHeight }; }
+function fitAttrib() {
+  const a = $('#map .maplibregl-ctrl-attrib'), box = a?.parentElement, was = box?.style.bottom; if (!box) return;
+  box.style.bottom = '';
+  const page = $('#p-explore');
+  if (body.dataset.route === 'explore' && a.offsetParent && page) {
+    const A = layBox(a, $('#map')); let lift = 0;
+    const parts = $$('.x-dock > :not(.x-row), .x-dock > .x-row > *').filter((p) => p.offsetParent && p.offsetWidth && getComputedStyle(p).visibility !== 'hidden')
+      .map((p) => layBox(p, page)).filter((p) => p.l < A.r && p.r > A.l).sort((p, q) => q.b - p.b);      // lowest first, so a stack is climbed in order
+    for (const p of parts) if (p.t < A.b - lift && p.b > A.t - lift) lift = A.b - p.t + 8;
+    if (lift) box.style.bottom = `${lift}px`;
+  }
+  if (box.style.bottom !== was) fitCard();
+}
+addEventListener('resize', () => { fitCard(); fitAttrib(); });
+if (typeof ResizeObserver !== 'undefined') { const ro = new ResizeObserver(() => { fitCard(); fitAttrib(); }); for (const el of [$('.x-dock'), $('.x-mini'), $('#xCard').offsetParent || $('#xCard').parentElement]) if (el) ro.observe(el); }
 function shutCard() { setCard(false); if (hotSel) hideProbe(); if (SMP.sel) { SMP.sel = null; syncSampleSel(); renderExplore(); } if (CA.sel) { CA.sel = null; syncCA(); } }
 document.addEventListener('click', (e) => {         // a click anywhere else closes the card (on the map itself, MapLibre's click below decides, so a drag does not)
   // the path is taken at dispatch, so a button the panel has since redrawn (a sample in its list, "All six locations") still counts as inside
