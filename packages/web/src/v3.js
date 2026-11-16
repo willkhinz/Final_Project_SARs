@@ -102,7 +102,7 @@ function parse() {
   const route = ROUTES.includes(r) ? r : 'home';
   return { route, story: null, tour: route === 'explore' && c === 'tour' };
 }
-function setProgress(p, o) { const el = $('#progress'); el.style.setProperty('--p', clamp(p).toFixed(4)); el.style.setProperty('--o', o); }
+function setProgress() { /* the thin white progress bar at the top of the page was removed; callers still pass (p, o) */ }
 
 // ---------------------------------------------------------------- the map
 // Image corners: the scan images are 1280 px squares covering 5120 px of the 20 m grid (the 5000 px scene plus padding), so
