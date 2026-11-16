@@ -274,8 +274,8 @@ async function initMap() {
         version: 8,
         sources: {
           sat: { type: 'raster', tiles: ['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'], tileSize: 256, maxzoom: 18, attribution: 'Imagery: Esri World Imagery' },
-          dem: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14, attribution: 'Elevation: Mapzen Terrarium' },
-          demHill: { type: 'raster-dem', tiles: ['https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, maxzoom: 14 },      // MapLibre wants the hillshade on its own source, not the 3D terrain's
+          dem: { type: 'raster-dem', tiles: [`${DATA}dem/{z}/{x}/{y}.webp`], encoding: 'terrarium', tileSize: 256, minzoom: 5, maxzoom: 11, bounds: [131, 47, 135, 49], attribution: 'Elevation: NASADEM, NASA JPL' },      // NASADEM (NASA JPL, SRTM reprocessed, 30 m), baked into terrain tiles by scripts/bake_nasadem.py
+          demHill: { type: 'raster-dem', tiles: [`${DATA}dem/{z}/{x}/{y}.webp`], encoding: 'terrarium', tileSize: 256, minzoom: 5, maxzoom: 11, bounds: [131, 47, 135, 49] },      // MapLibre wants the hillshade on its own source, not the 3D terrain's
           pm: { type: 'raster', url: 'https://pmtiles.voided.systems/tiles/nisar.json', tileSize: 512, attribution: 'Radar: NISAR L2 GCOV, NASA/ISRO' },
         },
         layers: [

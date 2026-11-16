@@ -111,7 +111,7 @@
         <div class="beat" data-in="0.775" data-out="0.885">
           <p class="kicker">Layer 4 of 4 · Terrain</p>
           <h2 class="h-cap">About 340 metres of relief across 100 kilometres.</h2>
-          <div class="info"><p>Copernicus elevation. The plain is almost flat and the low hills at its edge are forest, so the relief is exaggerated until the field grid and the river channels show.</p></div>
+          <div class="info"><p>NASA elevation (NASADEM). The plain is almost flat and the low hills at its edge are forest, so the relief is exaggerated until the field grid and the river channels show.</p></div>
         </div>
         <div class="beat center" data-in="0.925" data-out="2">
           <h2 class="h-cap">Four layers. One map.</h2>
@@ -120,7 +120,7 @@
         <div class="hud" id="hud" aria-hidden="true"><i></i><span id="hudScan">Scan 1 of 10</span><span id="hudDate">Jun 23, 2026</span><span class="hud-x">Sanjiang Plain, China</span></div>
         <nav class="rail" id="rail" aria-label="Steps of the satellite scene"></nav>
         <div class="tags" aria-hidden="true">
-          <span class="tag" data-tag="0">Sentinel-2 colour</span><span class="tag" data-tag="1">NISAR HH</span><span class="tag" data-tag="2">NISAR HV</span><span class="tag" data-tag="3">Copernicus DEM</span>
+          <span class="tag" data-tag="0">Sentinel-2 colour</span><span class="tag" data-tag="1">NISAR HH</span><span class="tag" data-tag="2">NISAR HV</span><span class="tag" data-tag="3">NASADEM</span>
         </div>
       </div>
     </div>
@@ -274,7 +274,7 @@
         <ol class="steps rv-group">
           <li class="rv"><span class="step-n">1</span><h3>Find the scans</h3><p>Ten NISAR L2 GCOV granules on the same track and frame (139_A_026), from the Alaska Satellite Facility archive. The first one alone is 1.9 GB of HH and HV backscatter.</p><code>pull_series.py</code></li>
           <li class="rv"><span class="step-n">2</span><h3>Cut the pyramid</h3><p>Every scan becomes six zoom levels of small WebP tiles holding HH and HV in decibels. About 13 MB per date.</p><code>bake_tiles.py</code></li>
-          <li class="rv"><span class="step-n">3</span><h3>Add ground and colour</h3><p>Copernicus elevation gives the scene its shape. A cloud-masked Sentinel-2 mosaic gives it a true-colour face.</p><code>bake_dem.py · bake_s2.py</code></li>
+          <li class="rv"><span class="step-n">3</span><h3>Add ground and colour</h3><p>NASA’s NASADEM elevation gives the scene its shape. A cloud-masked Sentinel-2 mosaic gives it a true-colour face.</p><code>bake_dem.py · bake_s2.py</code></li>
           <li class="rv"><span class="step-n">4</span><h3>Measure what moved</h3><p>Each scan is compared with the first, after removing swath-edge and calibration offsets. The largest consistent changes become the pins and the stops on the tour.</p><code>change_stats.py · find_events.py</code></li>
         </ol>
       </div>
@@ -296,7 +296,7 @@
             <li>Change areas are sums over the valid swath at a 3.5&nbsp;dB threshold on 3 × 3 smoothed backscatter. Radar shows that a surface changed, not why. A drop in HV fits harvest, tillage or clearing alike.</li>
           </ol>
           <div class="foot-credits">
-            <p>NISAR L2 GCOV data courtesy of NASA and ISRO, distributed by the Alaska Satellite Facility DAAC. Contains modified Copernicus Sentinel data 2026. Contains modified Copernicus DEM data © DLR e.V. 2010–2014 and © Airbus Defence and Space GmbH 2014–2018, provided under COPERNICUS by the EU and ESA; all rights reserved. Basemap imagery: Esri World Imagery. Elevation tiles: Mapzen Terrarium.</p>
+            <p>NISAR L2 GCOV data courtesy of NASA and ISRO, distributed by the Alaska Satellite Facility DAAC. Contains modified Copernicus Sentinel data 2026. Elevation: NASADEM Merged DEM Global 1 arc second V001, courtesy of NASA JPL (NASA EOSDIS Land Processes DAAC, doi:10.5067/MEASURES/NASADEM/NASADEM_HGT.001). Basemap imagery: Esri World Imagery.</p>
             <p>Built for the NASA International Space Apps Challenge 2026, “Dancing with the SARs”. An independent project, not affiliated with or endorsed by NASA, ISRO or ESA.</p>
           </div>
           <div class="foot-row"><span>Sanjiang Plain · Heilongjiang, China</span><span>47.95° N, 133.10° E</span></div>
@@ -352,10 +352,10 @@
       <div class="team-grid" id="teamGrid"></div>
       <div class="credits">
         <div class="info" data-a><h3>What we built</h3><p>A map of one growing season on the Sanjiang Plain, read by radar. Ten NISAR L2 GCOV scans on the same track and frame (139_A_026) are cut into tiles, compared with the first scan, and drawn over terrain and true-colour imagery.</p></div>
-        <div class="info" data-a><h3>Data</h3><p>NISAR L2 GCOV from NASA and ISRO via the Alaska Satellite Facility DAAC. Sentinel-2 L2A and Copernicus DEM from the EU and ESA. Basemap imagery from Esri World Imagery. Elevation tiles from Mapzen Terrarium.</p></div>
+        <div class="info" data-a><h3>Data</h3><p>NISAR L2 GCOV from NASA and ISRO via the Alaska Satellite Facility DAAC. Sentinel-2 L2A from the EU and ESA. Elevation from NASADEM (NASA JPL). Basemap imagery from Esri World Imagery.</p></div>
         <div class="info" data-a><h3>How</h3><p>Python scripts pull the scans, bake the tile pyramid, add elevation and colour, and measure what moved between scans. The map is MapLibre GL; the satellite scene is three.js with a model built to mission dimensions.</p></div>
       </div>
-      <ul class="chips" data-a aria-label="Data and tools"><li><a href="https://search.asf.alaska.edu/#/">NISAR L2 GCOV</a></li><li><a href="https://browser.dataspace.copernicus.eu/">Sentinel-2 L2A</a></li><li><a href="https://browser.dataspace.copernicus.eu/">Copernicus DEM</a></li><li><a href="https://maplibre.org/projects/gl-js/">MapLibre GL</a></li><li><a href="https://threejs.org/">three.js</a></li><li><a href="https://www.python.org/">Python</a></li></ul>
+      <ul class="chips" data-a aria-label="Data and tools"><li><a href="https://search.asf.alaska.edu/#/">NISAR L2 GCOV</a></li><li><a href="https://browser.dataspace.copernicus.eu/">Sentinel-2 L2A</a></li><li><a href="https://www.earthdata.nasa.gov/data/catalog/lpcloud-nasadem-hgt-001">NASADEM</a></li><li><a href="https://maplibre.org/projects/gl-js/">MapLibre GL</a></li><li><a href="https://threejs.org/">three.js</a></li><li><a href="https://www.python.org/">Python</a></li></ul>
       <div class="cta-row" data-a><a class="btn" href="#/explore">Explore the map</a><a class="btn ghost" href="#/learn">Learn the map</a></div>
       <p class="fine" data-a>An independent project, not affiliated with or endorsed by NASA, ISRO or ESA.</p>
     </div>

@@ -3,7 +3,7 @@
 //      ahead of the beam the ground is a cloudy optical view, behind it the radar image is painted in: the HH and HV
 //      composite (red = HH, green = HV, blue = HH - HV), the Polarization page's pol_both.webp.
 //   2. Close-up of the spacecraft.
-//   3. The swath lifts apart into its four data layers (Sentinel-2 colour, HH, HV, Copernicus terrain), then closes again into one
+//   3. The swath lifts apart into its four data layers (Sentinel-2 colour, HH, HV, NASADEM terrain), then closes again into one
 //      map: the HH and HV composite, shaded by the terrain.
 // The NISAR satellite model (built to mission dimensions, see ../../nisar-model/) and its orbit and the clouds are illustrative, not to scale;
 // the ground textures are the real data. If the model file cannot load, a hand-built stand-in is used instead.

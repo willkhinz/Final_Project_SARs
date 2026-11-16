@@ -86,7 +86,7 @@ The page loads these at runtime, so it needs a network connection:
 - MapLibre GL 6.18.0 from unpkg.
 - Google Fonts (League Spartan).
 - Esri World Imagery.
-- Mapzen Terrarium elevation tiles on AWS.
+- NASADEM elevation (NASA JPL, 1 arc-second, SRTM reprocessed), baked into terrain tiles under `data/sanjiang/dem/` by `packages/web/scripts/bake_nasadem.py` (`fetch`, then `tiles`; the landing page's `img/stage_relief.webp` is rebuilt from the same data with `bake_dem.py --source nasadem` in NASA_Space_Apps_2026); it replaced the Copernicus DEM and the Mapzen Terrarium tiles on AWS. Covers 131 to 135 E, 47 to 49 N, zooms 5 to 11; the map over-zooms past that.
 - The regional radar tiles at `pmtiles.voided.systems`, used only for a pin's close-up on The Sanjiang Plains page (they cover far more ground than the scene, so they stay off elsewhere). This server often drops the first request; `v3.js` retries up to three times.
 
 ## Run it locally

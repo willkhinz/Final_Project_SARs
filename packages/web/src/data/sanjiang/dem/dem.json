@@ -1,0 +1,15 @@
+{
+ "source": "NASADEM HGT v001 (NASA JPL), 1 arc-second",
+ "encoding": "terrarium",
+ "tileSize": 256,
+ "minzoom": 5,
+ "maxzoom": 11,
+ "bounds": [
+  131,
+  47,
+  135,
+  49
+ ],
+ "height_step_m": 0.25,
+ "credit": "NASADEM data courtesy of NASA JPL. NASA JPL (2020), NASADEM Merged DEM Global 1 arc second V001, NASA EOSDIS Land Processes DAAC, doi:10.5067/MEASURES/NASADEM/NASADEM_HGT.001."
+}
