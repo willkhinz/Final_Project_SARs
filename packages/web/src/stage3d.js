@@ -69,10 +69,10 @@ const FRAG = /* glsl */`
       float cl = smoothstep(0.36, 0.7, fbm(vW.xz * 0.42 + vec2(uTime * 0.02, uTime * 0.007)));
       vec3 opt = mix(optical * 0.55, vec3(0.78, 0.81, 0.86) * (0.62 + 0.5 * fbm(vW.xz * 1.5 + 3.0 - uTime * 0.02)), cl * 0.95) * 0.82;
       col = mix(opt, radar, behind);
-      col += vec3(1.0, 0.925, 0.83) * exp(-abs(s - uSweep) * 13.0) * uFront * 1.25;
+      col += vec3(1.0, 0.91, 0.80) * exp(-abs(s - uSweep) * 13.0) * uFront * 1.25;
     }
     float rim = smoothstep(0.5, 0.6, rd.b) * (1.0 - smoothstep(0.62, 0.9, rd.b));
-    col += vec3(1.0, 0.925, 0.83) * rim * uRim;
+    col += vec3(1.0, 0.91, 0.80) * rim * uRim;
     gl_FragColor = vec4(col * uBright, mask * uAlpha);
   }`;
 
@@ -221,7 +221,7 @@ export function createStage(canvas, { reduced = false, onFrame = () => {}, onPas
       void main(){ float t = vUv.y, x = abs(vUv.x - 0.5) / max(0.5 * t, 1e-3);
         float edge = smoothstep(1.0, 0.82, x), core = mix(0.16, 0.05, t), pulse = smoothstep(0.86, 1.0, fract(t * 7.0 - uTime * 1.6)) * 0.16 * (1.0 - t * 0.5);
         float side = smoothstep(0.9, 1.0, x) * 0.18;
-        gl_FragColor = vec4(vec3(1.0, 0.93, 0.84) * (core + pulse + side) * edge * uAlpha * smoothstep(0.0, 0.06, t), 1.0); }`,
+        gl_FragColor = vec4(vec3(1.0, 0.92, 0.81) * (core + pulse + side) * edge * uAlpha * smoothstep(0.0, 0.06, t), 1.0); }`,
   }));
   beam.frustumCulled = false; beam.renderOrder = 20; scene.add(beam);
 

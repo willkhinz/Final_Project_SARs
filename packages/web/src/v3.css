@@ -5,13 +5,13 @@
    Sizes below are the Figma values scaled from its 1920 px frame. */
 :root {
   /* the palette of the team's restyle mockup ("Region of Study: The Sanjiang Plain"): a neutral #1e1e1e ground, warm off-white type,
-     cream (#fff4e6) titles and solid cream cards with dark brown type */
+     cream (#fff2e1) titles and solid cream cards with dark brown type */
   --bg: #1e1e1e; --bg-rgb: 30, 30, 30;
-  --cream: #fff4e6; --brown: #3a2e22; --well: #2e2720;      /* --well: the dark inset behind a chart inside a cream card */
-  --ink: #faf6eb; --ink2: rgba(250, 246, 235, .76); --ink3: rgba(250, 246, 235, .52);
-  --tint-rgb: 255, 247, 235;                  /* hairlines, faint fills and tracks */
+  --cream: #fff2e1; --brown: #3a2e22; --well: #2e2720;      /* --well: the dark inset behind a chart inside a cream card */
+  --ink: #f9f4e7; --ink2: rgba(249, 244, 231, .76); --ink3: rgba(249, 244, 231, .52);
+  --tint-rgb: 255, 245, 231;                  /* hairlines, faint fills and tracks */
   --hi: var(--cream); --hi-ink: var(--brown);  /* the emphasis colour (buttons, active pills, thumbs, focus) and the type on it */
-  --accent: #ffebd4; --accent-rgb: 255, 235, 212;      /* the radar sweep and glints: a warmer cream */
+  --accent: #ffe7cb; --accent-rgb: 255, 231, 203;      /* the radar sweep and glints: a warmer cream */
   --card: rgba(var(--bg-rgb), .16); --card-strong: rgba(var(--bg-rgb), .3); --card-shadow: 0 0 13.7px 7px rgba(var(--bg-rgb), .22);
   --glass: rgba(var(--bg-rgb), .16);
   --pill: rgba(var(--tint-rgb), .21); --line: rgba(var(--tint-rgb), .16);
@@ -747,7 +747,7 @@ body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(sma
 .glow::after { background: radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 62%); }
 /* the chart insets: dark, with the light tokens back */
 #xSpark, #xInspChart, .pin-spark, .x-ev-chip img {
-  --ink: #faf6eb; --ink2: rgba(250, 246, 235, .76); --ink3: rgba(250, 246, 235, .52); --tint-rgb: 255, 247, 235; --hi: var(--cream); --hi-ink: var(--brown);
+  --ink: #f9f4e7; --ink2: rgba(249, 244, 231, .76); --ink3: rgba(249, 244, 231, .52); --tint-rgb: 255, 245, 231; --hi: var(--cream); --hi-ink: var(--brown);
   background: var(--well); box-shadow: none; border-radius: 10px;
 }
 .pin-spark { padding: 6px 0; box-sizing: content-box; }
