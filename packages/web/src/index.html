@@ -271,16 +271,12 @@
       </div>
     </div>
 
-    <div class="block" id="method">
+    <!-- the team's paper (data/masksar.pdf) -->
+    <div class="block" id="paper">
       <div class="wrap">
-        <h2 class="h-xl rv">From orbit to browser.</h2>
-        <p class="lead-xl rv">Four steps, all scripted. Each one is a Python file in the project, so the map can be rebuilt for any other NISAR scene.</p>
-        <ol class="steps rv-group">
-          <li class="rv"><span class="step-n">1</span><h3>Find the scans</h3><p>Eleven NISAR radar files (L2 GCOV products) covering the same ground (track and frame 139_A_026), from the Alaska Satellite Facility archive. The first one alone is 1.9 GB.</p><code>pull_series.py</code></li>
-          <li class="rv"><span class="step-n">2</span><h3>Cut it into tiles</h3><p>Every scan becomes small image tiles at six zoom levels, so the map loads only what you look at. About 13 MB per date.</p><code>bake_tiles.py</code></li>
-          <li class="rv"><span class="step-n">3</span><h3>Add ground and colour</h3><p>NASA’s NASADEM elevation gives the scene its shape. A cloud-free Sentinel-2 photo mosaic gives it natural colour.</p><code>bake_dem.py · bake_s2.py</code></li>
-          <li class="rv"><span class="step-n">4</span><h3>Measure what moved</h3><p>Each scan is compared with the first, after correcting known radar errors at the strip edges. The biggest steady changes become the pins and the tour stops.</p><code>change_stats.py · find_events.py</code></li>
-        </ol>
+        <h2 class="h-xl rv">The full story is in our paper.</h2>
+        <p class="lead-xl rv">MaskSAR: Self-Supervised Temporal Representation Learning from L-Band NISAR Time Series for Label-Efficient Rice Mapping Across Continents. It covers the data, the models and every result on this site in detail.</p>
+        <div class="cta-row paper-row rv"><a class="btn" href="data/masksar.pdf" target="_blank" rel="noopener">Read the paper <small>PDF, 15 pages</small></a></div>
       </div>
     </div>
 
