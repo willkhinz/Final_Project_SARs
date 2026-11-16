@@ -22,6 +22,22 @@ const $ = (s, r = document) => r.querySelector(s), $$ =(s, r = document) => [...
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+const easeIO = (t) => t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+// Our own eased scroll for the rail and in-page buttons: the browser's smooth scroll steps unevenly over several screens (and Safari's
+// is the worst), while the 3D scene is following the scroll. One continuous glide, longer for longer trips; touching the page stops it.
+let glideRaf = 0;
+function glideTo(el, top, reduce) {
+  cancelAnimationFrame(glideRaf);
+  const from = el.scrollTop, dist = top - from; if (reduce || Math.abs(dist) < 2) { el.scrollTop = top; return Promise.resolve(); }
+  const dur = Math.min(1900, 650 + Math.abs(dist) / el.clientHeight * 190), t0 = performance.now();
+  return new Promise((done) => {
+    const stop = () => { cancelAnimationFrame(glideRaf); cleanup(); done(); };
+    const cleanup = () => ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => el.removeEventListener(e, stop));
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((e) => el.addEventListener(e, stop, { passive: true }));
+    const step = (now) => { const t = clamp((now - t0) / dur); el.scrollTop = from + dist * easeIO(t); if (t < 1) glideRaf = requestAnimationFrame(step); else { cleanup(); done(); } };
+    glideRaf = requestAnimationFrame(step);
+  });
+}
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches, TOUCH = matchMedia('(hover: none)').matches;
 const body = document.body;
@@ -421,7 +437,7 @@ function warmStory(id) {
 }
 async function goStory(id) {                        // within the landing page: to a story page, or (null) to the top
   const top = id ? storyTop(id) : 0;
-  if (reduced || Math.abs(home.scrollTop - top) < home.clientHeight * 3.6) { await warmStory(id); home.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' }); return; }      // near (say, from one story page to the next): scroll, so the pages visibly slide
+  if (reduced || Math.abs(home.scrollTop - top) < home.clientHeight * 3.6) { await warmStory(id); glideTo(home, top, reduced); return; }      // near (say, from one story page to the next): scroll, so the pages visibly slide
   const cov = $('#cover'); cov.classList.add('on'); sweep(); await Promise.all([wait(300), warmStory(id)]);      // a long way: cover, jump, uncover, while the sweep crosses
   home.scrollTop = top; onHomeScroll(); await wait(80); cov.classList.remove('on');
 }
@@ -437,7 +453,7 @@ function paintStatement() {                         // words light up as the par
 const RAIL = ['Orbit', 'Instrument', 'Colour', 'HH', 'HV', 'Terrain', 'Map'], rail = $('#rail');
 rail.innerHTML = beats.map((b, i) => `<button aria-label="Go to step ${i + 1}: ${RAIL[i]}"><span>${RAIL[i]}</span></button>`).join('');
 const railBtns = $$('button', rail); let railAt = -1;
-railBtns.forEach((b, i) => b.addEventListener('click', () => { const p = clamp(Math.max(0, +beats[i].dataset.in) + 0.045); home.scrollTo({ top: orbit.offsetTop + p * (orbit.offsetHeight - home.clientHeight), behavior: reduced ? 'auto' : 'smooth' }); }));
+railBtns.forEach((b, i) => b.addEventListener('click', () => { const p = clamp(Math.max(0, +beats[i].dataset.in) + 0.045); glideTo(home, orbit.offsetTop + p * (orbit.offsetHeight - home.clientHeight), reduced); }));
 function setHud(i) { const n = dates.length, k = ((i % n) + n) % n; $('#hudScan').textContent = `Scan ${k + 1} of ${n}`; $('#hudDate').textContent = fmt(dates[k]); }
 let stage = null, stageTried = false, homeTick = false, ctaOn = false;
 const stories = $('#stories'), storyEls = $$('.story-page', stories), plainsEl = $('[data-story="plains"]');
@@ -540,7 +556,7 @@ function onHomeScroll() {
 }
 home.addEventListener('scroll', () => { if (!homeTick) { homeTick = true; requestAnimationFrame(onHomeScroll); } }, { passive: true });
 document.addEventListener('visibilitychange', syncStage);
-$$('[data-scroll-to]').forEach((b) => b.addEventListener('click', () => home.scrollTo({ top: $(b.dataset.scrollTo).offsetTop, behavior: reduced ? 'auto' : 'smooth' })));
+$$('[data-scroll-to]').forEach((b) => b.addEventListener('click', () => glideTo(home, $(b.dataset.scrollTo).offsetTop, reduced)));
 
 function countUp(el) {
   const to = +el.dataset.count, node = [...el.childNodes].find((n) => n.nodeType === 3); if (!node || reduced) return;
