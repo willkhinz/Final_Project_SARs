@@ -1,4 +1,4 @@
-// NISAR Explorer v3.
+// MaskSAR Explorer v3.
 // One live MapLibre map sits behind every page. Changing page does not load a new picture: the old page's text leaves,
 // a radar sweep crosses the screen, the map camera flies to the new page's pose while its layers cross-fade, and the new
 // page's text arrives. The landing page also carries the pinned three.js satellite scene (stage3d.js).
