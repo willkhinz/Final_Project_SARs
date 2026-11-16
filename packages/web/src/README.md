@@ -1,6 +1,6 @@
 # MaskSAR Explorer (v3)
 
-The site for the Sanjiang Plain, China: ten NISAR radar scans from June 23 to October 21, 2026. It follows the team's Figma file "NISAR Application Design" and keeps everything from the earlier site (site-b). The Explore page uses the MapLibre map.
+The site for the Sanjiang Plain, China: eleven NISAR radar scans from June 23 to November 2, 2026. It follows the team's Figma file "NISAR Application Design" and keeps everything from the earlier site (site-b). The Explore page uses the MapLibre map.
 
 Live at <https://masksar.web.app/>.
 
@@ -135,4 +135,5 @@ Every push to `main` runs the "Deploy to Firebase Hosting" workflow (`.github/wo
 
 - **River name.** The river pin says "most likely the Heilong Jiang (Amur)". Please confirm.
 - **Team roster.** `TEAM` in `v3.js` is empty, so Our Team shows credits only. Add `{ name, role }` entries.
-- **Late crop-growth hotspot.** One hotspot (`canopy_gain-1`) shows almost no change until October 21, then 4.9 km² at once. Its card says the cause is not established.
+- **Late crop-growth hotspot.** One hotspot (`canopy_gain-1`) shows almost no change until October 21, then 4.9 km² at once, and is gone again by November 2. Its card says the cause is not established.
+- **The November 2 scan.** Added on November 15 from NISAR's validated release (scans 1 to 9 are the provisional release, October 21 and November 2 the validated one). 57% of it is left out of the change sums because it differs from June over wide areas; the fields look washed out, probably frozen or snow-covered ground, which is not confirmed. Its radar picture comes from `scripts/bake_scan_image.py`; the map tiles, change tiles and statistics from the NASA_Space_Apps_2026 pipeline (`build_region.py sanjiang`, then `bake_change_tiles.py`). The ML results still cover the first ten scans.

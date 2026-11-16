@@ -827,3 +827,4 @@ body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(sma
 }
 /* every view: the panel ends above the dock and the minimap (v3.js measures --x-room); whatever does not fit scrolls inside it */
 :where(#xCard) { max-height: var(--x-room, none); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
+#pinCard h3:empty { display: none; }      /* the card is shut until a pin is opened: no empty heading for screen readers */

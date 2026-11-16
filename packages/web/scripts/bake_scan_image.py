@@ -5,7 +5,7 @@
 
 <data_dir> is the baked Sanjiang folder (meta.json, dates.json and the L0..L5 radar tiles, per scan or in the root for the first one).
 The picture is the level-2 tiles (80 m a pixel) in the viewer's Radar colours (R from HH, G from HV, B from the HH-HV difference),
-1280 px square: the 1250 px scene plus a dark-blue border where there is no data. Same recipe as the pictures already on the site.
+1280 px square: the 1250 px scene plus a transparent border where there is no data. Same recipe as the pictures already on the site.
 """
 import json, os, sys
 import numpy as np
@@ -41,11 +41,13 @@ def main(data, date, out=None):
     size = (meta['width'] + 3) // 4
     m = np.zeros((1280, 1280, 4), np.uint8)
     m[:size, :size] = level_mosaic(base, 2, size)
-    img = radar_rgb(m)
-    img[m[..., 3] <= 127] = (0, 0, 0.247)
+    rgb = np.clip(radar_rgb(m), 0, 1)
+    alpha = np.zeros((1280, 1280), np.float32)
+    alpha[:size, :size] = 1                                          # the border has no data: transparent, so the map shows through
+    img = np.dstack([rgb, alpha])
     dst = os.path.join(out or os.path.join(data, 'radar_scans'), date + '.webp')
     os.makedirs(os.path.dirname(dst), exist_ok=True)
-    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8)).save(dst, 'WEBP', quality=86, method=6)
+    Image.fromarray((np.clip(img, 0, 1) * 255 + 0.5).astype(np.uint8), 'RGBA').save(dst, 'WEBP', quality=88, method=6, alpha_quality=100)
     print(dst, os.path.getsize(dst) // 1024, 'KB')
 
 
