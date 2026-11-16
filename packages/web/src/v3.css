@@ -407,10 +407,10 @@ body.in-stories[data-route="home"] .story-dots { opacity: 1; pointer-events: aut
 /* ---------------------------------------------------------------- EXPLORE */
 .x-card { position: absolute; left: clamp(12px, 1.9vw, 36px); top: clamp(92px, 7.24vw, 139px); width: min(578px, calc(100vw - 24px)); }
 .x-card .body { color: var(--ink2); }
-/* in Change and Sample locations views the panel stays shut until a dot (a change hotspot or a sample location) is clicked, or the
-   tour runs; v3.js toggles .shut. Satellite and Radar views have no dots, so their panel always shows. */
+/* in Change, Sample locations and California views the panel stays shut until a dot (a change hotspot, a sample location or a
+   California location) is clicked, or the tour runs; v3.js toggles .shut. Satellite, Radar and Map check always show theirs. */
 #xCard { transition: opacity .35s var(--ease), transform .4s var(--ease), filter .35s ease, visibility 0s; }
-#xCard.shut:not(.touring):is([data-mode="2"], [data-mode="3"]) { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(4px); visibility: hidden; pointer-events: none; transition: opacity .25s ease, transform .3s var(--ease), filter .25s ease, visibility 0s .3s; }
+#xCard.shut:not(.touring):is([data-mode="2"], [data-mode="3"], [data-mode="5"]) { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(4px); visibility: hidden; pointer-events: none; transition: opacity .25s ease, transform .3s var(--ease), filter .25s ease, visibility 0s .3s; }
 .x-card:not([data-mode="2"]) .x-num, .x-card:not([data-mode="2"]) #xSpark, .x-card:not([data-mode="2"]) .x-classes, .x-card:not([data-mode="2"]) .x-peak { display: none; }
 /* the Figma card's "Highest change in ..." line: the biggest step between two scans, marked as a band on the chart below */
 .x-peak { margin-top: 10px; display: flex; align-items: center; gap: 9px; font: 500 13px/1.3 var(--font); color: var(--ink2); }
@@ -604,7 +604,7 @@ body[data-route="explore"] :is(.x-card p, .x-legend, .x-mini) { font-weight: 400
 [data-story="polarization"] .title-c { top: clamp(96px, 13vh, 150px); }
 [data-story="polarization"] .h-page { font-size: clamp(44px, 5.8vw, 112px); }
 /* Explore, Map check and California: the rice score is white where it is low (and California's dots are dense), so the panel, legend, timeline and view buttons get a dark fill back (the glass line stays), as on the Polarization page */
-body:is(.x-mapcheck, .x-ca)[data-route="explore"] :is(.x-card, .x-legend, .x-time, .seg, .x-mini) { background: rgba(11, 14, 14, .66) !important; }      /* California: its dense dots sit behind the panel text */
+body:is(.x-mapcheck, .x-ca)[data-route="explore"] :is(.x-legend, .x-time, .seg, .x-mini) { background: rgba(11, 14, 14, .66) !important; }      /* California: its dense dots sit behind the controls (the panel is a solid cream card) */
 /* Explore: the change panel stays clear, except a dark backing just behind its chart so the line reads over the map */
 #xSpark { background: rgba(var(--bg-rgb), .62); border-radius: 10px; box-shadow: 0 0 0 1px rgba(var(--tint-rgb), .08); }
 /* phones: with four views (Satellite, Radar, Change, Sample locations) the view buttons no longer fit across, so that row
@@ -629,22 +629,22 @@ body[data-route="explore"] .nav-bar { display: none !important; }
 /* ---------------------------------------------------------------- Explore: Sample locations (the ML team's export, real model output)
    Six numbered points on the map; the Explore panel becomes the inspector for the one clicked. The ring colour is the rule-based state. */
 .x-card:not([data-mode="3"]):not([data-mode="4"]):not([data-mode="5"]) .x-insp, .x-insp:empty { display: none; }
-.x-card[data-mode="4"], .x-card[data-mode="5"] { max-height: calc(100vh - clamp(92px, 7.24vw, 139px) - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 .x-mc-tabs { display: flex; gap: 6px; margin: 4px 0 8px; } .x-mc-tabs button { font: 600 13px/1 var(--font); color: var(--ink); background: rgba(var(--tint-rgb), .08); border: 0; border-radius: 999px; padding: 8px 12px; cursor: pointer; } .x-mc-tabs button.on { background: var(--hi); color: var(--hi-ink); }
 .x-card[data-mode="3"] { max-height: calc(100vh - clamp(92px, 7.24vw, 139px) - 150px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 /* the card itself never scrolls (its glass outline is drawn on ::before and ::after, which would scroll away with the text): it is a
    column held to its max-height, with the title and point line fixed at the top and only the inspector below them scrolling */
-.x-card[data-mode="3"] { max-height: var(--x-room, calc(100vh - clamp(92px, 7.24vw, 139px) - 150px)); display: flex; flex-direction: column; overflow: visible; }
-.x-card[data-mode="3"] > * { flex: none; }
-.x-card[data-mode="3"] .x-insp { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(var(--tint-rgb), .35) transparent; margin: 0 -8px 0 0; padding: 8px 8px 6px 0;
+.x-card:is([data-mode="3"], [data-mode="4"], [data-mode="5"]) { max-height: var(--x-room, calc(100vh - clamp(92px, 7.24vw, 139px) - 150px)); display: flex; flex-direction: column; overflow: visible; }
+.x-card:is([data-mode="3"], [data-mode="4"], [data-mode="5"]) > * { flex: none; }
+.x-card:is([data-mode="3"], [data-mode="4"], [data-mode="5"]) .x-insp { flex: 0 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(var(--tint-rgb), .35) transparent; margin: 0 -8px 0 0; padding: 8px 8px 6px 0;
   -webkit-mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 14px), transparent); mask-image: linear-gradient(transparent, #000 8px, #000 calc(100% - 14px), transparent); }      /* soft edges where the text scrolls under */
-@media (max-width: 900px) and (max-aspect-ratio: 7 / 5) { .x-card[data-mode="3"] { max-height: min(46vh, var(--x-room, 46vh)); } }
+@media (max-width: 900px) and (max-aspect-ratio: 7 / 5) { .x-card:is([data-mode="3"], [data-mode="4"], [data-mode="5"]) { max-height: min(46vh, var(--x-room, 46vh)); } }
 body.x-samples .x-mini, body.x-ca .x-mini, body.x-ca .x-time { display: none; }      /* California: the Sanjiang minimap and date slider do not apply */
 body.x-ca[data-route="explore"] .ca-smp { opacity: 1; pointer-events: auto; transform: none; }
 body:not(.x-ca) .ca-smp { opacity: 0 !important; pointer-events: none !important; }      /* they share .smp with Sanjiang's markers: keep them out of the other views */
 body.x-ca[data-route="explore"] .ca-smp:hover, body.x-ca[data-route="explore"] .ca-smp.on { box-shadow: 0 0 0 4px var(--r), 0 0 0 9px rgba(var(--tint-rgb), .85), 0 3px 18px rgba(0, 0, 0, .7); transform: scale(1.12); }
-.x-ca-note { margin: 4px 0 10px; padding: 9px 12px; border-radius: 10px; background: rgba(79, 195, 247, .14); box-shadow: inset 0 0 0 1px rgba(79, 195, 247, .45); font: 500 13px/1.4 var(--font); color: var(--ink); }
-.x-ca-prov { margin-top: 10px; font: 400 13px/1.4 var(--font); } .x-ca-prov summary { cursor: pointer; font-weight: 600; } .x-ca-prov .x-facts { font-size: 12.5px; }      /* the inspector needs the left side down to the dock; the six points are framed for you anyway */
+/* the standing wording for California: a quiet callout in the card's own tones, a brown rule at its left edge */
+.x-ca-note { margin: 2px 0 12px; padding: 10px 12px 10px 14px; border-radius: 4px 12px 12px 4px; background: rgba(var(--tint-rgb), .07); box-shadow: inset 3px 0 0 var(--hi); font: 500 13px/1.45 var(--font); color: var(--ink); }
+.x-ca-prov { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 400 13px/1.4 var(--font); } .x-ca-prov summary { cursor: pointer; font-weight: 700; color: var(--ink); } .x-ca-prov .x-facts { font-size: 12.5px; }      /* the inspector needs the left side down to the dock; the dots are framed for you anyway */
 .x-insp { margin-top: 8px; }
 .smp-wrap { width: 30px; height: 30px; }
 .smp { --r: #9aa4b2; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border-radius: 50%; background: var(--hi); color: var(--hi-ink); font: 700 14px/1 var(--font); box-shadow: 0 0 0 4px var(--r), 0 3px 16px rgba(0, 0, 0, .65); opacity: 0; pointer-events: none; transform: scale(.6); transition: opacity .4s var(--ease), transform .35s var(--ease), box-shadow .25s var(--ease); cursor: pointer; }
@@ -746,16 +746,8 @@ body.x-samples[data-route="explore"] .smp:hover, body.x-samples[data-route="expl
 .info p, .member span, .stats li > span, .steps p, .res-stats p { font-weight: 300; }
 body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(small, li, label) { color: var(--ink); }
 .glow::after { background: radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 62%); }
-/* Map check and California put a dark fill behind the Explore panel (the dots under it are dense and the score is white where it is low), but
-   the panel is still an .info card, so its text tokens were the brown ones: brown type on a dark fill, nearly unreadable. On that dark fill the
-   light tokens come back, the title goes cream, and the fill is a little deeper and blurred so the dots do not show through the words. */
-body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card {
-  --ink: #f9f4e7; --ink2: rgba(249, 244, 231, .86); --ink3: rgba(249, 244, 231, .66); --tint-rgb: 255, 245, 231;
-  --hi: var(--cream); --hi-ink: var(--brown); --line: rgba(255, 245, 231, .18); --pill: rgba(255, 245, 231, .14);
-  color: var(--ink); background: rgba(11, 14, 14, .78) !important; -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important;
-}
-body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card :is(h3, b, strong) { color: var(--cream); }
-body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card::selection, body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card *::selection { background: var(--cream); color: var(--brown); }
+/* Map check and California used to give the Explore panel a dark fill of its own; it is a cream card like every other one now (the
+   cream is solid, so the dense dots and the white low scores under it never show through the words). */
 /* the chart insets: dark, with the light tokens back */
 #xSpark, #xInspChart, .pin-spark, .x-ev-chip img {
   --ink: #f9f4e7; --ink2: rgba(249, 244, 231, .76); --ink3: rgba(249, 244, 231, .52); --tint-rgb: 255, 245, 231; --hi: var(--cream); --hi-ink: var(--brown);
@@ -794,3 +786,44 @@ body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card::selection, body:is(.x
 .seg-pill { background: var(--hi); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
 #xModes button.on, .seg.plain button.on, .seg.tools button.on { color: var(--hi-ink); }
 .seg.plain button.on, .seg.tools button.on { background: var(--hi); }
+
+/* ---------------------------------------------------------------- Explore: Map check, interactive
+   Two layer tabs, one line on the layer, its two headline numbers, the controls that change the map (a score filter or the unflagged
+   old rice; the review tab's cut-off chart; the layer's strength over the radar), a hint for the pointer readout, and the fine print
+   folded into "About these layers". */
+.x-card[data-mode="4"] .body:empty { display: none; }
+.x-mc-tabs { margin: 2px 0 10px; } .x-mc-tabs button { height: 34px; padding: 0 14px; border-radius: 10px; transition: background-color .2s, transform .2s var(--ease); }
+.x-mc-tabs button:not(.on):hover { background: rgba(var(--tint-rgb), .16); } .x-mc-tabs button:active { transform: scale(.95); }
+.x-mc-lead { font: 400 14px/1.45 var(--font); color: var(--ink); }
+.x-mc-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-top: 12px; }
+.x-mc-stats > div { padding: 10px 12px; border-radius: 12px; background: rgba(var(--tint-rgb), .07); }
+.x-mc-stats b { display: block; font: 700 clamp(24px, 2vw, 32px)/1 var(--font); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.x-mc-stats b small { font-size: 14px; letter-spacing: 0; color: var(--ink2); }
+.x-mc-stats > div > small { display: block; margin-top: 5px; font: 500 12.5px/1.3 var(--font); color: var(--ink2); }
+.x-mc-ctl { margin-top: 12px; }
+.x-mc-ctl label { display: flex; justify-content: space-between; gap: 10px; font: 600 13px/1.2 var(--font); color: var(--ink); }
+.x-mc-ctl label b { font-variant-numeric: tabular-nums; } .x-mc-ctl label small { font: 500 12px/1.2 var(--font); color: var(--ink2); }
+.x-mc-ctl input[type=range] { height: 30px; }
+.x-mc-check { display: flex; align-items: center; gap: 9px; margin-top: 12px; font: 600 13px/1.2 var(--font); color: var(--ink); cursor: pointer; }
+.x-mc-check input { width: 18px; height: 18px; margin: 0; accent-color: var(--hi); cursor: pointer; }
+.x-mc-sens { margin-top: 14px; }
+.x-mc-h { font: 600 13px/1.2 var(--font); color: var(--ink); }
+.x-mc-bars { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; height: 92px; margin-top: 8px; padding: 8px 8px 0; border-radius: 12px; background: rgba(var(--tint-rgb), .07); }
+.x-mc-bars button { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: stretch; height: 100%; padding: 0 0 22px; background: none; cursor: pointer; }
+.x-mc-bars i { display: block; border-radius: 5px 5px 2px 2px; background: rgba(230, 97, 1, .38); transition: background-color .2s, height .3s var(--ease); }
+.x-mc-bars span { position: absolute; left: 0; right: 0; bottom: 4px; text-align: center; font: 600 11px/1 var(--font); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.x-mc-bars button:hover i { background: rgba(230, 97, 1, .62); }
+.x-mc-bars button.on i { background: #e66101; } .x-mc-bars button.on span { color: var(--ink); font-weight: 700; }
+.x-mc-bars button[data-map] span::after { content: " ●"; font-size: 8px; vertical-align: 2px; color: #e66101; }
+.x-mc-out { margin-top: 8px; font: 400 13px/1.4 var(--font); color: var(--ink); } .x-mc-out b { font-weight: 700; }
+.x-mc-hint { margin-top: 12px; display: flex; align-items: center; gap: 8px; font: 500 12.5px/1.3 var(--font); color: var(--ink2); }
+.x-mc-hint::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 0 3px rgba(var(--tint-rgb), .14); }
+.x-mc-about { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--line); font: 400 13px/1.4 var(--font); }
+.x-mc-about summary { cursor: pointer; font-weight: 700; color: var(--ink); list-style-position: inside; }
+.x-mc-about .x-fine { font-size: 12.5px; }
+@media (max-width: 760px) {
+  .x-mc-lead { font-size: 13px; } .x-mc-stats { grid-template-columns: 1fr 1fr; margin-top: 8px; } .x-mc-stats > div { padding: 8px 10px; }
+  .x-mc-stats b { font-size: 20px; } .x-mc-bars { height: 76px; }
+}
+/* every view: the panel ends above the dock and the minimap (v3.js measures --x-room); whatever does not fit scrolls inside it */
+:where(#xCard) { max-height: var(--x-room, none); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
