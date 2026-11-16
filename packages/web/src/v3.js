@@ -57,13 +57,11 @@ let dates = ['2026-06-23', '2026-07-05', '2026-07-17', '2026-08-10', '2026-08-22
 let cardOn = false;                                // Explore's top-left panel is open (a dot was clicked); see setCard()
 let rows = [], thr = 3.5, hot = {};                // hot: events.json hotspots by id (km² changed inside a 6 km window, per scan)
 const dayOf = (i) => Math.round((Date.parse(dates[i]) - Date.parse(dates[0])) / 864e5);
-// The roster, first names only. Roles follow the team's own roles doc; the lists come from each person's commits and hand-offs in the repos.
+// The roster. Roles follow the team's own roles doc. Team members who are minors are not named on the site: they are credited
+// together as the MaskSAR Team, with their roles combined.
 const TEAM = [
   { name: 'Pranil', role: 'Machine Learning Lead'},
-  { name: 'Naman', role: 'Machine Learning Engineer'},
-  { name: 'Will', role: 'Full-Stack & Data Engineer'},
-  { name: 'Eddy', role: 'Full-Stack & UI Developer'},
-  { name: 'Daniel', role: 'Platform & Full-Stack Engineer'},
+  { name: 'MaskSAR Team', role: 'Machine Learning, Data, Full-Stack, UI & Platform Engineering'},
 ];
 
 // ---------------------------------------------------------------- text preparation
@@ -1011,7 +1009,7 @@ const EV_PRE = 'Earlier optical context, before the NISAR series begins';
 function evidenceHTML(d) {
   const ev = d.evidence || [], gaps = d.evidence_gaps || []; if (!ev.length && !gaps.length) return '';
   const src = (p) => `${DATA}samples/${String(p || '').replace(/^\.?\//, '')}`;
-  const q = (e) => { const r = e.quality_review || {}; return `Image-quality check: ${esc(r.status || 'not recorded')}${r.reviewer ? ` (${esc(r.reviewer)})` : ''}${r.note ? ` · ${esc(r.note)}` : ''}`; };
+  const q = (e) => { const r = e.quality_review || {}; return      /* r.reviewer is left out: team members who are minors are not named on the site */ `Image-quality check: ${esc(r.status || 'not recorded')}${r.note ? ` · ${esc(r.note)}` : ''}`; };
   const chip = (e) => { const dd = e.days_from_radar, rel = dd == null ? '' : e.kind === 'pre_season' ? `${Math.abs(dd)} days before the first radar scan` : dd === 0 ? `same day as radar ${dmy(e.nearest_radar_date)}` : `${dd > 0 ? '+' : '−'}${Math.abs(dd)} day${Math.abs(dd) === 1 ? '' : 's'} from radar ${dmy(e.nearest_radar_date)}`;      // agreed wording (EXPORT.md item 5): "Optical 2026-08-11, +1 day from radar 2026-08-10"
     return `<figure class="x-ev-chip"><img src="${esc(src(e.asset?.true_colour))}" data-tc="${esc(src(e.asset?.true_colour))}" data-fc="${esc(src(e.asset?.false_colour))}" width="128" height="128" loading="lazy" alt="Sentinel-2 image of about 1.3 km around this location, ${esc(e.date)}; the 20 m pixel is outlined">
       <figcaption><b>Optical ${dmy(e.date)}</b>${rel ? `<span>${rel}</span>` : ''}<span>Clear ${Math.round((e.clear_fraction ?? 0) * 100)}%${e.centre_clear ? ', pixel clear' : ''}${e.rendering?.reprojected ? ' · reprojected' : ''}</span><small>${q(e)}</small></figcaption></figure>`; };
