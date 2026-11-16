@@ -1,0 +1,36 @@
+name: Create Firebase Hosting site
+
+# Manual only. Creates an extra Hosting site (<site_id>.web.app) in the project; fails cleanly if the ID is taken or the
+# service account lacks permission. Same secret handling as the deploy and prune workflows.
+on:
+  workflow_dispatch:
+    inputs:
+      site_id:
+        description: Site ID (becomes <site_id>.web.app), lowercase letters, digits, hyphens
+        default: masksar
+
+permissions:
+  contents: read
+
+jobs:
+  create:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Create site
+        env:
+          SA_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_AI_AND_THE_PLANET }}
+          SITE_ID: ${{ inputs.site_id }}
+        run: |
+          set -euo pipefail
+          [[ "$SITE_ID" =~ ^[a-z0-9][a-z0-9-]{4,28}[a-z0-9]$ ]] || { echo "invalid site id"; exit 1; }
+          umask 077
+          KEYFILE="$(mktemp)"
+          printf '%s' "$SA_KEY" > "$KEYFILE"
+          gcloud auth activate-service-account --key-file="$KEYFILE" > /dev/null 2>&1
+          rm -f "$KEYFILE"
+          TOKEN="$(gcloud auth print-access-token)"
+          API=https://firebasehosting.googleapis.com/v1beta1/projects/ai-and-the-planet/sites
+          code=$(curl -sS -o resp.json -w '%{http_code}' -X POST -H "Authorization: Bearer $TOKEN" -H 'Content-Type: application/json' -d '{}' "$API?siteId=$SITE_ID")
+          echo "HTTP $code"; cat resp.json; echo
+          [ "$code" = 200 ] && echo "created https://$SITE_ID.web.app" || exit 1
