@@ -1,5 +1,5 @@
 // Release QA for the deployed (or locally served dist/public) app. Not a unit test: it drives a real browser.
-//   node packages/web/scripts/qa_release.cjs <base url>        e.g. https://sar-world-2026.web.app/  or  http://localhost:8768/
+//   node packages/web/scripts/qa_release.cjs <base url>        e.g. https://masksar.web.app/  or  http://localhost:8768/
 // Needs Playwright (`require('playwright')`, plus its Chromium). Exit 1 if any check fails.
 //
 // What it checks (desktop 1440x900 and phone iPhone 13):

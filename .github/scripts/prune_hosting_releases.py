@@ -12,7 +12,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-TOKEN, SITE, PROJECT = os.environ["TOKEN"], "sar-world-2026", "ai-and-the-planet"
+TOKEN, SITE, PROJECT = os.environ["TOKEN"], "masksar", "ai-and-the-planet"
 KEEP = int(os.environ.get("KEEP", "5") or 5)
 DELETE = os.environ.get("DELETE", "false").strip().lower() == "true"
 API = "https://firebasehosting.googleapis.com/v1beta1/"
