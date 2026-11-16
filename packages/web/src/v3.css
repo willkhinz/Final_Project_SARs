@@ -769,6 +769,11 @@ body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(sma
 .pin:hover svg, .pin.on svg, .pin:focus-visible svg { fill: var(--cream); }
 .pin:hover svg circle, .pin.on svg circle { stroke: var(--brown); }
 ::selection { background: var(--cream); color: var(--brown); }
+/* On the cream surfaces (the cards, the cream buttons and the active pills) the cream highlight above is the same colour as the ground, so a
+   double click selected the words without showing it. There the highlight is the brown instead; the dark chart insets inside a card keep the cream one. */
+:is(.info, .member, .stats li, .steps li, .res-stats li, .chips li, .btn, .tag.on, .seg button.on, .x-classes button.on, .x-tour button.go)::selection,
+:is(.info, .member, .stats li, .steps li, .res-stats li, .chips li, .btn, .tag.on, .seg button.on, .x-classes button.on, .x-tour button.go) *::selection { background: var(--brown); color: var(--cream); }
+:is(#xSpark, #xInspChart, .pin-spark) *::selection, :is(#xSpark, #xInspChart, .pin-spark)::selection { background: var(--cream); color: var(--brown); }
 /* the current choice in a button group is a cream pill with brown type, like the step rail and the mockup's cards */
 .seg-pill { background: var(--hi); box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
 #xModes button.on, .seg.plain button.on, .seg.tools button.on { color: var(--hi-ink); }
