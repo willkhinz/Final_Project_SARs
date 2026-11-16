@@ -1,4 +1,4 @@
-# NISAR Explorer (v3)
+# MaskSAR Explorer (v3)
 
 The site for the Sanjiang Plain, China: ten NISAR radar scans from June 23 to October 21, 2026. It follows the team's Figma file "NISAR Application Design" and keeps everything from the earlier site (site-b). The Explore page uses the MapLibre map.
 
