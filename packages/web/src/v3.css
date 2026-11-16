@@ -745,6 +745,16 @@ body.x-samples[data-route="explore"] .smp:hover, body.x-samples[data-route="expl
 .info p, .member span, .stats li > span, .steps p, .res-stats p { font-weight: 300; }
 body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(small, li, label) { color: var(--ink); }
 .glow::after { background: radial-gradient(380px circle at var(--mx, -999px) var(--my, -999px), rgba(255, 255, 255, .35), rgba(255, 255, 255, 0) 62%); }
+/* Map check and California put a dark fill behind the Explore panel (the dots under it are dense and the score is white where it is low), but
+   the panel is still an .info card, so its text tokens were the brown ones: brown type on a dark fill, nearly unreadable. On that dark fill the
+   light tokens come back, the title goes cream, and the fill is a little deeper and blurred so the dots do not show through the words. */
+body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card {
+  --ink: #f9f4e7; --ink2: rgba(249, 244, 231, .86); --ink3: rgba(249, 244, 231, .66); --tint-rgb: 255, 245, 231;
+  --hi: var(--cream); --hi-ink: var(--brown); --line: rgba(255, 245, 231, .18); --pill: rgba(255, 245, 231, .14);
+  color: var(--ink); background: rgba(11, 14, 14, .78) !important; -webkit-backdrop-filter: blur(8px) !important; backdrop-filter: blur(8px) !important;
+}
+body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card :is(h3, b, strong) { color: var(--cream); }
+body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card::selection, body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card *::selection { background: var(--cream); color: var(--brown); }
 /* the chart insets: dark, with the light tokens back */
 #xSpark, #xInspChart, .pin-spark, .x-ev-chip img {
   --ink: #f9f4e7; --ink2: rgba(249, 244, 231, .76); --ink3: rgba(249, 244, 231, .52); --tint-rgb: 255, 245, 231; --hi: var(--cream); --hi-ink: var(--brown);
