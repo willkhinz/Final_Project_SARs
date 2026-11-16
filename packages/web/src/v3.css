@@ -770,6 +770,11 @@ body:is(.x-mapcheck, .x-ca)[data-route="explore"] .x-card::selection, body:is(.x
   box-shadow: 0 10px 30px -10px rgba(0, 0, 0, .6) !important; text-shadow: none;
 }
 .menu-btn:hover, .btn.ghost:hover { background: rgba(56, 52, 47, .9) !important; }
+/* the menu button is the other way round from the other controls: a cream square with dark lines (they are dark with cream lines) */
+.menu-btn { background: var(--cream) !important; }
+.menu-btn:hover { background: #fff9f1 !important; }
+.menu-btn svg { stroke: var(--brown); }
+.menu-btn:focus-visible { outline-color: var(--cream); }
 :where(.x-time, .seg, .x-legend, .x-mini, .hud, .rail, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::before, :where(.x-time, .seg, .x-legend, .x-mini, .hud, .rail, .story-dots, .menu-btn, body[data-route="explore"] .nav-bar, .btn.ghost)::after { display: none; animation: none; }
 .x-probe, .tag, .chip, .cmp-tag { background: rgba(var(--bg-rgb), .8); color: var(--ink); }
 .tag.on { background: var(--hi); color: var(--hi-ink); }
