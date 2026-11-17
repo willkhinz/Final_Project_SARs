@@ -155,7 +155,7 @@ main { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 .rv-words .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .1em .04em .16em; margin: -.1em -.04em -.16em; }
 .rv-words .w > span { display: inline-block; transform: translateY(108%); transition: transform 1.1s var(--ease) calc(var(--wi, 0) * 55ms); }
 .rv-words.in .w > span { transform: none; }
-.kicker.rv { display: flex; align-items: center; gap: 12px; } .kicker.rv::before { content: ""; width: 44px; height: 2px; background: var(--hi); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1s var(--ease-io) .2s; } .kicker.rv.in::before { transform: scaleX(1); }
+.kicker.rv { display: flex; align-items: center; gap: 12px; }
 .rv { opacity: 0; transform: translateY(54px) scale(.975); filter: blur(10px); transition: opacity 1s var(--ease), transform 1.3s var(--ease), filter 1s var(--ease); transition-delay: calc(var(--i, 0) * 90ms); }
 .rv.in { opacity: 1; transform: none; filter: none; }
 
