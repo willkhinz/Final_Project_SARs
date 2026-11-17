@@ -60,7 +60,7 @@ const dayOf = (i) => Math.round((Date.parse(dates[i]) - Date.parse(dates[0])) / 
 // The roster. Roles follow the team's own roles doc. Team members who are minors are not named on the site: they are credited
 // together as the MaskSAR Team, with their roles combined.
 const TEAM = [
-  { name: 'Pranil', role: 'Machine Learning Lead'},
+  { name: 'Pranil', role: 'Machine Learning Lead', link: { href: 'https://scholar.google.com/citations?user=1Tgz85oAAAAJ&hl=en', text: 'Google Scholar profile' } },
   { name: 'MaskSAR Team', role: 'Machine Learning, Data, Full-Stack, UI & Platform Engineering'},
 ];
 
@@ -1558,7 +1558,7 @@ let rzT = 0;
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); renderRes(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && pinZoomed < 0) map.jumpTo(plainsPose()); placePins(); }, 160); });
 
 // ---------------------------------------------------------------- team
-$('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span></div>`).join('');
+$('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span>${m.link ? `<a class="m-link" href="${m.link.href.replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${m.link.text}</a>` : ''}</div>`).join('');
 
 // ---------------------------------------------------------------- go
 if (new URLSearchParams(location.search).has('timerframes')) window.__v3 = { get map() { return map; }, get stage() { return stage; }, get win() { return homeWin; }, op, look, plainsPose, poseFor, storyTop };

@@ -498,6 +498,8 @@ body.x-change[data-route="explore"] .hot { opacity: 1; pointer-events: auto; } b
 .member { display: flex; flex-direction: column; gap: 4px; }
 .member b { font-size: clamp(26px, 2.2vw, 34px) !important; }
 .member > span { font-weight: 400 !important; font-size: 17px; text-transform: uppercase; letter-spacing: .06em; }
+.member .m-link { align-self: center; margin-top: 4px; font-size: 16px; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.member .m-link::after { content: " \2197"; } .member .m-link:hover { text-decoration-thickness: 2px; }
 .member ul { margin-top: 4px; padding-top: 14px; border-top: 1px solid var(--line); display: grid; gap: 10px; }
 .member li { position: relative; padding-left: 16px; font-size: 16px; line-height: 1.35; font-weight: 300; }
 .member li::before { content: ""; position: absolute; left: 0; top: .5em; width: 6px; height: 6px; border-radius: 50%; background: var(--brown); opacity: .55; }
