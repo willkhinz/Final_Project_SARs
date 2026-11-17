@@ -99,6 +99,7 @@ function parse() {
   return { route, story: null, tour: route === 'explore' && c === 'tour', mode: route === 'explore' && m >= 0 ? m : null };
 }
 const seeTop = (id) => Math.max(0, $('#' + id).getBoundingClientRect().top - home.getBoundingClientRect().top + home.scrollTop - 70);      // a landing-page block, just below the nav bar
+const focusBlock = (id) => { const el = $('#' + id); if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); };      // keyboard focus follows the jump (the skip link and the #/see links), so Tab carries on from there
 function setProgress() { /* the thin white progress bar at the top of the page was removed; callers still pass (p, o) */ }
 
 // ---------------------------------------------------------------- the map
@@ -386,7 +387,7 @@ function leave(route) {
 async function onRoute() {      // also called directly when a link to the current address is clicked
   const next = parse(); openSheet(false);
   if (next.route === cur.route) {
-    if (next.route === 'home') { cur.story = next.story; cur.see = next.see; if (next.see) glideTo(home, seeTop(next.see), reduced); else goStory(next.story); }
+    if (next.route === 'home') { cur.story = next.story; cur.see = next.see; if (next.see) { glideTo(home, seeTop(next.see), reduced); focusBlock(next.see); } else goStory(next.story); }
     if (next.mode != null && next.mode !== mode) setMode(next.mode);
     if (next.tour && tourI < 0) setTour(0); return;
   }
@@ -407,6 +408,7 @@ async function onRoute() {      // also called directly when a link to the curre
   pages[next.route].tabIndex = -1; pages[next.route].focus({ preventScroll: true });      // keyboard and screen readers continue from the new page
 }
 addEventListener('hashchange', onRoute);
+$('.skip-link').addEventListener('click', (e) => { e.preventDefault(); location.hash = '#/see/question'; });      // a plain #question link (so tools know it as a skip link), sent through the router so it scrolls the landing page and moves focus
 document.addEventListener('click', (e) => {          // a link to where the address already points (say "Learn the Map" twice): act on it anyway
   const a = e.target.closest?.('a[href^="#/"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   if (a.getAttribute('href') === location.hash) { e.preventDefault(); onRoute(); }

@@ -845,3 +845,7 @@ body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(sma
 .res-stats p.vs, .res-stats p.but { margin-top: 10px; font-size: 14px; }
 .res-stats p.vs span, .res-stats p.but span { display: block; margin-bottom: 2px; font: 700 11px/1.4 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
 .res-stats p.but { padding-top: 10px; border-top: 1px solid var(--line); }
+/* skip link: hidden until a keyboard user tabs to it, then shown above everything */
+.skip-link { position: fixed; left: 12px; top: -60px; z-index: 1000; padding: 10px 16px; border-radius: 10px; background: var(--cream); color: var(--brown); font: 600 15px/1 var(--font); transition: top .15s; }
+.skip-link:focus { top: 12px; }
+.block[tabindex="-1"]:focus { outline: none; }
