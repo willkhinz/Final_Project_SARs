@@ -54,7 +54,7 @@ body:not([data-route="explore"]) #map .maplibregl-ctrl-attrib { pointer-events: 
 body[data-route="home"] #veil { background: linear-gradient(180deg, var(--bg) 0, var(--bg) 29%, rgba(var(--bg-rgb), 0) 42%, rgba(var(--bg-rgb), 0) 74%, rgba(var(--bg-rgb), .8) 91%, var(--bg) 100%); }
 body[data-route="home"].win-plains #veil { background: linear-gradient(180deg, rgba(var(--bg-rgb), .55) 0, rgba(var(--bg-rgb), 0) 38%, rgba(var(--bg-rgb), 0) 70%, rgba(var(--bg-rgb), .5) 100%); }
 body[data-route="explore"] #veil { background: linear-gradient(180deg, rgba(var(--bg-rgb), .28) 0, rgba(var(--bg-rgb), 0) 22%); }
-body[data-route="team"] #veil, body[data-route="judges"] #veil { background: rgba(var(--bg-rgb), .72); }
+body[data-route="team"] #veil { background: rgba(var(--bg-rgb), .72); }
 body:not([data-route="explore"]) #map { pointer-events: none; }
 body[data-route="explore"] .maplibregl-ctrl-attrib { background: rgba(var(--bg-rgb), .5); color: #ccc; }
 .maplibregl-ctrl-attrib a { color: #ddd; }
@@ -95,7 +95,7 @@ main { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
 .page:focus { outline: none; }
 .page.scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .page.scroll::-webkit-scrollbar { display: none; }
-#p-home.active, #p-team.active, #p-judges.active { pointer-events: auto; }
+#p-home.active, #p-team.active { pointer-events: auto; }
 .wrap { width: min(100% - 2 * var(--pad), 1790px); margin: 0 auto; }
 
 /* things that arrive when their page (or story page) does: [data-a], in DOM order, 80 ms apart */
@@ -824,13 +824,13 @@ body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(sma
 :where(#xCard) { max-height: var(--x-room, none); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; }
 #pinCard h3:empty { display: none; }      /* the card is shut until a pin is opened: no empty heading for screen readers */
 
-/* ---------------------------------------------------------------- The problem first (#question), the three-step route, and the judge guide (#/judges)
+/* ---------------------------------------------------------------- The problem first (#question) and the three-step route
    Cards reuse the cream card look (.info, .steps li); links inside small print and cards are underlined so they read as links. */
 #question { padding-top: clamp(80px, 9vw, 170px); }
 .finding { margin-top: clamp(28px, 2.8vw, 52px); max-width: 1100px; }
 .finding h3 { margin-bottom: 12px; }
 .finding .fine { margin-top: 16px; font-size: 14px; }
-.fine a, .info p a, .jg-list a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.fine a, .info p a { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .fine a:hover, .info p a:hover { text-decoration-thickness: 2px; }
 .steps { margin-top: clamp(18px, 1.8vw, 30px); padding: 0; list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(12px, 1.2vw, 22px); }
 .steps li { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: clamp(20px, 1.8vw, 32px); }
@@ -845,26 +845,3 @@ body[data-route="explore"] .x-card p, body[data-route="explore"] .x-card :is(sma
 .res-stats p.vs, .res-stats p.but { margin-top: 10px; font-size: 14px; }
 .res-stats p.vs span, .res-stats p.but span { display: block; margin-bottom: 2px; font: 700 11px/1.4 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
 .res-stats p.but { padding-top: 10px; border-top: 1px solid var(--line); }
-/* the judge guide */
-.judges .jg { margin: clamp(30px, 3vw, 56px) auto 0; max-width: 1180px; display: grid; gap: clamp(14px, 1.4vw, 24px); }
-.judges .info { position: relative; padding-left: clamp(64px, 5vw, 92px); }
-.jg-n { position: absolute; left: clamp(18px, 1.56vw, 30px); top: clamp(18px, 1.4vw, 26px); display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--brown); color: var(--cream) !important; font: 700 15px/1 var(--font) !important; }
-.jg-h { margin-bottom: 12px; font: 700 clamp(22px, 1.875vw, 36px)/1.2 var(--font); letter-spacing: -.01em; color: var(--brown); }
-.jg-links { margin-top: 16px !important; display: flex; flex-wrap: wrap; gap: 10px; }
-.jg-links a { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 11px; background: rgba(58, 46, 34, .1); font: 600 14px/1.2 var(--font); color: var(--brown); text-decoration: none !important; }
-.jg-links a::after { content: " →"; white-space: pre; } .jg-links a:hover { background: rgba(58, 46, 34, .18); }
-.jg-list { margin: 0; padding-left: 1.2em; list-style: disc; display: grid; gap: 10px; font: 300 clamp(15px, 1.04vw, 19px)/1.4 var(--font); color: var(--ink); }
-.jg-list b { font-weight: 600; }
-.jg-table { margin-top: 14px; display: grid; font-size: 14.5px; line-height: 1.45; color: var(--ink); }
-.jg-tr { display: grid; grid-template-columns: 1.5fr 1fr 1.2fr; gap: 6px 18px; padding: 12px 0; border-top: 1px solid var(--line); }
-.jg-tr b { font-weight: 600; }
-.jg-tr a { text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
-.jg-th { padding-top: 0; border-top: 0; font: 700 11px/1.4 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
-#jg-views .jg-tr { grid-template-columns: .9fr 1.6fr 1.1fr; }
-@media (max-width: 760px) {
-  .judges .info { padding-left: clamp(18px, 1.56vw, 30px); padding-top: 64px; }
-  .jg-th { display: none; } .jg-tr, #jg-views .jg-tr { grid-template-columns: 1fr; }
-  .jg-tr span:nth-child(2)::before { content: "Where: "; font-weight: 600; } #jg-views .jg-tr span:nth-child(2)::before { content: none; }
-  .jg-tr span:nth-child(3)::before { content: "Checked against: "; font-weight: 600; }
-  .jg-tr span:first-child { font-size: 15px; }
-}

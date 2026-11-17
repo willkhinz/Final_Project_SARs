@@ -52,7 +52,6 @@
       <a href="#/learn" data-nav="learn">Learn the Map</a>
       <a href="#/explore" data-nav="explore">Explore</a>
       <a href="#/team" data-nav="team">Our Team</a>
-      <a href="#/judges" data-nav="judges">For judges</a>
     </nav>
   </div>
 </header>
@@ -86,7 +85,6 @@
           <li class="rv"><small>2</small><h3>Inspect the radar season</h3><p>Eleven scans, June to November 2026, and where the fields changed between them.</p><a class="go" href="#/see/season">See the season</a><a class="go" href="#/explore/tour">Take the map tour</a></li>
           <li class="rv"><small>3</small><h3>Read the model evidence</h3><p>How each model scored, what it was compared with, and what the scores do not show.</p><a class="go" href="#/see/results">See the results</a></li>
         </ol>
-        <p class="fine rv">Judging this project? <a href="#/judges">The judge guide</a> points to where each part of our submission is shown, and what each view was checked against.</p>
       </div>
     </div>
 
@@ -286,7 +284,7 @@
       <div class="wrap">
         <h2 class="h-xl rv">Fly it yourself.</h2>
         <p class="lead-xl rv">The whole scene, live in your browser. Drop from an overview of the plain to single fields, switch between Satellite, Radar and Change, and step through all eleven scans.</p>
-        <p class="fine rv">The map is for exploring the data; the checked model results are in the section above. <a href="#/judges/views">What each map view shows, and what it was checked against</a></p>
+        <p class="fine rv">The map is for exploring the data; the checked model results are in the section above.</p>
         <a class="frame rv" href="#/explore" aria-label="Open the live map">
           <img src="img/poster.webp" width="1280" height="720" alt="" loading="lazy">
           <span class="frame-cta"><span class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Open the live map</span></span>
@@ -312,7 +310,7 @@
         <div class="wrap">
           <div class="foot-top">
             <a class="logo" href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15c2.2 0 2.2-6 4.5-6S9.8 18 12 18s2.2-12 4.5-12S18.8 15 21 15"/></svg><span>MaskSAR Explorer</span></a>
-            <nav class="foot-links" aria-label="Footer"><a href="#/learn">Learn the Map</a><a href="#/explore">Explore</a><a href="#/explore/tour">Guided tour</a><a href="#/team">Our Team</a><a href="#/judges">For judges</a></nav>
+            <nav class="foot-links" aria-label="Footer"><a href="#/learn">Learn the Map</a><a href="#/explore">Explore</a><a href="#/explore/tour">Guided tour</a><a href="#/team">Our Team</a></nav>
           </div>
           <ol class="notes">
             <li>The opening animation is an illustration. The NISAR spacecraft model is built to NASA-ISRO mission specifications; its orbit and the cloud cover are not to scale, and the clouds are drawn, not observed. The radar, colour and terrain images are real data.</li>
@@ -365,7 +363,7 @@
     <div class="info x-help" id="xHelp" hidden>
       <h3>Controls</h3>
       <dl><dt>Pan</dt><dd><kbd>Drag</kbd></dd><dt>Orbit and tilt</dt><dd><kbd>Right-drag</kbd> or <kbd>Ctrl</kbd> + <kbd>Drag</kbd></dd><dt>Zoom</dt><dd><kbd>Scroll</kbd> <kbd>+</kbd> <kbd>−</kbd></dd><dt>Step the date</dt><dd><kbd>←</kbd> <kbd>→</kbd></dd><dt>Play</dt><dd><kbd>Space</kbd></dd><dt>Satellite, Radar, Change, Samples</dt><dd><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dd><dt>Tour</dt><dd><kbd>T</kbd></dd><dt>Overview</dt><dd><kbd>O</kbd></dd><dt class="fs-only">Full screen</dt><dd class="fs-only"><kbd>F</kbd></dd></dl>
-      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there. In Sample locations, click a numbered point to see its radar season and model score. Map check shows the rice score from an early experimental model (a U-Net) and review flags over the radar. California shows the Sacramento Valley: sampled locations with their 2026 radar season and USDA CDL 2025 crop label (keys <kbd>1</kbd> to <kbd>6</kbd> switch views). HH and HV are two ways of reading the radar echo (horizontal and vertical), and dB is the unit of radar brightness. <a href="#/judges/views">What each view shows, and what it was checked against</a></p>
+      <p class="fine">In Change mode the dots mark the places where each kind of change is strongest. Point at one to see it; click to fly there. In Sample locations, click a numbered point to see its radar season and model score. Map check shows the rice score from an early experimental model (a U-Net) and review flags over the radar. California shows the Sacramento Valley: sampled locations with their 2026 radar season and USDA CDL 2025 crop label (keys <kbd>1</kbd> to <kbd>6</kbd> switch views). HH and HV are two ways of reading the radar echo (horizontal and vertical), and dB is the unit of radar brightness.</p>
     </div>
   </section>
 
@@ -385,82 +383,6 @@
       <p class="fine" data-a>An independent project, not affiliated with or endorsed by NASA, ISRO or ESA.</p>
     </div>
   </section>
-
-  <!-- ======================================================= FOR JUDGES: a short guide to what we submitted and where it is shown.
-       Every figure here is from data/sanjiang/ml/final_results.json (analysis revision b012249) or the notes already on the site. -->
-  <section class="page scroll" id="p-judges" data-route="judges" aria-label="For judges">
-    <div class="wrap team judges">
-      <h1 class="h-page split" data-a>For judges</h1>
-      <p class="sub" data-a>What we asked, what we built, and where to check it.</p>
-
-      <div class="jg" data-a>
-        <section class="info" aria-labelledby="jg-problem">
-          <p class="jg-n">1</p><h2 class="jg-h" id="jg-problem">The problem</h2>
-          <p>How can we identify crops from radar when labelled examples are scarce? Radar sees fields through cloud and darkness, but naming the crop in each field usually takes many hand-labelled examples, and labels for the current year are rarely available.</p>
-          <p class="jg-links"><a href="#/see/question">The problem on the home page</a><a href="#/learn">Learn the Map: the plain and the radar</a></p>
-        </section>
-
-        <section class="info" aria-labelledby="jg-response">
-          <p class="jg-n">2</p><h2 class="jg-h" id="jg-response">Our response</h2>
-          <p>A transformer model first learns what a normal NISAR season looks like from unlabelled radar (self-supervised pretraining). It is then taught to tell rice from maize and soy, pixel by pixel, with 100 labelled pixels per crop up to every label available, and compared on the same pixels with LightGBM, TempCNN and the same transformer without pretraining. SegViT, a model that also looks at neighbouring pixels, was tested separately. This site shows the radar season the models learned from, and their results.</p>
-          <p class="jg-links"><a href="#/see/results">The results</a><a href="data/masksar.pdf" target="_blank" rel="noopener">The paper (PDF, 15 pages)</a></p>
-        </section>
-
-        <section class="info" aria-labelledby="jg-data">
-          <p class="jg-n">3</p><h2 class="jg-h" id="jg-data">The NASA data</h2>
-          <ul class="jg-list">
-            <li><b>NISAR L2 GCOV, HH and HV</b>: eleven scans of the same 100 by 100 km of the Sanjiang Plain, June 23 to November 2, 2026, from the Alaska Satellite Facility DAAC. The first nine are from the provisional release, the last two from the validated release.</li>
-            <li><b>NASADEM</b>: ground height for the 3D map and the terrain layer.</li>
-            <li>Also used: Sentinel-2 natural colour (ESA), Esri World Imagery as a basemap, a 2017 to 2019 crop map as the answer key in China, and USDA CDL 2025 labels in California.</li>
-          </ul>
-          <p class="jg-links"><a href="#/see/intro">The scene and its numbers</a><a href="#/explore/radar">The radar on the live map</a></p>
-        </section>
-
-        <section class="info" aria-labelledby="jg-evidence">
-          <p class="jg-n">4</p><h2 class="jg-h" id="jg-evidence">The evidence</h2>
-          <div class="jg-table" role="table" aria-label="What we show, where, and what it is checked against">
-            <div class="jg-tr jg-th" role="row"><span role="columnheader">What we show</span><span role="columnheader">Where</span><span role="columnheader">Checked against</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><b>The pretrained model is ahead with 100 or 1,000 labels per crop</b>: +0.007 to +0.026 at 100, +0.007 to +0.012 at 1,000 (macro-F1, against LightGBM and TempCNN)</span><span role="cell"><a href="#/see/results">Results chart</a></span><span role="cell">The 2017 to 2019 crop map, on 56 held-out 10 km blocks, 3 seeds, paired 95% block-bootstrap ranges</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><b>With every label, the models are level</b>: all nine pixel-by-pixel models score 0.856 to 0.859</span><span role="cell"><a href="#/see/results">Results, first card</a></span><span role="cell">The same map and blocks</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><b>Transformers cope better with missing scans</b>: −0.009 to −0.066 with 2 or 3 of 9 scans gone, against −0.071 to −0.187 for LightGBM</span><span role="cell"><a href="#/see/results">Results, second card</a></span><span role="cell">The same map; full-season models, not retrained</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><b>No sign of labels leaking</b>: shuffled labels score 0.500, which is chance</span><span role="cell"><a href="#/see/results">Results, third card</a></span><span role="cell">Balanced accuracy, where 0.5 is chance</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><b>The radar season itself</b>: where field brightness changed, scan by scan</span><span role="cell"><a href="#/see/season">Season chart</a>, <a href="#/explore/change">Explore: Change</a></span><span role="cell">The first scan, June 23 (a change of more than 3.5 dB); not field records</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><b>Single test pixels</b>: six, with their radar season, model score and map label</span><span role="cell"><a href="#/explore/samples">Explore: Sample locations</a></span><span role="cell">The 2017 to 2019 crop map</span></div>
-          </div>
-        </section>
-
-        <section class="info" id="jg-views" aria-labelledby="jg-views-h">
-          <p class="jg-n">5</p><h2 class="jg-h" id="jg-views-h">Exploring is not validating</h2>
-          <p>Only the results section and the sample locations show models checked against a reference. The other views are there to explore the data.</p>
-          <div class="jg-table" role="table" aria-label="What each view shows">
-            <div class="jg-tr jg-th" role="row"><span role="columnheader">View</span><span role="columnheader">What it shows</span><span role="columnheader">Checked against</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><a href="#/">Opening scene</a> and <a href="#/learn">Learn the Map</a></span><span role="cell">How the radar sees the land. The satellite, its orbit and the clouds are an illustration; the images are real data.</span><span role="cell">Nothing: explanation</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><a href="#/explore/satellite">Satellite</a></span><span role="cell">Natural colour from Sentinel-2 and Esri imagery, for context</span><span role="cell">Nothing: context</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><a href="#/explore/radar">Radar</a></span><span role="cell">NISAR HH and HV, scan by scan, as processed by NASA and ISRO</span><span role="cell">Nothing: it is the data, not a model output</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><a href="#/explore/change">Change</a></span><span role="cell">Where radar brightness moved by more than 3.5 dB since June 23</span><span role="cell">Not checked against field records. It shows that a surface changed, not why.</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><a href="#/explore/samples">Sample locations</a></span><span role="cell">Six test pixels from the LightGBM model, picked by a fixed random draw</span><span role="cell">The 2017 to 2019 crop map</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><a href="#/explore/check">Map check</a></span><span role="cell">The rice score from an early experimental U-Net, with rule-based review flags</span><span role="cell">Its own folds, so not comparable to the results section</span></div>
-            <div class="jg-tr" role="row"><span role="cell"><a href="#/explore/california">California</a></span><span role="cell">2026 NISAR radar at sampled points in the Sacramento Valley, with USDA CDL 2025 crop labels. No model results are shown.</span><span role="cell">Nothing: the labels are historical, not 2026 truth</span></div>
-          </div>
-        </section>
-
-        <section class="info" aria-labelledby="jg-limits">
-          <p class="jg-n">6</p><h2 class="jg-h" id="jg-limits">Limitations</h2>
-          <ul class="jg-list">
-            <li>Every score is agreement with a 2017 to 2019 crop map, not accuracy against verified 2026 ground truth, and not a measure of mapped rice area.</li>
-            <li>One region and one season. Other regions and early-season use are not reported here.</li>
-            <li>Most 10 km blocks are nearly one crop (39 of 56 are over 90%), and shuffling labels within blocks still scores 0.717, so part of any model’s skill is knowing which areas grow rice.</li>
-            <li>SegViT scores 0.898, but it sees neighbouring pixels and trains on more labels, so its lead over LightGBM (+0.040) cannot be put down to either, and its pretraining shows no clear benefit.</li>
-            <li>The models were trained and tested on nine scans, July 5 to October 21. June 23 is left out because it is 1 to 5 dB darker than the next scan, for reasons we do not know. November 2 came later and is mostly masked out, probably by frozen or snowy ground, which we have not confirmed.</li>
-            <li>The model results come from the team’s technical report, which has not been peer reviewed (analysis revision b012249).</li>
-          </ul>
-          <p>Not yet done: checking against 2026 field labels, testing other regions and early in the season, and finding the cause of the first scan’s offset.</p>
-        </section>
-      </div>
-
-      <div class="cta-row" data-a><a class="btn" href="#/see/question">Start at the problem</a><a class="btn ghost" href="#/explore/tour">Take the map tour</a><a class="btn ghost" href="data/masksar.pdf" target="_blank" rel="noopener">Read the paper</a></div>
-    </div>
-  </section>
 </main>
 
 <!-- menu sheet (the hamburger on Explore, and the nav on small screens) -->
@@ -472,7 +394,6 @@
     <a href="#/learn/polarization" class="sub-l"><small>03 · Polarization</small></a>
     <a href="#/explore">Explore</a>
     <a href="#/team">Our Team</a>
-    <a href="#/judges">For judges</a>
   </nav>
 </div>
 

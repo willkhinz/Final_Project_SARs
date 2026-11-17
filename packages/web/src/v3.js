@@ -85,8 +85,8 @@ $$('.rv-group').forEach((g) => [...g.children].forEach((el, i) => el.style.setPr
 $$('#sheet a').forEach((a, i) => a.style.setProperty('--i', i));
 
 // ---------------------------------------------------------------- routes
-const ROUTES = ['home', 'explore', 'team', 'judges'], CH = ['plains', 'sar', 'polarization'];
-const MODE_NAMES = ['satellite', 'radar', 'change', 'samples', 'check', 'california'];      // #/explore/<name> opens Explore on that view (the judge guide links to each)
+const ROUTES = ['home', 'explore', 'team'], CH = ['plains', 'sar', 'polarization'];
+const MODE_NAMES = ['satellite', 'radar', 'change', 'samples', 'check', 'california'];      // #/explore/<name> opens Explore on that view
 const pages = Object.fromEntries($$('.page').map((p) => [p.dataset.route, p]));
 const home = pages.home;
 let cur = { route: null, story: null }, navReq = 0, tourT = 0;
@@ -96,10 +96,9 @@ function parse() {
   if (r === 'learn') return { route: 'home', story: CH.includes(c) ? c : 'plains' };      // Learn the Map lives in the landing page: its three story pages are full-screen sections there
   if (r === 'see') return { route: 'home', story: null, see: /^[a-z-]+$/.test(c) && document.getElementById(c)?.closest('#p-home') ? c : null };      // #/see/<block id>: a section of the landing page
   const route = ROUTES.includes(r) ? r : 'home', m = MODE_NAMES.indexOf(c);
-  return { route, story: null, tour: route === 'explore' && c === 'tour', mode: route === 'explore' && m >= 0 ? m : null, part: route === 'judges' && c === 'views' ? 'jg-views' : null };
+  return { route, story: null, tour: route === 'explore' && c === 'tour', mode: route === 'explore' && m >= 0 ? m : null };
 }
 const seeTop = (id) => Math.max(0, $('#' + id).getBoundingClientRect().top - home.getBoundingClientRect().top + home.scrollTop - 70);      // a landing-page block, just below the nav bar
-const partTop = (id) => { const pg = pages.judges; return Math.max(0, $('#' + id).getBoundingClientRect().top - pg.getBoundingClientRect().top + pg.scrollTop - 90); };
 function setProgress() { /* the thin white progress bar at the top of the page was removed; callers still pass (p, o) */ }
 
 // ---------------------------------------------------------------- the map
@@ -142,7 +141,7 @@ function poseFor(route) {
   if (route === 'explore') return { center: CENTER, zoom: small ? 8.9 : 9.8, pitch: is3D ? 58 : 0, bearing: is3D ? 30 : 0 };
   return { center: CENTER, zoom: small ? 8.6 : 9.3, pitch: 42, bearing: -18 };
 }
-const lookFor = (route) => route === 'explore' ? MODE_LOOK[mode] : route === 'team' || route === 'judges' ? { pm: 0, radar: 0.75, change: 0 } : route === 'home' && homeWin === 'cta' ? { pm: 0, radar: 0.92, change: 0 } : MODE_LOOK[0];
+const lookFor = (route) => route === 'explore' ? MODE_LOOK[mode] : route === 'team' ? { pm: 0, radar: 0.75, change: 0 } : route === 'home' && homeWin === 'cta' ? { pm: 0, radar: 0.92, change: 0 } : MODE_LOOK[0];
 const winPose = () => homeWin === 'plains' ? plainsPose() : poseFor('home');
 function fly(pose, ms = 2300) {
   if (!map) return; flyUntil = performance.now() + ms + 200;
@@ -377,7 +376,6 @@ function enter(route, first) {
   if (map) { tileVis('pm'); if (!first) fly(route === 'home' ? winPose() : poseFor(route), route === 'explore' ? 2600 : 2200); applyLook(lookFor(route), 1200).then(preloadScans); if (route === 'explore') setLimits(true, first ? 0 : 2900); }
   if (route === 'explore') { renderExplore(); requestAnimationFrame(placeSeg); clearTimeout(tourT); if (cur.tour) tourT = setTimeout(() => { if (cur.route === 'explore' && tourI < 0) setTour(0); }, first ? 3500 : 3000); }      // #/explore/tour: the tour starts once the camera has arrived
   if (route === 'team') pages.team.scrollTop = 0;
-  if (route === 'judges') pages.judges.scrollTop = cur.part ? partTop(cur.part) : 0;
   if (route !== 'home') ctaOn = false;
   syncStage();
 }
@@ -389,7 +387,6 @@ async function onRoute() {      // also called directly when a link to the curre
   const next = parse(); openSheet(false);
   if (next.route === cur.route) {
     if (next.route === 'home') { cur.story = next.story; cur.see = next.see; if (next.see) glideTo(home, seeTop(next.see), reduced); else goStory(next.story); }
-    if (next.route === 'judges') glideTo(pages.judges, next.part ? partTop(next.part) : 0, reduced);
     if (next.mode != null && next.mode !== mode) setMode(next.mode);
     if (next.tour && tourI < 0) setTour(0); return;
   }
@@ -399,7 +396,6 @@ async function onRoute() {      // also called directly when a link to the curre
     pages[next.route].classList.add('active'); enter(next.route, true);
     await Promise.all([wait(650), Promise.race([Promise.all([document.fonts?.ready, mapShown]), wait(5000)])]);      // the loading screen stays until the fonts and the map are in
     if (cur.route === 'home' && (cur.story || cur.see)) { home.scrollTop = cur.story ? storyTop(cur.story) : seeTop(cur.see); onHomeScroll(); }      // fonts are in now, so the page has its final height
-    if (cur.route === 'judges' && cur.part) pages.judges.scrollTop = partTop(cur.part);
     body.classList.add('booted'); driftT = 0; await wait(reduced ? 0 : 380); if (my === navReq) { pages[cur.route].classList.add('shown'); glintRun(); } return;
   }
   leave(prev); $$('.page').forEach((p) => p.classList.remove('shown'));      // the old page's text leaves
