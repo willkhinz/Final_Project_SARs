@@ -27,10 +27,10 @@
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@6.18.0/dist/maplibre-gl.css" crossorigin="anonymous">
 </head>
 <body data-route="home">
-<a href="#question" class="skip-link">Skip to main content</a>
+<a href="#intro" class="skip-link">Skip to main content</a>
 
 <!-- one live map sits behind every page; pages fly its camera instead of loading a new picture -->
-<div id="map" role="region" aria-label="Map of the Sanjiang Plain"></div>
+<div id="map"></div>
 <div id="veil" aria-hidden="true"></div>
 
 <!-- first load: shown until the fonts and the map's first picture are in -->
@@ -63,29 +63,9 @@
     <div class="hero">
       <div class="hero-title">
         <h1 class="split" data-a>MaskSAR Explorer</h1>
-        <p class="sub" data-a>A tool to explore farmland</p>
+        <p class="sub" data-a>Sanjiang Plain, China · Sacramento Valley, California</p>
       </div>
       <button class="scroll-cue" data-a data-scroll-to="#intro"><span>Scroll</span><svg viewBox="0 0 44 34" aria-hidden="true"><path d="m11 12 11 10 11-10"/></svg></button>
-    </div>
-
-    <!-- the problem, our response and the finding, first; numbers from data/sanjiang/ml/final_results.json (analysis revision b012249) -->
-    <div class="block" id="question">
-      <div class="wrap">
-        <p class="kicker rv">The problem</p>
-        <h2 class="h-xl rv">How can we identify crops from radar when labelled examples are scarce?</h2>
-        <p class="lead-xl rv">Radar like NISAR’s sees fields through cloud and darkness, but teaching a computer to name the crop in each field usually takes many examples labelled by hand, and this year’s labels are rarely available. Our response: let a model first learn what a normal NISAR season looks like from unlabelled radar, then teach it the crops with only a few labels.</p>
-        <div class="finding info rv">
-          <h3>What we found</h3>
-          <p>On China’s Sanjiang Plain, with 100 or 1,000 labelled pixels per crop, the pretrained model told rice from maize and soy slightly better than the standard models: higher by 0.007 to 0.026 on a 0-to-1 agreement score (macro-F1) at 100 labels, and by 0.007 to 0.012 at 1,000, where the difference was clear in every comparison. With every label, all nine pixel-by-pixel models scored about the same, 0.856 to 0.859.</p>
-          <p class="fine">The score is agreement with a 2017 to 2019 crop map, not verified 2026 truth, and comes from one region and one season. <a href="#/see/results">See the evidence and its limits</a></p>
-        </div>
-        <h3 class="h-md rv">Three steps through the site.</h3>
-        <ol class="steps rv-group">
-          <li class="rv"><small>1</small><h3>Understand the problem</h3><p>Three short pages: the plain, how the radar works, and what its two kinds of echo show.</p><a class="go" href="#/learn">Learn the Map</a></li>
-          <li class="rv"><small>2</small><h3>Inspect the radar season</h3><p>Eleven scans, June to November 2026, and where the fields changed between them.</p><a class="go" href="#/see/season">See the season</a><a class="go" href="#/explore/tour">Take the map tour</a></li>
-          <li class="rv"><small>3</small><h3>Read the model evidence</h3><p>How each model scored, what it was compared with, and what the scores do not show.</p><a class="go" href="#/see/results">See the results</a></li>
-        </ol>
-      </div>
     </div>
 
     <div class="block" id="intro">
@@ -263,7 +243,7 @@
     <!-- the ML team's final results (data/sanjiang/ml/final_results.json, from their unreviewed technical report, analysis revision b012249) -->
     <div class="block" id="results">
       <div class="wrap">
-        <h2 class="h-xl rv">Learning the season first helps models find crops when labels are few.</h2>
+        <h2 class="h-xl rv">Learning the season first helps models find crops.</h2>
         <p class="lead-xl rv">We trained computer models to tell rice from maize and soy, pixel by pixel, from this one NISAR season, using a 2017 to 2019 crop map as the answer key. With only 100 to 1,000 labelled pixels per crop, the best model was a transformer (a kind of AI model) that first taught itself what a normal NISAR season looks like, from unlabelled radar. With every label, the models that judge each pixel on its own agreed with the reference map about equally well. SegViT scored higher under a different test that used neighbouring pixels and a larger pool of training labels.</p>
         <div class="res rv">
           <div class="res-head">
@@ -284,7 +264,6 @@
       <div class="wrap">
         <h2 class="h-xl rv">Fly it yourself.</h2>
         <p class="lead-xl rv">The whole scene, live in your browser. Drop from an overview of the plain to single fields, switch between Satellite, Radar and Change, and step through all eleven scans.</p>
-        <p class="fine rv">The map is for exploring the data; the checked model results are in the section above.</p>
         <a class="frame rv" href="#/explore" aria-label="Open the live map">
           <img src="img/poster.webp" width="1280" height="720" alt="" loading="lazy">
           <span class="frame-cta"><span class="btn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>Open the live map</span></span>

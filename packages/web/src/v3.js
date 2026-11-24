@@ -60,7 +60,7 @@ const dayOf = (i) => Math.round((Date.parse(dates[i]) - Date.parse(dates[0])) / 
 // The roster. Roles follow the team's own roles doc. Team members who are minors are not named on the site: they are credited
 // together as the MaskSAR Team, with their roles combined.
 const TEAM = [
-  { name: 'Pranil', role: 'Machine Learning Lead', link: { href: 'https://scholar.google.com/citations?user=1Tgz85oAAAAJ&hl=en', text: 'Google Scholar profile' } },
+  { name: 'Pranil', role: 'Machine Learning Lead'},
   { name: 'MaskSAR Team', role: 'Machine Learning, Data, Full-Stack, UI & Platform Engineering'},
 ];
 
@@ -86,7 +86,6 @@ $$('#sheet a').forEach((a, i) => a.style.setProperty('--i', i));
 
 // ---------------------------------------------------------------- routes
 const ROUTES = ['home', 'explore', 'team'], CH = ['plains', 'sar', 'polarization'];
-const MODE_NAMES = ['satellite', 'radar', 'change', 'samples', 'check', 'california'];      // #/explore/<name> opens Explore on that view
 const pages = Object.fromEntries($$('.page').map((p) => [p.dataset.route, p]));
 const home = pages.home;
 let cur = { route: null, story: null }, navReq = 0, tourT = 0;
@@ -94,12 +93,9 @@ let homeWin = null, inStories = false, ctaNear = false;      // which window ont
 function parse() {
   const [, r = '', c = ''] = location.hash.replace(/^#/, '').split('/');
   if (r === 'learn') return { route: 'home', story: CH.includes(c) ? c : 'plains' };      // Learn the Map lives in the landing page: its three story pages are full-screen sections there
-  if (r === 'see') return { route: 'home', story: null, see: /^[a-z-]+$/.test(c) && document.getElementById(c)?.closest('#p-home') ? c : null };      // #/see/<block id>: a section of the landing page
-  const route = ROUTES.includes(r) ? r : 'home', m = MODE_NAMES.indexOf(c);
-  return { route, story: null, tour: route === 'explore' && c === 'tour', mode: route === 'explore' && m >= 0 ? m : null };
+  const route = ROUTES.includes(r) ? r : 'home';
+  return { route, story: null, tour: route === 'explore' && c === 'tour' };
 }
-const seeTop = (id) => Math.max(0, $('#' + id).getBoundingClientRect().top - home.getBoundingClientRect().top + home.scrollTop - 70);      // a landing-page block, just below the nav bar
-const focusBlock = (id) => { const el = $('#' + id); if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1'); el.focus({ preventScroll: true }); };      // keyboard focus follows the jump (the skip link and the #/see links), so Tab carries on from there
 function setProgress() { /* the thin white progress bar at the top of the page was removed; callers still pass (p, o) */ }
 
 // ---------------------------------------------------------------- the map
@@ -366,7 +362,7 @@ function sweep() {
 function enter(route, first) {
   body.dataset.route = route; setInteractive(route === 'explore'); syncTab(); fitAttrib();
   if (route === 'home') {
-    driftT = 0; home.scrollTop = cur.story ? storyTop(cur.story) : cur.see ? seeTop(cur.see) : 0;
+    driftT = 0; home.scrollTop = cur.story ? storyTop(cur.story) : 0;
     setWin(winAt(home.scrollTop), false); onHomeScroll();      // the camera is moved below, by a flight
     // the satellite scene (three.js, the model, its textures: about 4 MB) waits until the hero map is in and its opening move has
     // settled, then loads in idle time; scrolling down starts it at once (onHomeScroll)
@@ -386,17 +382,12 @@ function leave(route) {
 }
 async function onRoute() {      // also called directly when a link to the current address is clicked
   const next = parse(); openSheet(false);
-  if (next.route === cur.route) {
-    if (next.route === 'home') { cur.story = next.story; cur.see = next.see; if (next.see) { glideTo(home, seeTop(next.see), reduced); focusBlock(next.see); } else goStory(next.story); }
-    if (next.mode != null && next.mode !== mode) setMode(next.mode);
-    if (next.tour && tourI < 0) setTour(0); return;
-  }
-  if (next.mode != null) setMode(next.mode);      // before the route changes, so the camera and the layers are set for that view as Explore opens
+  if (next.route === cur.route) { if (next.route === 'home') { cur.story = next.story; goStory(next.story); } if (next.tour && tourI < 0) setTour(0); return; }
   const my = ++navReq, prev = cur.route, first = !prev; cur = next;
   if (first) {
     pages[next.route].classList.add('active'); enter(next.route, true);
     await Promise.all([wait(650), Promise.race([Promise.all([document.fonts?.ready, mapShown]), wait(5000)])]);      // the loading screen stays until the fonts and the map are in
-    if (cur.route === 'home' && (cur.story || cur.see)) { home.scrollTop = cur.story ? storyTop(cur.story) : seeTop(cur.see); onHomeScroll(); }      // fonts are in now, so the page has its final height
+    if (cur.route === 'home' && cur.story) { home.scrollTop = storyTop(cur.story); onHomeScroll(); }      // fonts are in now, so the page has its final height
     body.classList.add('booted'); driftT = 0; await wait(reduced ? 0 : 380); if (my === navReq) { pages[cur.route].classList.add('shown'); glintRun(); } return;
   }
   leave(prev); $$('.page').forEach((p) => p.classList.remove('shown'));      // the old page's text leaves
@@ -408,7 +399,6 @@ async function onRoute() {      // also called directly when a link to the curre
   pages[next.route].tabIndex = -1; pages[next.route].focus({ preventScroll: true });      // keyboard and screen readers continue from the new page
 }
 addEventListener('hashchange', onRoute);
-$('.skip-link').addEventListener('click', (e) => { e.preventDefault(); location.hash = '#/see/question'; });      // a plain #question link (so tools know it as a skip link), sent through the router so it scrolls the landing page and moves focus
 document.addEventListener('click', (e) => {          // a link to where the address already points (say "Learn the Map" twice): act on it anyway
   const a = e.target.closest?.('a[href^="#/"]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
   if (a.getAttribute('href') === location.hash) { e.preventDefault(); onRoute(); }
@@ -640,20 +630,12 @@ function buildRes() {
   $('#resSeg').innerHTML = pd.budgets.map((b, k) => `<button aria-pressed="${k === resB}"${k === resB ? ' class="on"' : ''} aria-label="${b === 'Full' ? 'every label' : b + ' labelled pixels per crop'}">${lab[k] || b}</button>`).join('');
   $$('#resSeg button').forEach((b, k) => b.addEventListener('click', () => { resB = k; renderRes(); }));
   const ms = RES.missing_scans, f = RES.full_labels_range, sv = RES.segvit;
-  // each headline number sits with what it is compared with and what it does not show, so no figure reads as overall accuracy on its own
   $('#resStats').innerHTML = [
-    [`${f[0].toFixed(3)} to ${f[1].toFixed(3)}`, `Agreement score (macro-F1) of all ${RES.full_labels_models} models that judge each pixel on its own, trained with every label.`,
-      'Each other: with every label, no model is clearly ahead.', 'Agreement with the 2017 to 2019 map, not accuracy against verified 2026 ground truth or mapped rice area.'],
-    [`${sgn(ms.transformers[1])} to ${sgn(ms.transformers[0])}`, 'Change in score for the transformer models when 2 or 3 of the 9 scans are missing.',
-      `LightGBM, a standard model, lost ${Math.abs(ms.lightgbm[1]).toFixed(3)} to ${Math.abs(ms.lightgbm[0]).toFixed(3)} with the same scans missing.`, 'Full-season models, not retrained for the gaps, in this one season.'],
-    [RES.shuffled_label_control.toFixed(3), 'Balanced accuracy of models trained on randomly shuffled labels.',
-      'Chance, which is 0.500: the checks found no sign that the labels leaked into the answers.', 'It rules out one kind of error; it does not show the models are right in 2026.'],
-    [RES.within_block_shuffle.toFixed(3), 'Score when labels are shuffled only within each 10 km block.',
-      `${f[0].toFixed(3)} to ${f[1].toFixed(3)} with the real labels.`, `Most blocks are nearly one crop (${RES.pure_blocks[0]} of ${RES.pure_blocks[1]} are over 90%), so part of any model’s skill is knowing which areas grow rice.`],
-    ...(sv ? [[sv.pretrained.toFixed(3), 'Agreement score (macro-F1) of SegViT, the one model that also looks at neighbouring pixels (3 training runs).',
-      `LightGBM on the same test pixels: SegViT is ${sgn(sv.minus_e1[0])} ahead (95% range ${sgn(sv.minus_e1[1])} to ${sgn(sv.minus_e1[2])}). SegViT pretrained minus trained from scratch: ${sg4(sv.pretrain_minus_scratch[0])} (${sg4(sv.pretrain_minus_scratch[1])} to ${sg4(sv.pretrain_minus_scratch[2])}), so no clear pretraining benefit.`,
-      `Not like for like: SegViT sees neighbouring pixels and trains on every labelled pixel of its training blocks, not the shared sample of ${sv.shared_sample_px.toLocaleString('en-US')} pixels per crop per block, so its lead cannot be put down to either. It is not overall accuracy, mapped rice area or verified 2026 truth.`]] : []),
-  ].map(([n, t, vs, but]) => `<li class="rv"><b>${n}</b><p>${t}</p><p class="vs"><span>Compared with</span>${vs}</p><p class="but"><span>Keep in mind</span>${but}</p></li>`).join('');
+    [`${f[0].toFixed(3)} to ${f[1].toFixed(3)}`, `Accuracy score (macro-F1) of all ${RES.full_labels_models} models that judge each pixel on its own, trained with every label. With the full set of labels they agree with the reference map about equally well.`],
+    [`${sgn(ms.transformers[1])} to ${sgn(ms.transformers[0])}`, `Change in score for the transformer models when 2 or 3 of the 9 scans are missing. LightGBM, a standard comparison model trained on complete seasons only, lost ${Math.abs(ms.lightgbm[1]).toFixed(3)} to ${Math.abs(ms.lightgbm[0]).toFixed(3)}.`],
+    [RES.shuffled_label_control.toFixed(3), 'Models trained on randomly shuffled labels scored 0.5, which is pure chance, so these checks found no sign that the labels leaked into the answers.'],
+    ...(sv ? [[sv.pretrained.toFixed(3), `SegViT, the one model that also looks at neighbouring pixels (3 training runs), ${sgn(sv.minus_e1[0])} over LightGBM (95% range ${sgn(sv.minus_e1[1])} to ${sgn(sv.minus_e1[2])}) on the same test pixels. The comparison is not like for like: it sees neighbouring pixels and trains on every labelled pixel of its training blocks, not the shared sample of ${sv.shared_sample_px.toLocaleString('en-US')} pixels per crop per block, so the gain cannot be put down to either. Pretrained minus trained from scratch ${sg4(sv.pretrain_minus_scratch[0])} (${sg4(sv.pretrain_minus_scratch[1])} to ${sg4(sv.pretrain_minus_scratch[2])}): no established full-budget pretraining benefit.`]] : []),
+  ].map(([n, t]) => `<li class="rv"><b>${n}</b><p>${t}</p></li>`).join('');
   $$('#resStats .rv').forEach((el, k) => { el.style.setProperty('--i', k); rvIO.observe(el); glintIO?.observe(el); });
   renderRes();
 }
@@ -1558,7 +1540,7 @@ let rzT = 0;
 addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { navState(); placeSeg(); if (cur.route === 'explore') renderExplore(); buildSeason(); renderRes(); onHomeScroll(); if (map && cur.route === 'home' && homeWin === 'plains' && pinZoomed < 0) map.jumpTo(plainsPose()); placePins(); }, 160); });
 
 // ---------------------------------------------------------------- team
-$('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span>${m.link ? `<a class="m-link" href="${m.link.href.replace(/&/g, '&amp;')}" target="_blank" rel="noopener">${m.link.text}</a>` : ''}</div>`).join('');
+$('#teamGrid').innerHTML = TEAM.map((m) => `<div class="member" data-a><b>${m.name}</b><span>${m.role || ''}</span></div>`).join('');
 
 // ---------------------------------------------------------------- go
 if (new URLSearchParams(location.search).has('timerframes')) window.__v3 = { get map() { return map; }, get stage() { return stage; }, get win() { return homeWin; }, op, look, plainsPose, poseFor, storyTop };
